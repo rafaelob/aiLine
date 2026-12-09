@@ -28,13 +28,11 @@ metadata:
 - Choosing which embedding model to adopt, or reading model benchmarks -> model provider docs and
   independent retrieval benchmarks.
 - Chunking, splitting, or document-segmentation strategy -> `rag-systems`.
-- ANN index mechanics and tuning (HNSW `m`/`ef_construction`/`ef_search`, IVFFlat `lists`/`probes`,
-  hybrid RRF, quantization) -> `postgres-extensions-and-vector-search`.
 - Retrieval pipeline architecture, rerankers, query routing -> `rag-systems`.
 - General schema migration risk and DDL locking -> `postgres-schema-migrations`.
 - Deciding whether identity or biometric embeddings may be *persisted at all* — retention, consent,
   erasure obligations, and the cost-versus-privacy trade of recomputing a vector per request instead
-  of storing it -> `privacy-data-protection`. This skill governs a vector column that exists; that
+  This skill governs a vector column that exists; that
   one governs whether it is allowed to exist.
 
 ## First principle: the three facts that make a vector meaningful
@@ -135,11 +133,9 @@ read depends on, running while those reads continue. Treat it with migration dis
    that is coverage, not a shared metric. See `references/model_registry_and_cutover.md`.
 5. **Gate the swap** (next section). Never swap on elapsed time or on "the job finished".
 
-The runnable SQL for the index-side — partial indexes per class, the blue-green index
-rebuild with its session settings, and the pre-swap gate — is in
-`postgres-extensions-and-vector-search`'s `hnsw_scale_operations.md` (sections 3 and 5).
-That `UNION ALL` + `min(dist)` pattern is same-spec rebuild only; do not copy it
-across EmbeddingSpecs. This skill owns lifecycle; that one owns index mechanics.
+Index-side SQL (partial indexes per class, the blue-green index rebuild, the pre-swap gate)
+is outside this skill: a same-spec rebuild pattern must not be copied across EmbeddingSpecs.
+This skill owns lifecycle, not index mechanics.
 
 ## Pillar 3 — preprocessing variants are model variants
 
@@ -191,7 +187,7 @@ silently excluded from every filtered query.
 How `partial` resolves depends on query shape: degrade to a post-filter when a later stage
 re-applies the predicate, and refuse when nothing downstream can catch the omission. That
 distinction, the status channel that carries it to callers, and the fail-closed consumer rules are
-owned by `zero-vs-unknown-semantics` — apply it here rather than re-inventing a local variant.
+apply it here rather than re-inventing a local variant.
 
 **Every class must be present before any consumer treats the column as complete.** Absence of a
 class is not zero documents of that class; it is an unfinished migration wearing an answer's

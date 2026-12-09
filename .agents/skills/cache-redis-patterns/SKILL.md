@@ -3,12 +3,8 @@ name: cache-redis-patterns
 description: "Use when adding hot-path cache, locks or Redis messaging: cache-aside, TTL jitter, stampede protection, rate limits, Redlock, Streams, Pub/Sub. Durable jobs -> background-jobs-queues. Not transport."
 license: Apache-2.0
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
 ---
-
-## Routing
-
-Choose the smallest workflow that matches the request. Load a reference only when its topic is needed; otherwise use this root guide. Treat the workflow as a heuristic while preserving safety, protocol, schema, destructive-action, and artifact invariants. Provider/API facts remain where intrinsic to the named integration; executor or model choice does not change the contract.
 
 # Caching and Coordination Patterns
 

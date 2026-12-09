@@ -1,6 +1,6 @@
 ---
 name: frontend-styling-architecture
-description: "Use when changing Tailwind CSS, shadcn/ui, cva, tailwind-merge or next-themes setup: token bridge, dark mode, source detection. Not choosing tokens or type -> frontend-design. Not contrast -> accessibility."
+description: "Use when changing Tailwind CSS, shadcn/ui, cva, tailwind-merge or next-themes setup: token bridge, dark mode, source detection. Tokens or type -> frontend-design. Contrast -> accessibility."
 license: Apache-2.0
 metadata:
   version: "2.1.0"

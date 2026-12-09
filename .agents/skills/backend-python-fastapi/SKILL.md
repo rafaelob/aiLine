@@ -1,14 +1,14 @@
 ---
 name: backend-python-fastapi
-description: "Use when creating a FastAPI service, wiring async SQLAlchemy 2.x, adding OAuth2/JWT auth or pytest-asyncio tests. Gives app-factory and Pydantic v2 schema patterns. Not Django. Schema DDL -> postgres-schema-migrations."
+description: "Use when creating a FastAPI service, wiring async SQLAlchemy 2.x, OAuth2/JWT auth or pytest-asyncio tests: app-factory and Pydantic v2 patterns. Not Django. Schema DDL -> postgres-schema-migrations."
 license: Apache-2.0
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
 ---
 
 # Backend Python (FastAPI) -- Production Playbook
 
-FastAPI, Pydantic v2 and async SQLAlchemy 2.x services. Django -> `backend-python-django` if installed (it is a catalog skill); schema DDL and migration operations -> `postgres-schema-migrations` (integrate the resulting contract with FastAPI dependencies here). Read the project's interpreter pin, manifest and lockfile before choosing version-specific features.
+FastAPI, Pydantic v2 and async SQLAlchemy 2.x services; schema DDL and migration operations -> `postgres-schema-migrations` (integrate the resulting contract with FastAPI dependencies here). Read the project's interpreter pin, manifest and lockfile before choosing version-specific features.
 
 ## Execution playbook
 
@@ -46,7 +46,7 @@ Load these from `references/` only when the task needs the deeper detail:
 
 ## Official documentation
 
-<!-- FRESHNESS: Always verify against official docs. Links may change. -->
+<!-- FRESHNESS: versions, limits and prices are dated snapshots; read the one that decides your change from the linked source and mark it UNVERIFIED if you cannot. Links may change. -->
 
 - **FastAPI**: https://fastapi.tiangolo.com/ | release notes: https://fastapi.tiangolo.com/release-notes/
 - **Pydantic v2**: https://docs.pydantic.dev/latest/

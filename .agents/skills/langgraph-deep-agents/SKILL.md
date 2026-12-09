@@ -1,6 +1,6 @@
 ---
 name: langgraph-deep-agents
-description: "Use for LangGraph/Deep Agents graphs: StateGraph control flow, checkpointed resume-after-failure, HITL approval, multi-agent composition. Topology -> agent-orchestration-patterns. OpenAI SDK -> openai-agents-sdk-python."
+description: "Use for LangGraph/Deep Agents graphs: StateGraph control flow, checkpointed resume, HITL approval, multi-agent composition. Topology -> agent-orchestration-patterns. OpenAI -> openai-agents-sdk-python"
 license: Apache-2.0
 metadata:
   version: "1.4.5"

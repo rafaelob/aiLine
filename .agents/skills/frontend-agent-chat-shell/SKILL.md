@@ -1,6 +1,6 @@
 ---
 name: frontend-agent-chat-shell
-description: "Use when changing the AI chat shell (\"barra lateral\", \"retomar stream\"): sessions, search, empty state, composer, source and artifact panels, stream resume and stop. Not message bubbles -> frontend-ai-generative-ui."
+description: "Use when changing the AI chat shell (\"barra lateral\", \"retomar stream\"): sessions, search, empty state, composer, source and artifact panels, stream resume/stop. Bubbles -> frontend-ai-generative-ui."
 license: Apache-2.0
 metadata:
   version: "2.0.0"
@@ -11,7 +11,7 @@ metadata:
 The thread is not the product. Around it sits a shell: how a session is started, found, named, resumed and
 branched, and how long work stays visible while the user looks elsewhere. Everything inside a message bubble
 belongs to `frontend-ai-generative-ui`; editing inside a generated document belongs to
-`frontend-canvas-doc-editor`; conversation content and persona to `conversational-ai-ux`.
+`frontend-canvas-doc-editor`.
 
 Written against `ai` 7.0, `@ai-sdk/react` 4.0 and `resumable-stream` 2.2 (npm latest on 2026-11-11), with the
 docs of those packages and of `sse-starlette` read on that date. Product observations in `references/`
