@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia Completo de Agentes — Portal</title>
 <meta name="description" content="Portal mestre do Guia Completo de Agentes: porta de entrada única para os guias de orquestração de agentes de IA (núcleo agnóstico, frameworks Agents SDK / LangGraph / Google ADK / Deep Agents, providers OpenAI / Anthropic / Google, contexto, tokens, multimodal, paralelismo, skills, operação e segurança). Resumo para agentes (qual guia abrir para cada tarefa, padrões vigentes, versões e modelos correntes), tese operacional, matriz tópico→guia e mapa de decisões." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <link rel="alternate" type="text/plain" href="llms.txt" title="Mapa da coleção para agentes" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
@@ -306,7 +306,7 @@
   <div class="header-row">
     <div class="brand">Guia Completo de Agentes <small>Portal mestre · orquestração de agentes de IA</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
       <span class="badge da">25 guias</span>
       <span class="badge info">multi-provedor</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -368,12 +368,12 @@
       <div class="hero-meta">
         <span class="badge da">26 HTML</span>
         <span class="badge info">OpenAI · Anthropic · Google</span>
-        <span class="badge ok">Versões de pacote e ciclo de vida verificados em 2026-11-27 · modelos OpenAI em 2026-11-17</span>
+        <span class="badge ok">Versões de pacote, modelos e ciclo de vida verificados em 2026-12-08 · modelos OpenAI de texto em 2026-11-17</span>
       </div>
     </div>
 
     <section class="ref" id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -426,28 +426,28 @@
         <li><strong>OpenAI:</strong> use a Responses API (<code>client.responses.create</code>) e a Conversations API para estado; o Agents SDK quando o loop roda no seu app. A Decisions API (<code>POST /v1/decisions</code>, só <code>gpt-6-luna</code>) é GA desde 2026-10-22.</li>
         <li><strong>OpenAI GPT-6.2:</strong> <code>gpt-6.2-astra</code> (flagship) e <code>gpt-6.2-sol</code> (uso diário: código e agentes) são os correntes desde 2026-11-17; rejeitam <code>reasoning.effort</code> <code>none</code> (use <code>low</code>; comece em <code>medium</code>) e exigem omitir <code>temperature</code>, <code>top_p</code> e <code>top_logprobs</code>; o default de effort e o suporte a <code>xhigh</code>/<code>max</code> neles: UNVERIFIED. <code>gpt-6.1-terra</code> e <code>gpt-6-luna</code> seguem correntes. O modelo padrão do Agents SDK não é um GPT-6: passe <code>model=</code> explícito (autoridade: <a href="guia_agents_sdk.html#s-models-default">guia_agents_sdk.html</a>).</li>
         <li><strong>Gemini (superfície):</strong> use a Interactions API (<code>client.interactions.create</code>, GA desde junho de 2026) com <code>google-genai</code> (Interactions exige 2.3.0 ou superior; a 3.0 mudou o padrão para a API <code>v1</code>, o cliente HTTP para httpx2 e deixou os aliases <code>*-latest</code> só na <code>v1beta</code>: fixe a versão e teste ao subir) e <code>previous_interaction_id</code> para estado. <code>generateContent</code> só onde a Interactions ainda não cobre: Batch, AFC no SDK Python e cache explícito.</li>
-        <li><strong>Gemini (modelos):</strong> <code>gemini-4-hydrogen</code> é o Flash padrão. <code>gemini-4-argon</code> só gera texto, não tem Live API nem cache explícito e ignora <code>temperature</code>, <code>top_p</code> e <code>top_k</code>. <code>gemini-4-hydrogen</code> (GA 2026-11-12, camada Flash do Gemini 4) aceita <code>thinking_level</code> de <code>low</code> a <code>xhigh</code> (padrão <code>high</code>, sem <code>minimal</code>) e não tem Live API nem cache explícito; está no enum de modelos da Interactions nos SDKs e na lista de modelos do tool retrieval, que é só da Interactions (<a href="https://aistudio.google.com/docs/tool-retrieval.md" target="_blank" rel="noopener">tool-retrieval</a>, lido em 2026-11-27). <code>gemini-4-neon</code> (GA 2026-11-18, camada intermediária do Gemini 4) gera só texto, não tem Live API nem free tier, tem só cache implícito, aceita <code>thinking_level</code> de <code>low</code> a <code>xhigh</code> (padrão <code>high</code>; <code>minimal</code> retorna erro) e suporta Interactions (<a href="https://aistudio.google.com/docs/models/gemini-4-neon" target="_blank" rel="noopener">página do modelo</a>, lida em 2026-11-26); no SDK tipado, o enum só lista o Neon a partir do <code>google-genai</code> 3.6.1 (<a href="https://github.com/googleapis/python-genai/releases/tag/v3.6.1" target="_blank" rel="noopener">release v3.6.1</a>, lido em 2026-11-27; se uma versão anterior aceita a string simples: UNVERIFIED). Tool retrieval (<code>{"type":"tool_search"}</code> + <code>defer_loading: true</code>) existe em Preview na Interactions <code>v1beta</code>.</li>
+        <li><strong>Gemini (modelos):</strong> <code>gemini-4-hydrogen</code> é o Flash padrão e <code>gemini-4-carbon</code> é o modelo de julgamento (só gera texto, sem Live API, só cache implícito; <code>thinking_level</code> <code>low</code>, <code>medium</code> ou <code>high</code>); o <code>gemini-4-argon</code> está depreciado e, a partir de 2026-12-15, as chamadas a ele são roteadas ao Carbon. <code>gemini-4-hydrogen</code> (GA 2026-11-12, camada Flash do Gemini 4) aceita <code>thinking_level</code> de <code>low</code> a <code>xhigh</code> (padrão <code>high</code>, sem <code>minimal</code>) e não tem Live API nem cache explícito; está no enum de modelos da Interactions nos SDKs e na lista de modelos do tool retrieval, que é só da Interactions (<a href="https://aistudio.google.com/docs/tool-retrieval.md" target="_blank" rel="noopener">tool-retrieval</a>, lido em 2026-11-27). <code>gemini-4-neon</code> (GA 2026-11-18, camada intermediária do Gemini 4) gera só texto, não tem Live API nem free tier, tem só cache implícito, aceita <code>thinking_level</code> de <code>low</code> a <code>xhigh</code> (padrão <code>high</code>; <code>minimal</code> retorna erro) e suporta Interactions (<a href="https://aistudio.google.com/docs/models/gemini-4-neon" target="_blank" rel="noopener">página do modelo</a>, lida em 2026-11-26); a série 3.x do <code>google-genai</code> (3.8.0) traz os IDs <code>gemini-4-*</code> no enum de modelos das Interactions. Imagem: use <code>gemini-nano-banana-3</code> (Nano Banana 3), que substitui o <code>gemini-nano-banana-2.1</code> com o mesmo preço de 1K a 4K. Tool retrieval (<code>{"type":"tool_search"}</code> + <code>defer_loading: true</code>) existe em Preview na Interactions <code>v1beta</code>.</li>
         <li><strong>Anthropic (superfície):</strong> use a Messages API (<code>client.messages.create</code>). Sem SDK, envie <code>anthropic-version: 2026-10-21</code> (os SDKs Python 2.x e TypeScript 1.x já enviam). Nessa versão <code>temperature</code>, <code>top_p</code> e <code>top_k</code> retornam 400 em qualquer modelo.</li>
         <li><strong>Anthropic (modelos):</strong> controle o raciocínio por <code>output_config.effort</code>; <code>budget_tokens</code> retorna 400 nos modelos atuais e o Sonnet 5.5 usa <code>thinking: {"type":"between_tools"}</code> no lugar de <code>disabled</code>. <code>tool_choice</code> <code>any</code>/<code>tool</code> retorna 400 em Fable 5.2, Mythos 5.2, Opus 5.5 e Sonnet 5.5 (o Haiku 5.5 aceita). O thinking do Fable 5.2 e do Mythos 5.2 é sempre ligado, e o Computer use exige <code>computer_toolset_20260801</code>.</li>
-        <li><strong>MCP:</strong> implemente a especificação <code>2026-07-28</code>; no Python fixe <code>mcp&gt;=2.3.0,&lt;3</code> e <code>fastmcp&gt;=4.2.6</code> (GHSA-78c8-3jhx-5mg7; projeto distinto do SDK oficial <code>mcp</code>).</li>
+        <li><strong>MCP:</strong> implemente a especificação <code>2026-07-28</code>; no Python fixe <code>mcp&gt;=2.3.0,&lt;3</code> e <code>fastmcp&gt;=4.2.7</code> (GHSA-53cj-f5h2-r9x2 e GHSA-78c8-3jhx-5mg7; projeto distinto do SDK oficial <code>mcp</code>).</li>
         <li><strong>LangChain e LangGraph:</strong> <code>from langchain.agents import create_agent</code>; supervisor com subagentes expostos como <code>@tool</code>.</li>
       </ul>
 
       <h3 id="para-agentes-versoes">Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <caption>Valores lidos em fonte oficial em 2026-11-17 (modelos OpenAI) e em 2026-11-27 (versões de pacote, depreciações e retiradas); cada guia traz as fontes e a data de leitura dos fatos que cita. Marque <code>UNVERIFIED</code> o que não conseguir confirmar.</caption>
+        <caption>Valores lidos em fonte oficial em 2026-12-08 (versões de pacote, modelos Gemini e Anthropic, depreciações e retiradas) e em 2026-11-17 (modelos OpenAI de texto); cada guia traz as fontes e a data de leitura dos fatos que cita. Marque <code>UNVERIFIED</code> o que não conseguir confirmar.</caption>
         <thead><tr><th>Item</th><th>Valor</th><th>Fonte</th></tr></thead>
         <tbody>
           <tr><td>Modelos de texto OpenAI</td><td><code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> (2026-11-17), <code>gpt-6.1-terra</code> (2026-10-26, US$ 1 / US$ 5 por 1M), <code>gpt-6-luna</code>. A geração anterior (<code>gpt-6-astra</code>, <code>gpt-6.1-sol</code>, <code>gpt-6-sol</code>) segue servida, sem desligamento anunciado (lido em 2026-11-27). Preços e contexto: primeira tabela de preços de <a href="guia_openai_modelos.html#s-catalogo">guia_openai_modelos</a> (contexto de Terra e dos 6.2 aqui: UNVERIFIED)</td><td><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">guides/latest-model</a></td></tr>
           <tr><td>Imagem e transcrição OpenAI</td><td><code>gpt-image-2.6-sunburst</code> (edição precisa), <code>gpt-image-2.6-flare</code> (geração rápida); <code>gpt-transcribe</code> (arquivo ou turno), <code>gpt-live-transcribe</code> (ao vivo); voz: <code>gpt-live-1.1</code> (2026-11-19, substitui o <code>gpt-live-1</code> em sessões novas; changelog lido em 2026-11-27)</td><td><a href="https://developers.openai.com/api/docs/guides/image-generation" target="_blank" rel="noopener">guides/image-generation</a></td></tr>
-          <tr><td>SDKs OpenAI</td><td><code>openai</code> 3.60.0 (Python) e 7.65.0 (JS), ambos lidos em 2026-11-27; <code>openai-agents</code> 0.26.0 (2026-11-24) e <code>@openai/agents</code> 0.22.0 (2026-11-12)</td><td><a href="https://pypi.org/project/openai/" target="_blank" rel="noopener">pypi.org/project/openai</a> · <a href="https://pypi.org/project/openai-agents/" target="_blank" rel="noopener">openai-agents</a></td></tr>
-          <tr><td>Modelos Claude</td><td><code>claude-fable-5-2</code> (2026-11-09, US$ 8 / US$ 40 por 1M), <code>claude-opus-5-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-haiku-5-5</code> (contexto de 1M, saída máxima de 128K); <code>claude-mythos-5-2</code> (mesmo preço do Fable 5.2) é só para organizações verificadas. Retirada anunciada, não antes de: Fable 5.2 e Mythos 5.2 em 2027-11-09, Opus 5.5 em 2027-09-22, Sonnet 5.5 em 2027-09-28, Haiku 5.5 em 2027-10-07. Ciclo de vida dos modelos Claude: <a href="guia_claude_api.html#a-modelos">guia_claude_api</a> (lidas em 2026-11-27)</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">model-deprecations</a></td></tr>
-          <tr><td>API e SDKs Anthropic</td><td><code>anthropic-version: 2026-10-21</code>; <code>anthropic</code> 2.14.0 (PyPI) e <code>@anthropic-ai/sdk</code> 1.14.0 (npm), ambos de 2026-11-24; <code>claude-agent-sdk</code> 0.2.189 (2026-11-25)</td><td><a href="https://platform.claude.com/docs/en/api/versioning" target="_blank" rel="noopener">api/versioning</a></td></tr>
-          <tr><td>Modelos Gemini</td><td><code>gemini-4-argon</code> (GA 2026-10-13), <code>gemini-4-carbon</code> (GA 2026-11-10), <code>gemini-4-hydrogen</code> (GA 2026-11-12, camada Flash do Gemini 4), <code>gemini-4-neon</code> (GA 2026-11-18, camada intermediária, US$ 3 / US$ 15 por 1M), <code>gemini-3.8-flash</code> (GA 2026-09-02, geração anterior, ainda Stable, sem desligamento anunciado), <code>gemini-3.5-flash-lite</code> (geração anterior); <code>genie-4</code> (GA 2026-11-19, geração de mundos em tempo real na Interactions <code>v1beta</code>); imagem <code>gemini-nano-banana-2.1</code> (GA 2026-10-06); transcrição <code>gemini-3.5-transcribe</code> (geração anterior); embeddings <code>gemini-embedding-2</code> (o <code>gemini-embedding-2-preview</code> foi desligado em 2026-11-06 e roteado para ele). Degraus de preço anunciados: Argon e Carbon sobem após 2026-11-30 e o 3.8 Flash em 2027-01-01; nenhum desligamento anunciado para os ids Gemini 4 (a página de depreciações, lida em 2026-11-27, não lista data para eles). Desligamentos lidos nessa página: <code>gemini-omni-1.1-flash</code> em 2026-12-03, os TTS preview em 2026-12-18; <code>gemini-3.1-flash-live-preview</code> (geração anterior) sem data anunciada (substituto <code>gemini-3.8-live</code>)</td><td><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">gemini-api/docs/models</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">pricing</a></td></tr>
-          <tr><td>SDKs Google</td><td><code>google-genai</code> 3.6.1 (Python, upload de 2026-11-18) e <code>@google/genai</code> 3.6.1 (JS), lidos em 2026-11-27; <code>google-adk</code> 2.15.1 (2026-11-25; exige <code>google-genai&gt;=2.34,&lt;3</code>, limitação do ADK; Python 3.11 ou superior é o requisito da 2.14.1, não relido) e <code>@google/adk</code> 2.5.0</td><td><a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener">pypi.org/project/google-genai</a> · <a href="https://adk.dev/" target="_blank" rel="noopener">adk.dev</a></td></tr>
-          <tr><td>LangChain</td><td><code>langgraph</code> 1.2.24 (2026-11-20), <code>langchain</code> 1.5.2 (2026-11-18; Python 3.11 ou superior é o requisito da 1.5.0, não relido), <code>deepagents</code> 0.7.42 (2026-11-26; Python 3.11 ou superior é o requisito da 0.7.39, não relido), <code>deepagents-code</code> 0.2.15 (Python 3.14 ou superior; fixa <code>deepagents==0.7.42</code>)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">pypi.org/project/langgraph</a></td></tr>
-          <tr><td>Pydantic AI</td><td><code>pydantic-ai-slim</code> 2.76.0 (2026-11-27; Python 3.11 ou superior) · <code>pydantic-ai-harness</code> 0.76.0 (2026-11-27, Alpha)</td><td><a href="https://pypi.org/project/pydantic-ai-slim/" target="_blank" rel="noopener">pypi.org/project/pydantic-ai-slim</a></td></tr>
-          <tr><td>MCP e A2A</td><td>Especificação MCP <code>2026-07-28</code> (a corrente); <code>mcp</code> 2.3.0 (PyPI), <code>@modelcontextprotocol/server</code> e <code>client</code> 2.4.0 (npm), <code>fastmcp</code> 4.2.6 (PyPI, 2026-11-26); A2A 1.0 com <code>a2a-sdk</code> 1.3.1 (Python)</td><td><a href="https://modelcontextprotocol.io/specification/versioning" target="_blank" rel="noopener">MCP versioning</a> · <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A</a></td></tr>
+          <tr><td>SDKs OpenAI</td><td><code>openai</code> 3.66.0 (Python, 2026-12-07) e 7.71.0 (JS, 2026-12-05); <code>openai-agents</code> 0.26.2 (2026-12-01) e <code>@openai/agents</code> 0.23.1 (2026-12-01), lidos em 2026-12-08</td><td><a href="https://pypi.org/project/openai/" target="_blank" rel="noopener">pypi.org/project/openai</a> · <a href="https://pypi.org/project/openai-agents/" target="_blank" rel="noopener">openai-agents</a></td></tr>
+          <tr><td>Modelos Claude</td><td><code>claude-fable-5-2</code> (2026-11-09, US$ 8 / US$ 40 por 1M), <code>claude-opus-5-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-haiku-5-5</code> (contexto de 1M, saída máxima de 128K); <code>claude-mythos-5-2</code> (mesmo preço do Fable 5.2) é só para organizações verificadas. Retirada anunciada, não antes de: Fable 5.2 e Mythos 5.2 em 2027-11-09, Opus 5.5 em 2027-09-22, Sonnet 5.5 em 2027-09-28, Haiku 5.5 em 2027-10-07. Ciclo de vida dos modelos Claude: <a href="guia_claude_api.html#a-modelos">guia_claude_api</a> (lidas em 2026-12-08)</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">model-deprecations</a></td></tr>
+          <tr><td>API e SDKs Anthropic</td><td><code>anthropic-version: 2026-10-21</code>; <code>anthropic</code> 2.18.0 (PyPI) e <code>@anthropic-ai/sdk</code> 1.18.0 (npm), ambos de 2026-12-07; <code>claude-agent-sdk</code> 0.2.190 (2026-12-04)</td><td><a href="https://platform.claude.com/docs/en/api/versioning" target="_blank" rel="noopener">api/versioning</a></td></tr>
+          <tr><td>Modelos Gemini</td><td><code>gemini-4-carbon</code> (GA 2026-11-10, flagship; US$ 4 / US$ 20 por 1M desde 2026-12-01), <code>gemini-4-hydrogen</code> (GA 2026-11-12, camada Flash do Gemini 4), <code>gemini-4-neon</code> (GA 2026-11-18, camada intermediária, US$ 3 / US$ 15 por 1M), <code>gemini-4-live</code> (GA 2026-12-02, Live API), <code>gemini-3.8-flash</code> (GA 2026-09-02, geração anterior, ainda Stable) e <code>gemini-3.5-flash-lite</code> (geração anterior); o <code>gemini-4-argon</code> está depreciado e, a partir de 2026-12-15, é roteado ao Carbon; <code>genie-4</code> (GA 2026-11-19, geração de mundos em tempo real na Interactions <code>v1beta</code>); imagem <code>gemini-nano-banana-3</code> (Nano Banana 3, GA 2026-12-08), que substitui o <code>gemini-nano-banana-2.1</code> com o mesmo preço de 1K a 4K (também gera 8K); transcrição <code>gemini-3.5-transcribe</code> (Stable); embeddings <code>gemini-embedding-2</code> (o <code>gemini-embedding-2-preview</code> foi depreciado em 2026-11-06 e roteia para ele). Desligamentos e roteamentos nas páginas de modelos e de depreciações, lidas em 2026-12-08: <code>gemini-omni-1.1-flash</code> roteia para o <code>gemini-omni-1.2-flash</code> desde 2026-12-03; detalhes de preços e datas no <a href="guia_gemini_interactions_api.html">guia_gemini_interactions_api</a></td><td><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">gemini-api/docs/models</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">pricing</a></td></tr>
+          <tr><td>SDKs Google</td><td><code>google-genai</code> 3.8.0 (Python) e <code>@google/genai</code> 3.8.0 (JS), ambos de 2026-12-08; <code>google-adk</code> 2.16.0 (2026-12-03; exige <code>google-genai&gt;=2.34,&lt;4</code>, aceita a série 3.x) e <code>@google/adk</code> 2.5.0</td><td><a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener">pypi.org/project/google-genai</a> · <a href="https://adk.dev/" target="_blank" rel="noopener">adk.dev</a></td></tr>
+          <tr><td>LangChain</td><td><code>langgraph</code> 1.2.25 (2026-12-01), <code>langchain</code> 1.5.2 (2026-11-18; Python 3.11 ou superior é o requisito da 1.5.0, não relido), <code>deepagents</code> 0.7.46 (Python 3.11 ou superior é o requisito da 0.7.39, não relido), <code>deepagents-code</code> 0.2.18 (2026-12-07; Python 3.14 ou superior; fixa <code>deepagents==0.7.46</code>)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">pypi.org/project/langgraph</a></td></tr>
+          <tr><td>Pydantic AI</td><td><code>pydantic-ai-slim</code> 2.79.0 (2026-12-04; Python 3.11 ou superior) · <code>pydantic-ai-harness</code> 0.79.0 (2026-12-04, Alpha)</td><td><a href="https://pypi.org/project/pydantic-ai-slim/" target="_blank" rel="noopener">pypi.org/project/pydantic-ai-slim</a></td></tr>
+          <tr><td>MCP e A2A</td><td>Especificação MCP <code>2026-07-28</code> (a corrente); <code>mcp</code> 2.3.0 (PyPI), <code>@modelcontextprotocol/server</code> e <code>client</code> 2.5.0 (npm), <code>fastmcp</code> 4.2.7 (PyPI, 2026-12-04); A2A 1.0 com <code>a2a-sdk</code> 1.4.1 (Python)</td><td><a href="https://modelcontextprotocol.io/specification/versioning" target="_blank" rel="noopener">MCP versioning</a> · <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A</a></td></tr>
         </tbody>
       </table></div>
 
@@ -639,13 +639,13 @@
         </a>
         <a class="card" href="guia_providers_adapters.html" data-card data-keywords="providers adapters sdk responses api pydantic ai anthropic google structured output provider switching contract roles superfície por adapter litellm vercel crewai instructor">
           <div class="card-title">Providers &amp; adapters</div>
-          <p class="card-desc">Camada de adapter agnóstica: papel de cada SDK, superfície por adapter (quais usam a Responses API por padrão), parâmetros críticos da Responses API, Pydantic AI complementar, provider-switching contract + loss declaration; versões de SDK e depreciações de 2026-11-26.</p>
+          <p class="card-desc">Camada de adapter agnóstica: papel de cada SDK, superfície por adapter (quais usam a Responses API por padrão), parâmetros críticos da Responses API, Pydantic AI complementar, provider-switching contract + loss declaration; versões de SDK, modelos e depreciações de 2026-12-08.</p>
           <div class="card-badges"><span class="badge da">Núcleo</span><span class="badge">Adapters</span><span class="badge ok">Publicado</span></div>
           <span class="card-arrow">Abrir <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="guia_operacao_seguranca_evals.html" data-card data-keywords="operação segurança evals guardrails tracing cost ledger zdr retenção runbooks policy threat model slo sli release incidente">
           <div class="card-title">Operação, segurança &amp; evals</div>
-          <p class="card-desc">Operação como arquitetura: privacidade/ZDR, guardrails em 3 pontos, tracing/cost ledger, acceptance gates, runbooks, policy-as-code, threat model, advisories de supply chain com pisos de versão (fastmcp, pydantic-ai e SDKs MCP relidos em 2026-11-26), SLIs/SLOs.</p>
+          <p class="card-desc">Operação como arquitetura: privacidade/ZDR, guardrails em 3 pontos, tracing/cost ledger, acceptance gates, runbooks, policy-as-code, threat model, advisories de supply chain com pisos de versão (pacotes e SDKs MCP relidos em 2026-12-08), SLIs/SLOs.</p>
           <div class="card-badges"><span class="badge da">Núcleo</span><span class="badge">Segurança</span><span class="badge ok">Publicado</span></div>
           <span class="card-arrow">Abrir <span aria-hidden="true">→</span></span>
         </a>
@@ -658,7 +658,7 @@
       <div class="card-grid">
         <a class="card" href="guia_agents_sdk.html" data-card data-keywords="openai agents sdk handoffs guardrails sessions tracing runner function tool tripwire">
           <div class="card-title">OpenAI Agents SDK</div>
-          <p class="card-desc">openai-agents (0.26.0): agentes, handoffs, guardrails (tripwire), sessions, tracing e integração com a Responses API; notas das mudanças das 0.25 e 0.26 (provider Runloop removido, breaking changes).</p>
+          <p class="card-desc">openai-agents (0.26.2): agentes, handoffs, guardrails (tripwire), sessions, tracing e integração com a Responses API; notas das mudanças das 0.25 e 0.26 (provider Runloop removido, breaking changes).</p>
           <div class="card-badges"><span class="badge da">Framework</span><span class="badge info">Python</span><span class="badge ok">versão atual no guia</span></div>
           <span class="card-arrow">Abrir <span aria-hidden="true">→</span></span>
         </a>
@@ -670,7 +670,7 @@
         </a>
         <a class="card" href="guia_google_adk.html" data-card data-keywords="google adk agent development kit llmagent workflow sequential parallel loop tools mcp a2a workflow runtime grafo 2.x agent runtime">
           <div class="card-title">Google ADK 2.x</div>
-          <p class="card-desc">Agent Development Kit 2.x: LlmAgent e workflow agents, tools/MCP/A2A, Workflow Runtime em grafo e deploy no Agent Runtime; atualizado para a 2.15.1 (o Visual Agent Builder saiu do ADK Web na 2.15.0).</p>
+          <p class="card-desc">Agent Development Kit 2.x: LlmAgent e workflow agents, tools/MCP/A2A, Workflow Runtime em grafo e deploy no Agent Runtime; atualizado para a 2.16.0 (o Visual Agent Builder saiu do ADK Web na 2.15.0).</p>
           <div class="card-badges"><span class="badge da">Framework</span><span class="badge info">Python</span><span class="badge ok">versão atual no guia</span></div>
           <span class="card-arrow">Abrir <span aria-hidden="true">→</span></span>
         </a>
@@ -713,7 +713,7 @@
         </a>
         <a class="card" href="guia_claude_api.html" data-card data-keywords="anthropic claude fable 5.2 mythos 5.2 opus 5.5 sonnet 5.5 haiku 5.5 fast mode messages api streaming tools thinking adaptive between_tools prompt caching compaction batches structured output managed agents">
           <div class="card-title">Anthropic Claude API</div>
-          <p class="card-desc">Messages API: streaming, tool use, adaptive thinking (incl. <code>between_tools</code>), effort, prompt caching, compaction, batches, structured output, Skills e Managed Agents (beta); ciclo de vida dos modelos Claude e SDKs 2.14.0/1.14.0.</p>
+          <p class="card-desc">Messages API: streaming, tool use, adaptive thinking (incl. <code>between_tools</code>), effort, prompt caching, compaction, batches, structured output, Skills e Managed Agents (beta); ciclo de vida dos modelos Claude e SDKs 2.18.0/1.18.0.</p>
           <div class="card-badges"><span class="badge da">Provider</span><span class="badge info">Anthropic</span><span class="badge ok">Fable 5.2 · Opus 5.5 · Sonnet 5.5 · Haiku 5.5</span></div>
           <span class="card-arrow">Abrir <span aria-hidden="true">→</span></span>
         </a>
@@ -870,13 +870,13 @@
         GHSA-qx49-fqc8-xw99, corrigida na 2.2.0, high: o cliente OAuth podia enviar credenciais a um authorization server escolhido pelo servidor MCP).</li>
         <li>SDK oficial TypeScript do MCP: <code>@modelcontextprotocol/server</code> e <code>client</code> <code>&gt;=2.3.0</code>
         (<code>server-legacy&gt;=2.3.1</code>).</li>
-        <li><code>fastmcp</code> (Prefect): <code>&gt;=4.2.6</code>, a versão corrente (GHSA-78c8-3jhx-5mg7, medium, 2026-11-21: <code>OAuthProxy</code> aceita resgate duplo, afeta <code>&gt;=2.13.0,&lt;=4.2.3</code>; o piso anterior <code>&gt;=4.1.2</code> cobria GHSA-gpgx-58w2-xwwf, crítica: o <code>title</code> do
+        <li><code>fastmcp</code> (Prefect): <code>&gt;=4.2.7</code>, a versão corrente (GHSA-53cj-f5h2-r9x2, medium, 2026-12-04: URI com percent-encoding ou fragmento lê um recurso que o gateway nega, afeta <code>&gt;=4.0.0,&lt;4.2.7</code>; GHSA-78c8-3jhx-5mg7, medium, 2026-11-21: <code>OAuthProxy</code> aceita resgate duplo, afeta <code>&gt;=2.13.0,&lt;=4.2.3</code>; o piso anterior <code>&gt;=4.1.2</code> cobria GHSA-gpgx-58w2-xwwf, crítica: o <code>title</code> do
         <code>outputSchema</code> de uma tool de servidor MCP malicioso era avaliado como código Python pelo cliente).</li>
         <li><code>rmcp</code> (Rust): <code>&gt;=3.9.0</code> (GHSA-c9f9-cp8h-jcj5; antes <code>&gt;=3.7.0</code>: GHSA-5p52-q7pq-9fq2, GHSA-4432-vg92-fqh6). PHP <code>mcp/sdk</code>: <code>&gt;=0.9.0</code> (GHSA-f4rf-6ghj-mhr6).</li>
-        <li><code>pydantic-ai-slim</code>: <code>&gt;=2.76.0</code>, a versão corrente (GHSA-gm2p-369w-rcgv, low, 2026-11-25; antes <code>&gt;=2.66.0</code>: GHSA-4whf-38hw-pxxh, high, corrigida na 2.59.0; GHSA-mgmv-r532-pg36 na 2.60.0; GHSA-484x-x9m4-62cj na 2.66.0); <code>pydantic-ai-harness&gt;=0.76.0</code>.</li>
-        <li><code>litellm</code>: linha estável <code>1.104+</code> (GHSA-7hp6-4w63-5g45, crítica).</li>
+        <li><code>pydantic-ai-slim</code>: <code>&gt;=2.74.0</code> (GHSA-gm2p-369w-rcgv, low, 2026-11-25; antes <code>&gt;=2.66.0</code>: GHSA-4whf-38hw-pxxh, high, corrigida na 2.59.0; GHSA-mgmv-r532-pg36 na 2.60.0; GHSA-484x-x9m4-62cj na 2.66.0); <code>pydantic-ai-harness&gt;=0.74.0</code>.</li>
+        <li><code>litellm</code>: <code>&gt;=1.112.2</code> no proxy (GHSA-mr5r-2ffj-28wp, alta, 2026-12-05; antes <code>1.104+</code>: GHSA-7hp6-4w63-5g45, crítica).</li>
         <li><code>claude-agent-sdk</code> <code>&gt;=0.2.121</code> (CVE-2026-96620, crítica: injeção de argumento pela opção
-        <code>resume</code>; nunca repasse session ID de origem externa sem validar). A versão lida em 2026-11-27 (0.2.189) está acima do piso.</li>
+        <code>resume</code>; nunca repasse session ID de origem externa sem validar). A versão lida em 2026-12-08 (0.2.190) está acima do piso.</li>
         <li>LangGraph: <code>langgraph&gt;=1.2.14</code>, <code>langgraph-sdk&gt;=0.4.6</code>, <code>langgraph-api&gt;=0.15.0</code>,
         <code>langgraph-cli&gt;=0.4.32</code>, <code>langgraph-checkpoint&gt;=4.1.1</code>,
         <code>langgraph-checkpoint-postgres&gt;=3.1.3</code> e <code>-sqlite&gt;=3.1.2</code>.</li>
@@ -885,8 +885,8 @@
         <code>deepagents&gt;=0.7.25</code> e <code>deepagents-acp&gt;=0.0.13</code>.</li>
         <li><code>google-adk</code>: <code>&gt;=2.5.0</code> (CVE-2026-18236).</li>
       </ul>
-      As versões lidas em 2026-11-27 (<code>mcp</code> 2.3.0, <code>fastmcp</code> 4.2.6, <code>pydantic-ai-slim</code> 2.76.0,
-      <code>langgraph</code> 1.2.24, <code>google-adk</code> 2.15.1, <code>claude-agent-sdk</code> 0.2.189) estão nesses pisos ou acima;
+      As versões lidas em 2026-12-08 (<code>mcp</code> 2.3.0, <code>fastmcp</code> 4.2.7, <code>pydantic-ai-slim</code> 2.79.0,
+      <code>langgraph</code> 1.2.25, <code>google-adk</code> 2.16.0, <code>claude-agent-sdk</code> 0.2.190) estão nesses pisos ou acima;
       o risco está em lockfiles antigos e em adapters com teto.</div>
     </section>
 
@@ -955,7 +955,7 @@
       </table></div>
       <p style="font-size:13px;color:var(--c-fg-muted)">
         Legenda dos selos dos cards: <span class="badge da">Núcleo/Framework/Provider/Transversal/Skills</span> trilha ·
-        <span class="badge ok">versão/GA · Publicado</span> fato verificado 2026-11-27 ou 2026-11-17 (resumo) ou 2026-10-24 (demais).
+        <span class="badge ok">versão/GA · Publicado</span> fato verificado 2026-12-08, 2026-11-17 (resumo) ou 2026-10-24 (demais).
       </p>
     </section>
 
@@ -968,7 +968,7 @@
       <div class="brand" style="font-size:15px">Guia Completo de Agentes <small>Portal mestre</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
         Portal de navegação para os guias de orquestração de agentes de IA. A coleção, as bibliotecas,
-        os protocolos e os pisos de segurança foram verificados em fontes oficiais em <strong>2026-10-24</strong>; as versões de pacote e as depreciações do resumo foram relidas em <strong>2026-11-27</strong> e os modelos OpenAI do resumo em <strong>2026-11-17</strong>.
+        os protocolos e os pisos de segurança foram verificados em fontes oficiais em <strong>2026-10-24</strong>; as versões de pacote, os modelos e as depreciações do resumo foram relidos em <strong>2026-12-08</strong> e os modelos OpenAI de texto do resumo em <strong>2026-11-17</strong>.
         Os guias são auto-contidos e podem ser lidos isoladamente.
       </p>
     </div>
@@ -996,7 +996,7 @@
   "name": "Guia Completo de Agentes — Portal",
   "inLanguage": "pt-BR",
   "description": "Portal mestre de guias de orquestração de agentes de IA (núcleo agnóstico, frameworks, providers, contexto, tokens, multimodal, skills, operação).",
-  "dateModified": "2026-11-27",
+  "dateModified": "2026-12-08",
   "hasPart": [
     { "@type": "TechArticle", "name": "OpenAI Agents SDK", "url": "guia_agents_sdk.html" },
     { "@type": "TechArticle", "name": "LangGraph", "url": "guia_langgraph.html" },

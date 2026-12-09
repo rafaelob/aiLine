@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia Deep Agents — Referência completa (Python)</title>
-<meta name="description" content="Guia técnico do Deep Agents 0.7.42 (LangChain OSS) em Python: create_deep_agent, middleware, backends pluggable, sandboxes, skills, memória, profiles, HITL, Managed Deep Agents, dcode CLI e ACP. Verificado em 2026-11-27." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="description" content="Guia técnico do Deep Agents 0.7.46 (LangChain OSS) em Python: create_deep_agent, middleware, backends pluggable, sandboxes, skills, memória, profiles, HITL, Managed Deep Agents, dcode CLI e ACP. Verificado em 2026-12-08." />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -260,7 +260,7 @@
   <div class="header-row">
     <div class="brand">Guia Deep Agents <small>Python — Referência completa</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
       <span class="badge da">deepagents</span>
       <span class="badge info">Python 3.11+</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -359,14 +359,14 @@
         skills, memória persistente, profiles, HITL, dcode CLI e o ACP.
       </p>
       <div class="hero-meta">
-        <span class="badge da">deepagents 0.7.42</span>
+        <span class="badge da">deepagents 0.7.46</span>
         <span class="badge info">Python ≥ 3.11</span>
-        <span class="badge ok">verificado em 2026-11-27</span>
+        <span class="badge ok">verificado em 2026-12-08</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
       <h3>Use este guia quando</h3>
       <ul>
         <li>Você quer um agente "harness" pronto (planejamento, arquivos virtuais, subagentes, skills, memória) com <code>create_deep_agent</code>, em Python ou JS.</li>
@@ -380,9 +380,9 @@
         <li>Parâmetros de cada API de modelo: <a href="guia_providers_adapters.html">guia_providers_adapters</a>.</li>
       </ul>
       <h3>Padrões vigentes</h3>
-      <pre><code class="language-bash">pip install "deepagents==0.7.42"                # Python &gt;=3.11,&lt;4; exige langchain&gt;=1.5.2 (create_agent + LangGraph); piso de segurança &gt;=0.7.25 (GHSA-47w2-rfrr-wvq8)
-pip install "deepagents[quickjs]==0.7.42"        # + code interpreter (QuickJS); outros extras: aws, video
-npm install "deepagents@1.17.1"                # JS/TS: versionamento independente do Python; piso de segurança &gt;=1.15.0 (GHSA-wcqq-jj54-gfgm)</code></pre>
+      <pre><code class="language-bash">pip install "deepagents==0.7.46"                # Python &gt;=3.11,&lt;4; exige langchain&gt;=1.5.2 (create_agent + LangGraph); piso de segurança &gt;=0.7.25 (GHSA-47w2-rfrr-wvq8)
+pip install "deepagents[quickjs]==0.7.46"        # + code interpreter (QuickJS); outros extras: aws, video
+npm install "deepagents@1.17.2"                # JS/TS: versionamento independente do Python; piso de segurança &gt;=1.15.0 (GHSA-wcqq-jj54-gfgm)</code></pre>
       <pre><code class="language-python">from deepagents import create_deep_agent
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -415,17 +415,17 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
       </ul>
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Valor (2026-11-27)</th><th>Fonte</th></tr></thead>
+        <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
         <tbody>
-          <tr><td><code>deepagents</code> (Python)</td><td><code>0.7.42</code> · Python 3.11+ · exige <code>langchain&gt;=1.5.2</code></td><td><a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>deepagents</code> (npm)</td><td><code>1.17.1</code></td><td><a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm</a></td></tr>
-          <tr><td><code>deepagents-code</code> (<code>dcode</code>)</td><td><code>0.2.15</code> · exige Python 3.14</td><td><a href="https://pypi.org/project/deepagents-code/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>managed-deepagents</code> (<code>mda</code>)</td><td><code>0.10.5</code> · beta pública no LangSmith Cloud</td><td><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-quickstart" target="_blank" rel="noopener">docs · quickstart</a></td></tr>
+          <tr><td><code>deepagents</code> (Python)</td><td><code>0.7.46</code> · Python 3.11+ · exige <code>langchain&gt;=1.5.2</code></td><td><a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>deepagents</code> (npm)</td><td><code>1.17.2</code></td><td><a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td><code>deepagents-code</code> (<code>dcode</code>)</td><td><code>0.2.18</code> · exige Python 3.14</td><td><a href="https://pypi.org/project/deepagents-code/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>managed-deepagents</code> (<code>mda</code>)</td><td><code>0.10.7</code> · beta pública no LangSmith Cloud</td><td><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-quickstart" target="_blank" rel="noopener">docs · quickstart</a></td></tr>
           <tr><td><code>deepagents-acp</code></td><td><code>0.1.0</code> (exige <code>agent-client-protocol&gt;=1.0.0,&lt;2</code>)</td><td><a href="https://pypi.org/project/deepagents-acp/" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td><code>langchain-quickjs</code> · <code>langchain-modal</code> · <code>-daytona</code> · <code>-runloop</code></td><td><code>0.4.0</code> · <code>0.0.8</code> · <code>0.0.9</code> · <code>0.0.7</code></td><td><a href="https://pypi.org/project/langchain-quickjs/" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td>OpenAI (frontier / equilíbrio / baixo custo)</td><td><code>gpt-6.2-astra</code> / <code>gpt-6.2-sol</code> / <code>gpt-6-luna</code> · <code>gpt-6.1-terra</code> segue vigente</td><td><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI · latest model</a></td></tr>
           <tr><td>Anthropic (alto desempenho / equilíbrio / baixo custo)</td><td><code>claude-opus-5-5</code> / <code>claude-sonnet-5-5</code> / <code>claude-haiku-5-5</code> · retirada não antes de 2027-09-22 / 2027-09-28 / 2027-10-07</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">model-deprecations</a></td></tr>
-          <tr><td>Google (flagship / equilíbrio / baixo custo)</td><td><code>gemini-4-argon</code> / <code>gemini-4-hydrogen</code> (GA 2026-11-12) / <code>gemini-3.5-flash-lite</code> (geração anterior; o Gemini 4 não tem equivalente Flash-Lite (lido em 2026-11-27); sem desligamento anunciado)</td><td><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a> (lidas em 2026-11-27)</td></tr>
+          <tr><td>Google (flagship / equilíbrio / baixo custo)</td><td><code>gemini-4-carbon</code> / <code>gemini-4-hydrogen</code> (GA 2026-11-12) / <code>gemini-3.5-flash-lite</code> (geração anterior; o Gemini 4 não tem equivalente Flash-Lite (lido em 2026-12-08); sem desligamento anunciado). O <code>gemini-4-argon</code> está depreciado: a partir de 2026-12-15 as chamadas são roteadas ao <code>gemini-4-carbon</code></td><td><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a> (lidas em 2026-12-08)</td></tr>
         </tbody>
       </table></div>
       <h3>Não use</h3>
@@ -497,8 +497,8 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
     <section id="sobre">
       <h2>Sobre este guia</h2>
       <div class="callout tip">
-        <strong>Requisitos.</strong> Python <code>deepagents==0.7.42</code> (PyPI) e JS/TS <code>deepagents@1.17.1</code> (npm); as duas linhas têm versionamento independente. Python <code>&gt;=3.11,&lt;4</code>. Pisos de segurança: <code>deepagents&gt;=0.7.25</code> (Python) e <code>deepagents&gt;=1.15.0</code> (npm) — veja o capítulo de <a href="#s-permissions">Permissões</a>. O wheel 0.7.42 declara <code>langchain&gt;=1.5.2</code>, <code>langchain-core&gt;=1.8.5</code>, <code>langchain-anthropic&gt;=1.7.13</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langgraph&gt;=1.2.24</code>, <code>langsmith&gt;=0.16.2</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code> e os extras <code>aws</code>, <code>quickjs</code> e <code>video</code>; não importa <code>langchain_anthropic</code>/<code>langchain_openai</code> na importação. Passe sempre <code>model=</code>: <code>create_deep_agent(model=None)</code> está depreciado desde a 0.5.3 e será removido na 1.0.0 (ver <a href="#s-create">§4</a>).
-        <div class="source-link">Fontes: <a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI · deepagents</a> · <a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm · deepagents</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.42" target="_blank" rel="noopener">release 0.7.42</a></div>
+        <strong>Requisitos.</strong> Python <code>deepagents==0.7.46</code> (PyPI) e JS/TS <code>deepagents@1.17.2</code> (npm); as duas linhas têm versionamento independente. Python <code>&gt;=3.11,&lt;4</code>. Pisos de segurança: <code>deepagents&gt;=0.7.25</code> (Python) e <code>deepagents&gt;=1.15.0</code> (npm) — veja o capítulo de <a href="#s-permissions">Permissões</a>. O wheel 0.7.46 declara <code>langchain&gt;=1.5.2</code>, <code>langchain-core&gt;=1.9.1</code>, <code>langchain-anthropic&gt;=1.9.0</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langgraph&gt;=1.2.25</code>, <code>langsmith&gt;=0.16.8</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code> e os extras <code>aws</code>, <code>quickjs</code> e <code>video</code>; não importa <code>langchain_anthropic</code>/<code>langchain_openai</code> na importação. Passe sempre <code>model=</code>: <code>create_deep_agent(model=None)</code> está depreciado desde a 0.5.3 e será removido na 1.0.0 (ver <a href="#s-create">§4</a>).
+        <div class="source-link">Fontes: <a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI · deepagents</a> · <a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm · deepagents</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.46" target="_blank" rel="noopener">release 0.7.46</a></div>
       </div>
       <div class="callout info">
         <strong>Comportamentos que afetam código.</strong>
@@ -507,9 +507,10 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
           <li>Skills: recarregam a meio de thread (<a href="#s-skills">§12.1</a>); as tools de uma skill só são carregadas quando a skill é lida; <code>pinned_skills</code> fixa skills por nome e cada subagente usa o próprio <code>SkillsMiddleware</code>.</li>
           <li>Arquivos: edições paralelas ao mesmo arquivo são rejeitadas (<a href="#s-builtin-tools">§5</a>); edições de texto em arquivo binário são rejeitadas e o grep em memória ignora binários; o <code>CompositeBackend</code> roteia paths sem barra final e não captura <code>/foobar.txt</code> pela rota <code>/foo</code>.</li>
           <li>Permissões e aprovações de <code>interrupt_on</code> checam o caminho pedido <em>e</em> o caminho resolvido por symlink (GHSA-47w2-rfrr-wvq8; <a href="#s-permissions">§10</a>). No JS (<code>deepagents</code> 1.16.5 em diante), <code>read_file</code>, <code>write_file</code>, <code>edit_file</code> e <code>delete</code> executam sobre o próprio caminho resolvido que foi checado e recusam um path cujos symlinks caiam em outra rota do <code>CompositeBackend</code> (<a href="https://github.com/langchain-ai/deepagentsjs/releases/tag/deepagents%401.16.5" target="_blank" rel="noopener">release 1.16.5</a>, lido em 2026-11-12).</li>
-          <li>JS/TS: <code>createDeepAgent</code> grava <code>messages</code> como deltas por step, com cópia completa a cada 50 atualizações, como o Python; com Postgres use <code>@langchain/langgraph-checkpoint-postgres</code> 1.1.4, com SQLite <code>@langchain/langgraph-checkpoint-sqlite</code> 1.1.0 ou superior (<a href="https://github.com/langchain-ai/deepagentsjs/releases/tag/deepagents%401.17.0" target="_blank" rel="noopener">release 1.17.0</a>).</li>
+          <li>JS/TS: <code>createDeepAgent</code> grava <code>messages</code> como deltas por step, com cópia completa a cada 50 atualizações, como o Python; com Postgres use <code>@langchain/langgraph-checkpoint-postgres</code> 1.1.4 ou superior (corrente 1.2.0), com SQLite <code>@langchain/langgraph-checkpoint-sqlite</code> 1.1.0 ou superior (corrente 1.1.1) (<a href="https://github.com/langchain-ai/deepagentsjs/releases/tag/deepagents%401.17.0" target="_blank" rel="noopener">release 1.17.0</a>).</li>
           <li>JS/TS: foram removidos os tipos experimentais do streaming v3 (<code>DeepAgentRunStream</code> e <code>SubagentRunStream</code> deixam de ser exportados) e a opção <code>streamTransformers</code> de <code>createDeepAgent</code> (o parâmetro de tipo <code>TStreamTransformers</code> também saiu); para acompanhar subagentes use <code>agent.stream()</code> com <code>streamMode</code> e <code>subgraphs: true</code>. Chamadas repetidas a <code>write_file</code>, <code>edit_file</code> e <code>delete</code> no mesmo caminho dentro de uma resposta do modelo passam a ser rejeitadas, como no Python (<a href="https://github.com/langchain-ai/deepagentsjs/releases/tag/deepagents%401.17.1" target="_blank" rel="noopener">release 1.17.1</a>, lido em 2026-11-26).</li>
           <li>Python: <code>glob</code> repassa interrupts e comandos do pai em vez de os tratar como erro de busca; a saída de comandos de shell que estouram o timeout é preservada e comandos cancelados são limpos; o canal <code>messages</code> usa o <code>_messages_delta_reducer</code> do LangGraph (<a href="https://github.com/langchain-ai/deepagents/blob/main/libs/deepagents/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>).</li>
+          <li>Python 0.7.43 a 0.7.46: as regras de permissão passam a casar dotfiles; valores inválidos de <code>FilesystemPermission</code> são rejeitados; a mídia devolvida por qualquer tool e por URLs <code>data:</code> é descarregada para o backend e a recuperação de mídia rejeitada vale para qualquer resultado de tool; uma fonte de skills pode conter uma única skill; o tratamento de exclusões de middleware da pilha principal em subagentes foi corrigido (<a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.43" target="_blank" rel="noopener">0.7.43</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.44" target="_blank" rel="noopener">0.7.44</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.45" target="_blank" rel="noopener">0.7.45</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.46" target="_blank" rel="noopener">0.7.46</a>, lidos em 2026-12-08).</li>
           <li>Async subagents: follow-ups entram em fila, <code>notify_parent</code> e <code>webhook</code> avisam o pai, e os IDs das tarefas não aparecem nas respostas ao usuário (<a href="#s-async">§20</a>).</li>
           <li>O <code>SummarizationMiddleware</code> expõe o <code>summarizer</code>; resumos descartam blocos de reasoning.</li>          <li>JS/TS: <code>read_file</code> que falha devolve <code>ToolMessage</code> com <code>status: "error"</code>; <code>skillsMetadata</code> resetado para <code>null</code> recarrega no próximo model call; <code>pinnedSkills</code> existe a partir da 1.15.0.</li>
         </ul>
@@ -536,7 +537,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
       </div>
       <div class="callout info">
         <strong>Porta JS/TS.</strong> Este guia documenta a API Python. Para a
-        porta JS/TS, mantenha o pin independente <code>deepagents@1.17.1</code> e
+        porta JS/TS, mantenha o pin independente <code>deepagents@1.17.2</code> e
         consulte a documentação/repositório oficiais; não traduza nomes de
         parâmetros mecanicamente (<code>get_tools()</code> em Python, por exemplo,
         vira <code>listTools()</code> no adapter JS 2.0).
@@ -545,7 +546,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
 
     <section id="fontes-oficiais">
       <h2>Fontes oficiais</h2>
-      <p>Páginas e registros lidos em 2026-11-27 (data única de verificação deste guia).</p>
+      <p>Páginas e registros lidos em 2026-11-27, exceto versões, advisories, modelos, status do streaming v3, release notes do deepagents e o exemplo content-builder, relidos em 2026-12-08.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Recurso</th><th>URL</th></tr></thead>
@@ -677,8 +678,8 @@ agent.invoke({
 
 <section id="s-install">
   <h2>3. Instalação</h2>
-  <pre><code class="language-bash">pip install "deepagents==0.7.42"               # core Python (piso de segurança &gt;=0.7.25)
-pip install -U "deepagents[quickjs]==0.7.42"    # + Code Interpreter (QuickJS)
+  <pre><code class="language-bash">pip install "deepagents==0.7.46"               # core Python (piso de segurança &gt;=0.7.25)
+pip install -U "deepagents[quickjs]==0.7.46"    # + Code Interpreter (QuickJS)
 pip install "deepagents-acp==0.1.0"             # + integração IDE (ACP); exige agent-client-protocol&gt;=1.0.0; piso de segurança &gt;=0.0.13 (GHSA-459r-276m-w72x)
 # dcode (agente de coding em terminal) tem instalador próprio: ver capítulo 24.
 
@@ -689,18 +690,18 @@ pip install langchain-runloop
 pip install "langsmith[sandbox]"
 
 # uv equivalente
-uv add "deepagents==0.7.42" tavily-python
+uv add "deepagents==0.7.46" tavily-python
 
 # Porta JavaScript/TypeScript (piso de segurança &gt;=1.15.0)
-npm install "deepagents@1.17.1"</code></pre>
+npm install "deepagents@1.17.2"</code></pre>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Item</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Versão atual</td><td>Python <code>deepagents == 0.7.42</code> · JS/TS <code>deepagents == 1.17.1</code></td></tr>
+        <tr><td>Versão atual</td><td>Python <code>deepagents == 0.7.46</code> · JS/TS <code>deepagents == 1.17.2</code></td></tr>
         <tr><td>Python</td><td><code>&gt;= 3.11, &lt; 4.0</code> (3.11 – 3.14)</td></tr>
         <tr><td>Licença</td><td>MIT</td></tr>
-        <tr><td>Dependências principais</td><td><code>langchain&gt;=1.5.2</code> (<code>create_agent</code> + middleware), <code>langgraph&gt;=1.2.24</code>, <code>langchain-core&gt;=1.8.5</code>, <code>langchain-anthropic&gt;=1.7.13</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langsmith&gt;=0.16.2</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code></td></tr>
+        <tr><td>Dependências principais</td><td><code>langchain&gt;=1.5.2</code> (<code>create_agent</code> + middleware), <code>langgraph&gt;=1.2.25</code>, <code>langchain-core&gt;=1.9.1</code>, <code>langchain-anthropic&gt;=1.9.0</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langsmith&gt;=0.16.8</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code></td></tr>
         <tr><td>Extras opcionais</td><td><code>quickjs</code>, <code>aws</code>, <code>video</code></td></tr>
       </tbody>
     </table>
@@ -738,7 +739,7 @@ create_deep_agent(
     <table>
       <thead><tr><th>Param</th><th>Tipo</th><th>Default</th><th>Comportamento</th></tr></thead>
       <tbody>
-        <tr><td><code>model</code></td><td><code>str \| BaseChatModel \| None</code></td><td><code>None</code></td><td><code>"provider:model"</code> (via <code>init_chat_model</code>) ou instância. Passe sempre o modelo explicitamente: <code>model=None</code> está <strong>depreciado</strong> desde a 0.5.3 (emite aviso de depreciação), cai em <code>ChatAnthropic(model_name="claude-sonnet-4-6")</code> e será removido na <code>deepagents==1.0.0</code>, quando o tipo passa a <code>str | BaseChatModel</code> (<a href="https://github.com/langchain-ai/deepagents/blob/deepagents%3D%3D0.7.42/libs/deepagents/deepagents/graph.py" target="_blank" rel="noopener"><code>graph.py</code> da 0.7.42</a>, lido em 2026-11-27).</td></tr>
+        <tr><td><code>model</code></td><td><code>str \| BaseChatModel \| None</code></td><td><code>None</code></td><td><code>"provider:model"</code> (via <code>init_chat_model</code>) ou instância. Passe sempre o modelo explicitamente: <code>model=None</code> está <strong>depreciado</strong> desde a 0.5.3 (emite aviso de depreciação), cai em <code>ChatAnthropic(model_name="claude-sonnet-4-6")</code> e será removido na <code>deepagents==1.0.0</code>, quando o tipo passa a <code>str | BaseChatModel</code> (<a href="https://github.com/langchain-ai/deepagents/blob/deepagents%3D%3D0.7.46/libs/deepagents/deepagents/graph.py" target="_blank" rel="noopener"><code>graph.py</code> da 0.7.46</a>, lido em 2026-12-08).</td></tr>
         <tr><td><code>tools</code></td><td><code>Sequence[BaseTool \| Callable \| dict]</code></td><td><code>None</code></td><td>Aditivo — concatena com built-ins. Funções usam docstring como description.</td></tr>
         <tr><td><code>system_prompt</code></td><td><code>str \| SystemMessage \| None</code></td><td><code>None</code></td><td>Preenche o slot <code>USER</code>. Usando <code>SystemMessage</code>, preserva blocos com <code>cache_control</code>.</td></tr>
         <tr><td><code>middleware</code></td><td><code>Sequence[AgentMiddleware]</code></td><td><code>()</code></td><td>Inserido entre base stack e tail stack.</td></tr>
@@ -786,7 +787,7 @@ create_deep_agent(
             <td>Anthropic</td>
             <td><code>langchain-anthropic</code> · <code>ChatAnthropic</code></td>
             <td>Fala direto com a Messages API nativa da Anthropic (SDK
-              <code>anthropic</code>). <code>ChatAnthropic(model="claude-sonnet-5-5")</code> (piso <code>langchain-anthropic&gt;=1.7.13</code>, exigido pelo deepagents 0.7.42; ver a nota de <code>tool_choice</code> no <a href="#s-models">capítulo 22</a>).
+              <code>anthropic</code>). <code>ChatAnthropic(model="claude-sonnet-5-5")</code> (piso <code>langchain-anthropic&gt;=1.9.0</code>, exigido pelo deepagents 0.7.46; ver a nota de <code>tool_choice</code> no <a href="#s-models">capítulo 22</a>).
               Bedrock/Vertex são classes separadas
               (<code>ChatBedrockConverse</code>, <code>ChatAnthropicVertex</code>).</td>
           </tr>
@@ -836,7 +837,7 @@ agent = create_deep_agent(model=openai_llm, tools=[...])   # passe a instância 
     <li><code>AsyncSubAgentMiddleware</code> <em>(só se houver <code>AsyncSubAgent</code>)</em></li>
   </ol>
   <p><strong>User middleware</strong> é inserido aqui.</p>
-  <p><strong>Tail stack</strong> (ordem do docstring de <code>create_deep_agent</code> na tag <code>deepagents==0.7.42</code>; o diff de <code>graph.py</code> entre 0.7.39 e 0.7.42 não altera a ordem, lido em 2026-11-26):</p>
+  <p><strong>Tail stack</strong> (ordem do docstring de <code>create_deep_agent</code> na tag <code>deepagents==0.7.46</code>, lida em 2026-12-08):</p>
   <ul>
     <li><code>HarnessProfile.extra_middleware</code></li>
     <li><code>SkillsMiddleware</code> <em>(só se <code>skills=</code> for fornecido; fica depois do middleware do usuário, para a divulgação de tools da skill ver a conversa já compactada e o modelo realmente chamado)</em></li>
@@ -859,7 +860,7 @@ agent = create_deep_agent(model=openai_llm, tools=[...])   # passe a instância 
     <li><strong>Subagente:</strong> a tool <code>task</code> reporta a recusa do subagente como <em>resultado da task</em>, sem derrubar o run do pai, quando a última mensagem tem bloco <code>refusal</code>, o subagente levanta <code>ModelRefusalError</code> ou um structured output recusado falha o parse (<code>StructuredOutputValidationError</code>); outros erros de subagente continuam propagando. O texto traz a categoria e avisa que repetir o mesmo pedido dificilmente funciona. Quando o subagente levanta, os updates de estado dele (arquivos, todos) não voltam. Subagentes async reportam o mesmo aviso.</li>
     <li><strong>Voltar ao comportamento antigo:</strong> exclua <code>ModelRefusalMiddleware</code> com <code>excluded_middleware</code> do harness profile.</li>
   </ul>
-  <div class="source-link">Fontes: <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.33" target="_blank" rel="noopener">release 0.7.33</a> (PR #7512) e <code>graph.py</code> da tag <code>deepagents==0.7.42</code> — lidos em 2026-11-12 e 2026-11-26</div>
+  <div class="source-link">Fontes: <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.33" target="_blank" rel="noopener">release 0.7.33</a> (PR #7512) e <code>graph.py</code> da tag <code>deepagents==0.7.46</code> — lidos em 2026-11-12 e 2026-12-08</div>
   <div class="callout warn">
     Não existe um símbolo separado <code>async_create_deep_agent</code>. Use o mesmo
     <code>create_deep_agent</code> e chame <code>await agent.ainvoke(...)</code>,
@@ -878,7 +879,7 @@ agent = create_deep_agent(model=openai_llm, tools=[...])   # passe a instância 
       <tbody>
         <tr><td><code>write_todos</code></td><td><code>TodoListMiddleware</code> <span class="pill beta">opt-in</span></td><td><code>(todos: list[Todo])</code></td><td>Persiste o plano no estado quando o middleware é adicionado explicitamente. Status: <code>pending</code> / <code>in_progress</code> / <code>completed</code>.</td></tr>
         <tr><td><code>ls</code></td><td><code>FilesystemMiddleware</code></td><td><code>(path: str)</code></td><td>Lista arquivos com tamanho e <code>modified_at</code>.</td></tr>
-        <tr><td><code>read_file</code></td><td><code>FilesystemMiddleware</code></td><td><code>(file_path: str, offset: int = 0, limit: int = 2000)</code></td><td>Lê conteúdo com numeração de linhas; suporta offset/limit. Para arquivos não-texto, retorna <em>content blocks</em> multimodais (ver 5.1).</td></tr>
+        <tr><td><code>read_file</code></td><td><code>FilesystemMiddleware</code></td><td><code>(file_path: str, offset: int = 0, limit: int = 1000)</code></td><td>Lê conteúdo com numeração de linhas; suporta offset/limit (o <code>limit</code> padrão da tool é 1.000 linhas; <code>BackendProtocol.read</code> mantém 2.000). Para arquivos não-texto, retorna <em>content blocks</em> multimodais (ver 5.1).</td></tr>
         <tr><td><code>write_file</code></td><td><code>FilesystemMiddleware</code></td><td><code>(file_path: str, content: str)</code></td><td>Cria ou substitui integralmente o arquivo existente; use <code>edit_file</code> quando precisar preservar conteúdo.</td></tr>
         <tr><td><code>edit_file</code></td><td><code>FilesystemMiddleware</code></td><td><code>(file_path: str, old_string: str, new_string: str, replace_all: bool = False)</code></td><td>Substituição exata; unicidade obrigatória, salvo <code>replace_all=True</code>.</td></tr>
         <tr><td><code>delete</code></td><td><code>FilesystemMiddleware</code></td><td><code>(path: str)</code></td><td>Apaga um arquivo, ou um diretório e todo o seu conteúdo recursivamente. Backends que não suportam deleção escondem a tool do modelo automaticamente.</td></tr>
@@ -1378,7 +1379,7 @@ agent.invoke(
     Tamanho máximo do <code>SKILL.md</code>: 10 MB. As tools de uma skill só são
     carregadas quando a skill é lida; <code>pinned_skills</code> fixa skills por nome
     no input de invocação e cada subagente tem o próprio <code>SkillsMiddleware</code>.
-    Na porta JS/TS (<code>deepagents@1.17.1</code>; <code>pinnedSkills</code> existe desde a 1.15.0), <code>pinnedSkills</code> oferece o
+    Na porta JS/TS (<code>deepagents@1.17.2</code>; <code>pinnedSkills</code> existe desde a 1.15.0), <code>pinnedSkills</code> oferece o
     mesmo comportamento sob demanda.
   </p>
   <h3>12.1 Reload de skills em meio de thread</h3>
@@ -1765,10 +1766,10 @@ stream.submit(input, {
     (assíncrono). Todos os exemplos abaixo assumem esse handle <code>stream</code>.
   </p>
   <div class="callout warn">
-    <strong>Status do v3 em divergência (lido em 2026-11-27).</strong> A página oficial de event streaming do Deep Agents
+    <strong>Status do v3 em divergência (relido em 2026-12-08).</strong> A página oficial de event streaming do Deep Agents
     (<a href="https://docs.langchain.com/oss/python/deepagents/event-streaming" target="_blank" rel="noopener">deepagents/event-streaming</a>)
     segue usando <code>stream_events(version="v3")</code> e <code>stream.subagents</code> sem aviso de depreciação. Já as docstrings do
-    <code>langchain-core</code> 1.8.5 (<a href="https://github.com/langchain-ai/langchain/pull/42038" target="_blank" rel="noopener">PR #42038</a>)
+    <code>langchain-core</code> 1.9.2 (<a href="https://github.com/langchain-ai/langchain/pull/42038" target="_blank" rel="noopener">PR #42038</a>)
     chamam esse <code>version="v3"</code> de depreciado em favor de <code>stream()</code>/<code>astream()</code> ou
     <code>astream_events(version="v2")</code>, só na documentação (a chamada ainda emite <code>LangChainBetaWarning</code>), e na porta JS o
     <code>deepagents</code> 1.17.1 removeu seus tipos de streaming v3 (ver o resumo no início do guia). Para código que precisa de estabilidade, use os modos de
@@ -2012,7 +2013,7 @@ agent = define_deep_agent(
     <code>mda dev</code> usa um mock local do Context Hub.
   </p>
   <div class="callout info">
-    O <code>managed-deepagents</code> (PyPI 0.10.5) segue em public beta no LangSmith Cloud. Cada deployment expõe um endpoint MCP em <code>&lt;DEPLOYMENT_API_URL&gt;/mcp</code>, com autenticação por header <code>x-api-key</code> (chave de API do workspace do LangSmith) ou <code>Authorization: Bearer</code> (Supabase).
+    O <code>managed-deepagents</code> (PyPI 0.10.7) segue em public beta no LangSmith Cloud. Cada deployment expõe um endpoint MCP em <code>&lt;DEPLOYMENT_API_URL&gt;/mcp</code>, com autenticação por header <code>x-api-key</code> (chave de API do workspace do LangSmith) ou <code>Authorization: Bearer</code> (Supabase).
   </div>
 
   <h3>Managed Deep Agents vs. LangSmith Agent Server vs. OSS Deep Agents</h3>
@@ -2067,7 +2068,7 @@ agent = define_deep_agent(
       <thead><tr><th>Provedor</th><th>Frontier</th><th>Equilíbrio</th><th>Baixo custo</th></tr></thead>
       <tbody>
         <tr><td>OpenAI</td><td><code>gpt-6.2-astra</code></td><td><code>gpt-6.2-sol</code></td><td><code>gpt-6-luna</code></td></tr>
-        <tr><td>Google</td><td><code>gemini-4-argon</code></td><td><code>gemini-4-hydrogen</code></td><td><code>gemini-3.5-flash-lite</code> (geração anterior)</td></tr>
+        <tr><td>Google</td><td><code>gemini-4-carbon</code></td><td><code>gemini-4-hydrogen</code></td><td><code>gemini-3.5-flash-lite</code> (geração anterior)</td></tr>
         <tr><td>Anthropic</td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td></tr>
       </tbody>
     </table>
@@ -2090,8 +2091,8 @@ agent = define_deep_agent(
         (<a href="guia_langgraph.html#s-install">guia_langgraph.html §2</a>).
         <code>claude-haiku-5-5</code> (1M de contexto e 128k de saída; US$ 0,10 / US$ 0,50 por MTok in/out até 100.000 tokens de prompt e US$ 0,50 / US$ 2,50 acima; aceita <code>tool_choice</code> forçado; retirada não antes de 2027-10-07).
         O <code>langchain-anthropic</code> inclui perfil para o <code>claude-haiku-5-5</code>.</li>
-      <li><strong>Google:</strong> <code>gemini-4-argon</code> é o flagship de reasoning; <code>gemini-4-hydrogen</code> (GA 2026-11-12) é o Flash recomendado de equilíbrio e exige <code>langchain-google-genai&gt;=4.5.1</code>;
-        o Gemini 4 não tem Flash-Lite, então <code>gemini-3.5-flash-lite</code> (US$ 0,30 / US$ 2,50 por MTok in/out, texto/imagem/vídeo; preços lidos em 2026-11-27) atende a cenários de alto volume e baixo custo.</li>
+      <li><strong>Google:</strong> <code>gemini-4-carbon</code> (US$ 4 / US$ 20 por MTok in/out) é o flagship de reasoning e substitui o <code>gemini-4-argon</code>, depreciado e roteado ao Carbon a partir de 2026-12-15; <code>gemini-4-hydrogen</code> (GA 2026-11-12) é o Flash recomendado de equilíbrio e exige <code>langchain-google-genai&gt;=4.5.1</code>;
+        o Gemini 4 não tem Flash-Lite, então <code>gemini-3.5-flash-lite</code> (US$ 0,30 / US$ 2,50 por MTok in/out, texto/imagem/vídeo; preços lidos em 2026-12-08) atende a cenários de alto volume e baixo custo.</li>
     </ul>
     <div class="source-link">Fontes: <a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI · latest model</a> · <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Claude · models overview</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Claude · deprecations</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">Gemini · deprecations</a></div>
   </div>
@@ -2133,7 +2134,7 @@ agent = define_deep_agent(
   <p>
     O <code>dcode</code> é o "Deep Agents Code", um agente de coding em terminal
     construído sobre o SDK. Open-source; o pacote PyPI é <code>deepagents-code</code>
-    (0.2.15, exige Python 3.14), distinto do SDK <code>deepagents</code>.
+    (0.2.18, exige Python 3.14), distinto do SDK <code>deepagents</code>.
   </p>
   <h3>Instalação</h3>
   <pre><code class="language-bash">curl -LsSf https://langch.in/dcode | bash</code></pre>
@@ -2639,7 +2640,7 @@ from langchain.agents.middleware import (
     <code>platform_client=</code> nem <code>on_complete_webhook=</code>: o
     <code>AsyncSubAgentMiddleware</code> é uma camada interna adicionada
     automaticamente quando há um <code>AsyncSubAgent</code> em
-    <code>subagents=</code>. Os exemplos usam a <strong><code>deepagents</code> 0.7.42</strong> deste guia (versão atual).
+    <code>subagents=</code>. Os exemplos usam a <strong><code>deepagents</code> 0.7.46</strong> deste guia (versão atual).
   </div>
   <pre><code class="language-python">from deepagents import AsyncSubAgent, create_deep_agent
 
@@ -2815,7 +2816,7 @@ try {
   }
 }</code></pre>
   <div class="callout tip">
-    Dependência: <strong><code>langgraph-api</code> 0.19.1</strong> (versão corrente na PyPI, lida em 2026-11-27).
+    Dependência: <strong><code>langgraph-api</code> 0.19.3</strong> (versão corrente na PyPI, lida em 2026-12-08).
     O <code>contextId</code> do A2A mapeia para o <code>thread_id</code> do
     LangGraph; esse <code>thread_id</code> viaja no <code>metadata</code> de
     <strong>nível superior</strong> do JSON-RPC (não dentro de
@@ -2953,12 +2954,19 @@ agent = create_deep_agent(
 )</code></pre>
   <div class="callout tip">
     <strong>Variante <code>content-builder-agent</code>:</strong> o exemplo
-    oficial de content-builder acrescenta uma tool de geração de imagem
-    (<code>generate_image</code> usando o modelo de imagem
-    <code>gemini-nano-banana-2.1</code>)
-    que salva a arte gerada no filesystem virtual (ex.:
-    <code>blogs/&lt;slug&gt;/hero.png</code>), de forma que cada post acompanha sua
-    imagem de capa produzida pelo próprio agente.
+    oficial de content-builder acrescenta duas tools de geração de imagem
+    (<code>generate_cover</code> e <code>generate_social_image</code>) que salvam a
+    arte gerada no filesystem virtual (ex.: <code>blogs/&lt;slug&gt;/hero.png</code>), de forma que cada post
+    acompanha sua imagem de capa produzida pelo próprio agente. O código do exemplo no repositório
+    ainda chama <code>gemini-2.5-flash-image</code> (o Nano Banana original, descontinuado: desligamento em 2027-03-15).
+    Em código novo use <strong><code>gemini-nano-banana-3</code></strong> (Nano Banana 3), que
+    <strong>substitui o Nano Banana 2.1</strong> (<code>gemini-nano-banana-2.1</code>) antes recomendado aqui. O preço por imagem de 1K, 2K e 4K
+    é o mesmo do 2.1 na página oficial de preços (US$ 0,0336 · 0,0504 · 0,113); o 8K (US$ 0,3402) só existe no Nano Banana 3.
+    O modelo atende por <code>generateContent</code> e pela Interactions API
+    (<a href="https://aistudio.google.com/docs/models/gemini-nano-banana-3" target="_blank" rel="noopener">página do modelo</a> ·
+    <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">preços</a> ·
+    <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">depreciações</a> ·
+    <a href="https://github.com/langchain-ai/deepagents/blob/main/examples/content-builder-agent/content_writer.py" target="_blank" rel="noopener">exemplo oficial</a>; lidos em 2026-12-08).
   </div>
 </section>
 

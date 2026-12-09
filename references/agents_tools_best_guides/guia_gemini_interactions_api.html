@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia Gemini Interactions API — Referência completa</title>
-<meta name="description" content="Guia técnico da Google Gemini Interactions API em PT-BR: visão geral, texto, streaming, multimodal (imagem, áudio, vídeo, documentos), function calling, structured output, thinking, caching, Deep Research, Antigravity, ferramentas server-side, referência REST e quando ainda usar generateContent. Interactions API em GA desde junho/2026; SDK google-genai 3.6.1. Verificado em 2026-11-26." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="description" content="Guia técnico da Google Gemini Interactions API em PT-BR: visão geral, texto, streaming, multimodal (imagem, áudio, vídeo, documentos), function calling, structured output, thinking, caching, Deep Research, Antigravity, ferramentas server-side, referência REST e quando ainda usar generateContent. Interactions API em GA desde junho/2026; SDK google-genai 3.8.0. Verificado em 2026-12-08." />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -328,7 +328,7 @@
   <div class="header-row">
     <div class="brand">Guia Gemini Interactions API <small>PT-BR · Referência completa</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
       <span class="badge gemini">google-genai</span>
       <span class="badge ok">GA</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -435,24 +435,23 @@
         (Batch API, AFC em Python e cache explícito).
       </p>
       <p style="margin:4px 0 14px;padding:11px 15px;background:var(--c-ok-bg);border-left:4px solid var(--c-ok);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--c-ok)">
-        ⭐ <strong>Destaque:</strong> família Gemini 4 — <code>gemini-4-carbon</code> (GA 2026-11-10) e
-        <code>gemini-4-argon</code> (GA 2026-10-13) para raciocínio, <code>gemini-4-neon</code> (GA 2026-11-18) para
+        ⭐ <strong>Destaque:</strong> família Gemini 4 — <code>gemini-4-carbon</code> (GA 2026-11-10) para raciocínio, <code>gemini-4-neon</code> (GA 2026-11-18) para
         trabalho complexo de alta frequência, e <code>gemini-4-hydrogen</code> (GA 2026-11-12,
         tier Flash) para execução; <code>gemini-3.8-flash</code> (geração anterior; GA 2026-09-02) segue Stable. SDK <code>google-genai</code>
-        <strong>3.6.1</strong> no Python e no JS/TS (a série 3.x tem
+        <strong>3.8.0</strong> no Python e no JS/TS (a série 3.x tem
         <a href="#s-visao-geral-sdks">mudanças incompatíveis</a>).
       </p>
       <div class="hero-meta">
-        <span class="badge gemini">google-genai · Python 3.6.1</span>
-        <span class="badge gemini">@google/genai · JS 3.6.1</span>
+        <span class="badge gemini">google-genai · Python 3.8.0</span>
+        <span class="badge gemini">@google/genai · JS 3.8.0</span>
         <span class="badge ok">GA · jun/2026</span>
-        <span class="badge ok">Verificado · 2026-11-27</span>
+        <span class="badge ok">Verificado · 2026-12-08</span>
         <span class="badge info">Schema steps</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -472,14 +471,16 @@
 
       <h3>Padrões vigentes</h3>
       <ul>
-        <li>SDK <code>google-genai</code> 3.6.1 (traz os quatro <code>gemini-4-*</code> no enum <code>Model</code> das Interactions, em Python e JS/TS, <code>xhigh</code>, <code>client.decisions.create</code> e os tipos de tool search; ver <a href="#s-visao-geral-sdks">§1.4</a> para as mudanças incompatíveis da 3.0.0); chamada base <code>client.interactions.create(model=..., input=...)</code>; texto da resposta em <code>interaction.output_text</code>, timeline em <code>interaction.steps</code>.</li>
+        <li>SDK <code>google-genai</code> 3.8.0 (a série 3.x traz os IDs <code>gemini-4-*</code> no enum <code>Model</code> das Interactions, em Python e JS/TS, <code>xhigh</code>, <code>client.decisions.create</code>, os tipos de tool search, <code>SystemInputStep</code> e os campos de imagem <code>background</code> e <code>task</code>; ver <a href="#s-visao-geral-sdks">§1.4</a> para as mudanças incompatíveis da 3.0.0); chamada base <code>client.interactions.create(model=..., input=...)</code>; texto da resposta em <code>interaction.output_text</code>, timeline em <code>interaction.steps</code>.</li>
         <li>Interactions é GA na Gemini API desde junho de 2026; <code>generateContent</code> é legado e segue suportado. Lacunas restantes da Interactions: Batch API, AFC (Python) e cache explícito. <code>safety_settings</code> são aceitos em <code>interactions.create</code>.</li>
         <li>Estado no servidor: <code>store</code> (retenção 55 dias no pago, 1 dia no gratuito) e <code>previous_interaction_id</code>; <code>store=false</code> não combina com <code>background=true</code> nem com <code>previous_interaction_id</code>.</li>
         <li><code>tools</code>, <code>system_instruction</code> e <code>generation_config</code> valem por interação: reenvie a cada turno.</li>
         <li>Desde 2026-10-26, em projetos <strong>novos</strong> do tier pago, as chamadas <code>generateContent</code>, <code>streamGenerateContent</code> e <code>batchGenerateContent</code> passam a <strong>armazenar</strong> as requisições por padrão (<code>store=true</code>); projetos existentes não mudam; desative por requisição (<code>store</code> em <code>GenerateContentConfig</code>) ou nas configurações de Logs e Datasets. Isso importa para regras de retenção de dados (changelog, 2026-10-26).</li>
-        <li>Saída estruturada e modalidades por <code>response_format</code>; raciocínio por <code>generation_config.thinking_level</code>; níveis e padrão variam por modelo (<code>minimal</code> dá erro no <code>gemini-3.8-flash</code> e em todos os modelos Gemini 4). <code>gemini-4-carbon</code>, <code>gemini-4-argon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> ignoram <code>temperature</code>, <code>top_p</code> e <code>top_k</code> se enviados (no Neon, valores fora da faixa devolvem <code>400</code>; <a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, lida em 2026-11-27).</li>
-        <li><strong>Escolha do modelo (família Gemini 4):</strong> <code>gemini-4-hydrogen</code> (tier Flash) para execução — código do dia a dia, agentes com ferramentas, subagentes paralelos; <code>gemini-4-carbon</code> e <code>gemini-4-argon</code> para julgamento — planejamento, depuração difícil, tarefas longas. Hydrogen tem thinking padrão <code>high</code> (defina <code>thinking_level</code> explicitamente ao migrar do <code>gemini-3.8-flash</code>, cujo padrão é <code>medium</code>), não aceita <code>minimal</code>, não tem Live API nem cache explícito. O <code>gemini-4-neon</code> (GA 2026-11-18) fica entre o Hydrogen e o Carbon, para engenharia de software complexa, trabalho de conhecimento e ciência com alta frequência: thinking padrão <code>high</code>, níveis low/medium/high/xhigh, sem <code>minimal</code>, sem tier gratuito, sem Live API nem cache explícito; migrar de Carbon/Argon/Hydrogen só troca o ID (<a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new-gemini-4-neon</a>, lida em 2026-11-26). A Google não anuncia desligamento do <code>gemini-3.8-flash</code>: ele segue Stable.</li>
+        <li>Saída estruturada e modalidades por <code>response_format</code>; raciocínio por <code>generation_config.thinking_level</code>; níveis e padrão variam por modelo (<code>minimal</code> dá erro no <code>gemini-3.8-flash</code> e em todos os modelos Gemini 4). <code>gemini-4-carbon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> ignoram <code>temperature</code>, <code>top_p</code> e <code>top_k</code> se enviados (no Neon, valores fora da faixa devolvem <code>400</code>; <a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, lida em 2026-11-27).</li>
+        <li><strong>Escolha do modelo (família Gemini 4):</strong> <code>gemini-4-hydrogen</code> (tier Flash) para execução — código do dia a dia, agentes com ferramentas, subagentes paralelos; <code>gemini-4-carbon</code> para julgamento — planejamento, depuração difícil, tarefas longas; o <code>gemini-4-argon</code> está depreciado (2026-12-01) e, a partir de 2026-12-15, as requisições a ele são roteadas ao <code>gemini-4-carbon</code> (mesma API, mesmos limites e tarifas; o Carbon pode gastar mais thinking, então revise <code>thinking_level</code>, <code>max_output_tokens</code> e timeouts; <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a>, lida em 2026-12-08). Hydrogen tem thinking padrão <code>high</code> (defina <code>thinking_level</code> explicitamente ao migrar do <code>gemini-3.8-flash</code>, cujo padrão é <code>medium</code>), não aceita <code>minimal</code>, não tem Live API nem cache explícito. O <code>gemini-4-neon</code> (GA 2026-11-18) fica entre o Hydrogen e o Carbon, para engenharia de software complexa, trabalho de conhecimento e ciência com alta frequência: thinking padrão <code>high</code>, níveis low/medium/high/xhigh, sem <code>minimal</code>, sem tier gratuito, sem Live API nem cache explícito; migrar de Carbon/Hydrogen só troca o ID (<a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new-gemini-4-neon</a>, lida em 2026-11-26). A Google não anuncia desligamento do <code>gemini-3.8-flash</code>: ele segue Stable.</li>
         <li><strong>Tool retrieval (Preview, 2026-11-19):</strong> na Interactions API (<code>v1beta</code>), marque funções com <code>defer_loading: true</code> e inclua <code>{"type": "tool_search"}</code> em <code>tools</code> para o Gemini carregar os schemas sob demanda; ver <a href="#s-tool-retrieval">§13.11</a>.</li>
+        <li><strong>Instruções no meio da conversa (Preview, 2026-12-03):</strong> na Interactions API (<code>v1beta</code>), um step <code>system_input</code> antes do <code>user_input</code> acrescenta regras ou ferramentas (<code>added_tools</code>, <code>removed_tools</code>) sem invalidar o cache do prefixo; funciona nos Gemini 4 (<code>carbon</code>, <code>neon</code>, <code>hydrogen</code>); ver <a href="#s-system-input">§13.12</a>.</li>
+        <li><strong>Imagem:</strong> use <code>gemini-nano-banana-3</code> (Nano Banana 3, GA 2026-12-08, só tier pago) no lugar do <code>gemini-nano-banana-2.1</code>: a tarifa de 1K a 4K é a mesma (US$1,50 de entrada e US$30 por 1M de saída de imagem; US$0,0336, US$0,0504 e US$0,113 por imagem em 1K, 2K e 4K) e o 8K custa US$0,3402; os recursos novos (transparência alfa, camadas, upscale, máscara) exigem <code>v1beta</code>; ver <a href="#s-image-gen">§7</a>.</li>
         <li>Responda todo step <code>function_call</code> com <code>function_result</code> (<code>call_id</code> = <code>step.id</code>) e <code>previous_interaction_id</code>; no streaming, acumule <code>arguments_delta</code> até <code>step.stop</code> e trate eventos SSE desconhecidos com log + skip.</li>
         <li>Agentes gerenciados (Deep Research, Antigravity) rodam em segundo plano: use <code>background=true</code> e webhooks.</li>
         <li>MCP remoto não é suportado no Gemini 3 (<a href="#s-visao-geral-limites">1.5</a>).</li>
@@ -490,25 +491,25 @@
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Item</th><th>Valor (2026-11-27)</th><th>Fonte</th></tr></thead>
+          <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
           <tbody>
-            <tr><td>google-genai (Python)</td><td>3.6.1 (2026-11-18; Python ≥ 3.11; inclui <code>xhigh</code> em <code>ThinkingLevel</code>, os IDs <code>gemini-4-*</code> no enum <code>Model</code> das Interactions, tipos de tool search, schemas de tool retrieval e de resultado de função, suporte experimental a Live Interactions (WebSocket e WebRTC) e o modo BYOS de ambientes; os nomes não-Interactions em <code>google.genai.interactions</code> estão depreciados; <a href="https://github.com/googleapis/python-genai/releases/tag/v3.6.1">release v3.6.1</a>, lida em 2026-11-27)</td><td><a href="https://pypi.org/project/google-genai/">PyPI</a></td></tr>
-            <tr><td>@google/genai (JS)</td><td>3.6.1 (2026-11-18; Node ≥ 22)</td><td><a href="https://www.npmjs.com/package/@google/genai">npm</a></td></tr>
-            <tr><td>Go / Java / C#</td><td>v1.79.1 / 2.6.0 / 2.2.0</td><td><a href="https://pkg.go.dev/google.golang.org/genai">pkg.go.dev</a>, <a href="https://central.sonatype.com/artifact/com.google.genai/google-genai">Maven</a>, <a href="https://www.nuget.org/packages/Google.GenAI/">NuGet</a></td></tr>
-            <tr><td>Modelos de fronteira (julgamento)</td><td><code>gemini-4-carbon</code> (GA 2026-11-10) e <code>gemini-4-argon</code> (GA 2026-10-13); ambos US$2/US$10 por 1M até 2026-11-30, depois US$4/US$20</td><td><a href="https://ai.google.dev/gemini-api/docs/models">models</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing">pricing</a></td></tr>
-            <tr><td>Modelo intermediário da família 4 (alta frequência)</td><td><code>gemini-4-neon</code> (GA 2026-11-18); US$3/US$15 por 1M (a saída inclui thinking), cache US$0,15; Batch/Flex US$1,50/US$7,50; Priority US$5,40/US$27; contexto de 1.048.576 tokens; sem tier gratuito; o ID tipado no enum das Interactions exige google-genai 3.6.1</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-neon">modelo</a>, <a href="https://aistudio.google.com/docs/pricing">pricing</a></td></tr>
+            <tr><td>google-genai (Python)</td><td>3.8.0 (2026-12-08; Python ≥ 3.11; inclui <code>xhigh</code> em <code>ThinkingLevel</code>, os IDs <code>gemini-4-*</code> no enum <code>Model</code> das Interactions (o enum aceita também qualquer string, como <code>gemini-nano-banana-3</code>), tipos de tool search e de resultado de função, <code>SystemInputStep</code>, <code>ImageConfig.background</code> e <code>ImageConfig.task</code>, <code>Part.image_metadata</code> e suporte experimental a Live Interactions (WebSocket e WebRTC); os nomes não-Interactions em <code>google.genai.interactions</code> estão depreciados; <a href="https://github.com/googleapis/python-genai/releases/tag/v3.8.0">release v3.8.0</a>, lida em 2026-12-08)</td><td><a href="https://pypi.org/project/google-genai/">PyPI</a></td></tr>
+            <tr><td>@google/genai (JS)</td><td>3.8.0 (2026-12-08; Node ≥ 22)</td><td><a href="https://www.npmjs.com/package/@google/genai">npm</a></td></tr>
+            <tr><td>Go / Java / C#</td><td>v1.81.0 / 2.8.0 / 2.4.0 (2026-12-08)</td><td><a href="https://pkg.go.dev/google.golang.org/genai">pkg.go.dev</a>, <a href="https://central.sonatype.com/artifact/com.google.genai/google-genai">Maven</a>, <a href="https://www.nuget.org/packages/Google.GenAI/">NuGet</a></td></tr>
+            <tr><td>Modelos de fronteira (julgamento)</td><td><code>gemini-4-carbon</code> (GA 2026-11-10); US$4/US$20 por 1M (a saída inclui thinking) desde 2026-12-01, depois do preço introdutório de US$2/US$10 que terminou em 2026-11-30; cache US$0,20; Batch/Flex US$2/US$10; Priority US$7,20/US$36. O <code>gemini-4-argon</code> está depreciado: roteia para o Carbon em 2026-12-15</td><td><a href="https://ai.google.dev/gemini-api/docs/models">models</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing">pricing</a></td></tr>
+            <tr><td>Modelo intermediário da família 4 (alta frequência)</td><td><code>gemini-4-neon</code> (GA 2026-11-18); US$3/US$15 por 1M (a saída inclui thinking), cache US$0,15; Batch/Flex US$1,50/US$7,50; Priority US$5,40/US$27; contexto de 1.048.576 tokens; sem tier gratuito; o ID tipado no enum das Interactions exige google-genai ≥ 3.6.1</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-neon">modelo</a>, <a href="https://aistudio.google.com/docs/pricing">pricing</a></td></tr>
             <tr><td>Modelo Flash da família 4 (execução)</td><td><code>gemini-4-hydrogen</code> (GA 2026-11-12); US$1,50/US$7,50 por 1M (a saída inclui thinking), cache US$0,075; Batch/Flex US$0,75/US$3,75; Priority US$2,70/US$13,50</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen">modelo</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing">pricing</a></td></tr>
             <tr><td>Modelo rápido anterior</td><td><code>gemini-3.8-flash</code> (GA 2026-09-02, Stable); US$0,75/US$3,75 até 2026-12-31, depois US$1,50/US$7,50 (armazenamento de cache de US$0,50 para US$1,00 por 1M tokens-hora em 2027-01-01)</td><td><a href="https://aistudio.google.com/docs/models/gemini-3.8-flash">modelo</a>, <a href="https://aistudio.google.com/docs/pricing.md">pricing</a></td></tr>
             <tr><td>Flash roteado do padrão do ADK</td><td><code>gemini-3.6-flash</code>; US$0,75/US$3,75 por 1M e cache US$0,075 até 2026-12-31, depois US$1,50/US$7,50 e cache US$0,15 (armazenamento de cache de US$0,50 para US$1,00 por 1M tokens-hora em 2027-01-01); o <code>LlmAgent.DEFAULT_MODEL</code> do ADK (<code>gemini-3.5-flash</code>) é roteado para ele</td><td><a href="https://aistudio.google.com/docs/pricing.md">pricing</a>, lido em 2026-11-27</td></tr>
             <tr><td>Modelo econômico</td><td><code>gemini-3.5-flash-lite</code> (geração anterior; o Gemini 4 não tem equivalente Flash-Lite); US$0,30/US$2,50 por 1M</td><td><a href="https://ai.google.dev/gemini-api/docs/pricing">pricing</a></td></tr>
-            <tr><td>Imagem</td><td><code>gemini-nano-banana-2.1</code> (GA 2026-10-06)</td><td><a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1">modelo</a></td></tr>
+            <tr><td>Imagem</td><td><code>gemini-nano-banana-3</code> (GA 2026-12-08; substitui o <code>gemini-nano-banana-2.1</code>, que segue disponível sem data de desligamento anunciada)</td><td><a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3">modelo</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-3">pricing</a></td></tr>
             <tr><td>Agentes gerenciados</td><td><code>deep-research-preview-04-2026</code>, <code>deep-research-max-preview-04-2026</code>, <code>antigravity-preview-09-2026</code></td><td><a href="https://ai.google.dev/gemini-api/docs/interactions-overview">interactions</a></td></tr>
-            <tr><td>Áudio</td><td><code>gemini-3.8-flash-tts</code>, <code>gemini-3.8-flash-lite-tts</code>, <code>gemini-3.8-live</code>, <code>gemini-3.8-live-extended-thinking</code>, <code>gemini-3.5-transcribe</code>. Preço do <code>gemini-3.8-flash-tts</code>: US$0,50 de entrada de texto e US$9,00 de saída de áudio por 1M até 2026-12-31, depois US$1,00 e US$18,00 (o preço do <code>gemini-3.8-flash-lite-tts</code> não foi lido: UNVERIFIED)</td><td><a href="https://ai.google.dev/gemini-api/docs/models">models</a>, <a href="https://aistudio.google.com/docs/pricing.md">pricing</a></td></tr>
+            <tr><td>Áudio</td><td><code>gemini-3.8-flash-tts</code>, <code>gemini-3.8-flash-lite-tts</code>, <code>gemini-4-live</code> (GA 2026-12-02; substitui <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>), <code>gemini-3.5-transcribe</code>. Preço do <code>gemini-3.8-flash-tts</code>: US$0,50 de entrada de texto e US$9,00 de saída de áudio por 1M até 2026-12-31, depois US$1,00 e US$18,00; <code>gemini-3.8-flash-lite-tts</code>: US$0,50 e US$6,00 até 2026-12-31, depois US$1,00 e US$12,00</td><td><a href="https://ai.google.dev/gemini-api/docs/models">models</a>, <a href="https://aistudio.google.com/docs/pricing.md">pricing</a></td></tr>
             <tr><td>Embeddings</td><td><code>gemini-embedding-2</code> (<code>client.models.embed_content</code>; não é Interactions)</td><td><a href="https://ai.google.dev/gemini-api/docs/embeddings">embeddings</a></td></tr>
             <tr><td>Vídeo</td><td><code>gemini-omni-1.2-flash</code> (GA 2026-11-05)</td><td><a href="https://aistudio.google.com/docs/omni">omni</a></td></tr>
             <tr><td>Mundos interativos em tempo real</td><td><code>genie-4</code> (GA 2026-11-19; Interactions <code>v1beta</code>; US$1,50 entrada, US$9 texto, US$17,50 vídeo com áudio por 1M tokens, ≈ US$0,10/s; sem tier gratuito, Batch, Flex, Priority nem cache; sessão de até 120 s; ver <a href="#s-genie">§18.11</a>)</td><td><a href="https://aistudio.google.com/docs/models/genie-4">genie-4</a></td></tr>
             <tr><td>Decisões (sim/não, categorias, notas)</td><td><code>gemini-decision-1</code> na Decisions API (2026-11-11; fora da Interactions; <a href="#s-decisions">B19</a>)</td><td><a href="https://aistudio.google.com/docs/decisions-api">decisions-api</a></td></tr>
-            <tr><td>Desligamentos anunciados</td><td>nenhum para os modelos e agentes acima, exceto <code>gemini-omni-1.1-flash</code>, que roteia para <code>gemini-omni-1.2-flash</code> em 2026-12-03. Fora do catálogo deste guia (página de depreciações, lida em 2026-11-27): 2026-12-18 desliga os previews de TTS (<code>gemini-3.1-flash-tts-preview</code>; substitutos <code>gemini-3.8-flash-tts</code> ou <code>gemini-3.8-flash-lite-tts</code>). O <code>gemini-embedding-2-preview</code> foi depreciado em 2026-11-06 e roteia para <code>gemini-embedding-2</code> (mesmo schema e espaço de embeddings). Página de depreciações: <a href="https://aistudio.google.com/docs/deprecations.md">deprecations</a>.</td><td><a href="https://ai.google.dev/gemini-api/docs/deprecations">deprecations</a></td></tr>
+            <tr><td>Desligamentos anunciados</td><td>nenhum para os modelos e agentes acima, exceto <code>gemini-4-argon</code>, que roteia para <code>gemini-4-carbon</code> em 2026-12-15, e <code>gemini-omni-1.1-flash</code>, que roteia para <code>gemini-omni-1.2-flash</code> desde 2026-12-03. Fora do catálogo deste guia (página de depreciações, lida em 2026-12-08): 2026-12-18 desliga os previews de TTS (<code>gemini-3.1-flash-tts-preview</code>; substitutos <code>gemini-3.8-flash-tts</code> ou <code>gemini-3.8-flash-lite-tts</code>). O <code>gemini-embedding-2-preview</code> foi depreciado em 2026-11-06 e roteia para <code>gemini-embedding-2</code> (mesmo schema e espaço de embeddings). Página de depreciações: <a href="https://aistudio.google.com/docs/deprecations.md">deprecations</a>.</td><td><a href="https://ai.google.dev/gemini-api/docs/deprecations">deprecations</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -531,7 +532,7 @@
         <li><a href="#s-text">#s-text</a> — geração de texto, system instruction e parâmetros.</li>
         <li><a href="#s-multiturno">#s-multiturno</a> — conversas com <code>previous_interaction_id</code> e modo sem estado.</li>
         <li><a href="#s-streaming">#s-streaming</a> — streaming SSE, eventos e deltas.</li>
-        <li><a href="#s-image-gen">#s-image-gen</a> — geração de imagens (<code>gemini-nano-banana-2.1</code>).</li>
+        <li><a href="#s-image-gen">#s-image-gen</a> — geração de imagens (<code>gemini-nano-banana-3</code>).</li>
         <li><a href="#s-image-understanding">#s-image-understanding</a> — compreensão de imagens.</li>
         <li><a href="#s-audio">#s-audio</a> — áudio, transcrição e TTS.</li>
         <li><a href="#s-video">#s-video</a> — compreensão de vídeo.</li>
@@ -707,11 +708,11 @@
     <table>
       <thead><tr><th>Linguagem</th><th>Pacote</th><th>Versão atual</th><th>Instalação</th></tr></thead>
       <tbody>
-        <tr><td>Python (≥ 3.11)</td><td><code>google-genai</code></td><td><strong>3.6.1</strong> (PyPI)</td><td><code>pip install "google-genai==3.6.1"</code></td></tr>
-        <tr><td>JavaScript / TypeScript (Node ≥ 22)</td><td><code>@google/genai</code></td><td><strong>3.6.1</strong> (npm)</td><td><code>npm install "@google/genai@3.6.1"</code></td></tr>
-        <tr><td>Go</td><td><code>google.golang.org/genai</code></td><td>atual v1.77.0</td><td><code>go get google.golang.org/genai</code></td></tr>
-        <tr><td>Java</td><td><code>com.google.genai:google-genai</code></td><td>atual 2.4.0 (Maven Central)</td><td>Maven artifact</td></tr>
-        <tr><td>C#</td><td><code>Google.GenAI</code></td><td>atual 2.2.0 (NuGet)</td><td><code>dotnet add package Google.GenAI</code></td></tr>
+        <tr><td>Python (≥ 3.11)</td><td><code>google-genai</code></td><td><strong>3.8.0</strong> (PyPI)</td><td><code>pip install "google-genai==3.8.0"</code></td></tr>
+        <tr><td>JavaScript / TypeScript (Node ≥ 22)</td><td><code>@google/genai</code></td><td><strong>3.8.0</strong> (npm)</td><td><code>npm install "@google/genai@3.8.0"</code></td></tr>
+        <tr><td>Go</td><td><code>google.golang.org/genai</code></td><td>atual v1.81.0</td><td><code>go get google.golang.org/genai</code></td></tr>
+        <tr><td>Java</td><td><code>com.google.genai:google-genai</code></td><td>atual 2.8.0 (Maven Central)</td><td>Maven artifact</td></tr>
+        <tr><td>C#</td><td><code>Google.GenAI</code></td><td>atual 2.4.0 (NuGet)</td><td><code>dotnet add package Google.GenAI</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -722,7 +723,7 @@
       <li><strong>Cliente HTTP:</strong> o padrão é <code>httpx2</code>; o <code>httpx</code> não vem mais instalado. Para mantê-lo, instale <code>google-genai[httpx]</code> e defina <code>GOOGLE_GENAI_HTTP_CLIENT=httpx</code>. A verificação TLS usa o repositório de certificados do sistema; <code>Timeout</code>, <code>Limits</code> e exceções do <code>httpx</code> precisam corresponder ao cliente ativo.</li>
       <li><strong>Interactions:</strong> <code>CodeExecutionResultStep.result</code> deixa de ser string e vira a união <code>CodeExecutionResultStepResult</code>; verifique a variante antes de ler como texto.</li>
     </ul>
-    Requisitos de runtime da 3.6.1: Python ≥ 3.11 e Node ≥ 22 (metadados de PyPI e npm, 2026-11-27). O <code>google-adk</code> 2.15.1 declara <code>google-genai&gt;=2.34,&lt;3</code>: no mesmo ambiente do ADK, fique na série 2.x do SDK e use a 3.x em ambientes separados (<a href="guia_google_adk.html#instalacao">guia do ADK</a>).
+    Requisitos de runtime da 3.8.0: Python ≥ 3.11 e Node ≥ 22 (metadados de PyPI e npm, 2026-12-08). O <code>google-adk</code> 2.16.0 declara <code>google-genai&gt;=2.34,&lt;4</code>: ADK e SDK 3.x convivem no mesmo ambiente (instalação conferida em 2026-12-08 com google-adk 2.16.0 e google-genai 3.8.0; <a href="guia_google_adk.html#instalacao">guia do ADK</a>).
     <span class="source-link">Fontes: <a href="https://github.com/googleapis/python-genai/releases" target="_blank" rel="noopener">releases python-genai</a> · PyPI / npm / Maven Central / NuGet / proxy.golang.org.</span>
   </div>
 
@@ -755,8 +756,8 @@ $env:GEMINI_API_KEY = "sk-..."
 set "GEMINI_API_KEY=sk-..."</code></pre>
 
   <h3 id="s-quickstart-instalar">2.2 Instalação</h3>
-<pre><code class="language-bash">pip install "google-genai==3.6.1"      # Python
-npm install "@google/genai@3.6.1"      # Node / TypeScript</code></pre>
+<pre><code class="language-bash">pip install "google-genai==3.8.0"      # Python
+npm install "@google/genai@3.8.0"      # Node / TypeScript</code></pre>
 
 <h3 id="s-quickstart-hello">2.3 Primeira interação (Hello world)</h3>
   <h4>Python</h4>
@@ -1099,7 +1100,7 @@ print(interaction2.steps[-1].content[0].text)</code></pre>
 
   <p>O streaming usa o mesmo endpoint <code>POST /v1beta/interactions</code>, apenas adicionando <code>"stream": true</code> no body. A resposta é um fluxo Server-Sent Events com eventos tipados por step.</p>
 
-  <div class="callout info"><strong>Transporte:</strong> a Interactions API é <strong>HTTP request-response</strong> (com estado no servidor via <code>previous_interaction_id</code>) e o streaming é <strong>SSE sobre HTTP</strong> — não há WebSocket nesse caminho. Interação bidirecional em tempo real (voz/vídeo, áudio-para-áudio) é a <strong>Live API</strong> sobre WebSocket (WSS; modelos <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>) — uma superfície separada da Interactions API.</div>
+  <div class="callout info"><strong>Transporte:</strong> a Interactions API é <strong>HTTP request-response</strong> (com estado no servidor via <code>previous_interaction_id</code>) e o streaming é <strong>SSE sobre HTTP</strong> — não há WebSocket nesse caminho. Interação bidirecional em tempo real (voz/vídeo, áudio-para-áudio) é a <strong>Live API</strong> sobre WebSocket (WSS; modelo <code>gemini-4-live</code>) — uma superfície separada da Interactions API.</div>
 
   <h3>6.1 Streaming básico</h3>
   <h4>Python</h4>
@@ -1255,7 +1256,7 @@ for event in stream:
 
   <h3>6.7 Streaming de geração de imagem</h3>
 <pre><code class="language-python">stream = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="Search the history of the Colosseum and write a short illustrated story.",
     tools=[{"type": "google_search", "search_types": ["web_search", "image_search"]}],
     response_format=[{"type": "text"}, {"type": "image"}],
@@ -1280,24 +1281,29 @@ for event in stream:
 
   <p>Modelos da família Nano Banana geram imagens nativamente como parte do fluxo Interactions. A imagem retorna como bloco <code>image</code> dentro de <code>steps[].content[]</code> e pode ser acessada via <code>interaction.output_image</code>.</p>
 
-  <h3>7.1 Modelo disponível</h3>
+  <h3>7.1 Modelos disponíveis</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Nome comercial</th><th>Model ID</th><th>Foco</th></tr></thead>
       <tbody>
-        <tr><td>Nano Banana 2.1</td><td><code>gemini-nano-banana-2.1</code></td><td><strong>GA (2026-10-06)</strong>. 131.072 tokens de entrada / 32.768 de saída; <code>thinking_level</code> <code>minimal</code>/<code>medium</code> (padrão)/<code>high</code>; sem caching, function calling, code execution nem File Search; Batch suportado; Flex e Priority não. US$ 1,50 por 1M tokens de entrada, US$ 7,50 de saída texto/thinking, US$ 30 por 1M de saída de imagem (≈ US$ 0,0336 em 1K, US$ 0,0504 em 2K, US$ 0,113 em 4K)</td></tr>
+        <tr><td>Nano Banana 3</td><td><code>gemini-nano-banana-3</code></td><td><strong>GA (2026-12-08)</strong>, só no tier pago. 131.072 tokens de entrada / 65.536 de saída; <code>thinking_level</code> <code>minimal</code>/<code>medium</code> (padrão)/<code>high</code>; saída em <code>1K</code> (padrão), <code>2K</code>, <code>4K</code> e <code>8K</code>; sem caching, function calling, saída estruturada, code execution, URL context nem File Search; Batch suportado; Flex e Priority não. US$ 1,50 por 1M tokens de entrada, US$ 7,50 de saída texto/thinking, US$ 30 por 1M de saída de imagem (≈ US$ 0,0336 em 1K, US$ 0,0504 em 2K, US$ 0,113 em 4K, US$ 0,3402 em 8K)</td></tr>
+        <tr><td>Nano Banana 2.1 (legado)</td><td><code>gemini-nano-banana-2.1</code></td><td>Geração anterior, Stable, sem data de desligamento anunciada. Mesmas tarifas de 1K a 4K; sem 8K nem os recursos de <a href="#s-image-nb3">§7.10</a>. Em código novo, use o Nano Banana 3.</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Todas as imagens geradas incluem marca d'água <strong>SynthID</strong>. Fontes: <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">image-generation</a>, <a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1" target="_blank" rel="noopener">ficha do modelo</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">pricing</a>.</p>
+  <div class="callout info">
+    <strong>Nano Banana 3 substitui o Nano Banana 2.1</strong> como modelo de imagem recomendado (<code>gemini-nano-banana-3</code>). A afirmação de que o preço é o mesmo foi conferida em 2026-12-08 nas páginas oficiais de pricing e da ficha de cada modelo: entrada US$ 1,50, saída de texto/thinking US$ 7,50 e saída de imagem US$ 30 por 1M tokens, ou US$ 0,0336 / US$ 0,0504 / US$ 0,113 por imagem em 1K / 2K / 4K, tanto no Standard quanto no Batch (metade). O Nano Banana 3 acrescenta o 8K (US$ 0,3402 por imagem).
+  </div>
+  <p>Todas as imagens geradas incluem marca d'água <strong>SynthID</strong>. Fontes: <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">image-generation</a>, <a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3" target="_blank" rel="noopener">ficha do modelo</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-3" target="_blank" rel="noopener">pricing</a>, <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">changelog (2026-12-08)</a>, lidas em 2026-12-08.</p>
 
   <h3>7.2 Limites técnicos</h3>
   <ul>
-    <li><strong>Aspect ratios:</strong> <code>1:1</code>, <code>2:3</code>, <code>3:2</code>, <code>3:4</code>, <code>4:3</code>, <code>4:5</code>, <code>5:4</code>, <code>9:16</code>, <code>16:9</code>, <code>21:9</code>; proporções largas <code>1:4</code>, <code>4:1</code>, <code>1:8</code>, <code>8:1</code> em 1K, 2K e 4K.</li>
-    <li><strong>Resoluções:</strong> <code>1K</code> (padrão), <code>2K</code>, <code>4K</code>. O <code>image_size</code> exige <strong>K maiúsculo</strong> (ex.: <code>"2K"</code>).</li>
+    <li><strong>Aspect ratios:</strong> <code>1:1</code>, <code>2:3</code>, <code>3:2</code>, <code>3:4</code>, <code>4:3</code>, <code>4:5</code>, <code>5:4</code>, <code>9:16</code>, <code>16:9</code>, <code>21:9</code>; proporções largas <code>1:4</code>, <code>4:1</code>, <code>1:8</code>, <code>8:1</code> em 1K, 2K, 4K e 8K.</li>
+    <li><strong>Resoluções:</strong> <code>1K</code> (padrão), <code>2K</code>, <code>4K</code> e <code>8K</code>. O <code>image_size</code> exige <strong>K maiúsculo</strong> (ex.: <code>"2K"</code>). Saídas em 4K e 8K com <code>thinking_level: "high"</code> e decomposições complexas podem levar vários minutos: use timeout de cliente de 300 s ou mais.</li>
     <li><strong>Imagens de referência:</strong> até 14.</li>
+    <li><strong>Parâmetros:</strong> modelos de imagem não suportam <code>generation_config.max_output_tokens</code> (omita); no Nano Banana 3, <code>temperature</code> e <code>top_p</code> estão depreciados na Interactions e valem só para o modelo de texto; ajuste qualidade e latência com <code>thinking_level</code> e <code>image_size</code>.</li>
     <li><strong>Grounding:</strong> Google Web Search e Image Search; 5.000 consultas/mês gratuitas, compartilhadas entre os modelos Gemini 3+, depois US$ 14 por 1.000.</li>
-    <li><strong>MIME types:</strong> <code>image/png</code>, <code>image/jpeg</code>.</li>
+    <li><strong>MIME types:</strong> <code>image/png</code>, <code>image/jpeg</code>; fundo transparente exige PNG (<code>background: "transparent"</code> com <code>image/jpeg</code> devolve <code>400 INVALID_ARGUMENT</code>).</li>
   </ul>
 
   <h3>7.3 Text-to-image</h3>
@@ -1308,7 +1314,7 @@ import base64
 client = genai.Client()
 
 interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme",
 )
 
@@ -1322,7 +1328,7 @@ import * as fs from "node:fs";
 const ai = new GoogleGenAI({});
 
 const interaction = await ai.interactions.create({
-  model: "gemini-nano-banana-2.1",
+  model: "gemini-nano-banana-3",
   input: "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme",
 });
 if (interaction.output_image) {
@@ -1335,13 +1341,13 @@ if (interaction.output_image) {
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-nano-banana-2.1",
+    "model": "gemini-nano-banana-3",
     "input": [{"type": "text", "text": "Create a picture of a nano banana dish..."}]
   }'</code></pre>
 
   <h3>7.4 Controle de proporção e resolução</h3>
 <pre><code class="language-python">interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="Da Vinci style anatomical sketch of a dissected Monarch butterfly",
     response_format={
         "type": "image",
@@ -1357,7 +1363,7 @@ with open("/path/to/cat_image.png", "rb") as f:
     image_bytes = f.read()
 
 interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input=[
         {"type": "text", "text": "Replace the cat with a corgi wearing sunglasses."},
         {"type": "image", "data": base64.b64encode(image_bytes).decode('utf-8'),
@@ -1367,13 +1373,13 @@ interaction = client.interactions.create(
 
   <h3>7.6 Edição multi-turn (conversacional)</h3>
 <pre><code class="language-python">interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="Create a vibrant infographic that explains photosynthesis.",
     tools=[{"type": "google_search"}],
 )
 
 interaction_2 = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="Update this infographic to be in Spanish. Do not change other elements.",
     previous_interaction_id=interaction.id,
     response_format={
@@ -1385,9 +1391,9 @@ interaction_2 = client.interactions.create(
 )</code></pre>
 
   <h3>7.7 Saída intercalada (texto + imagens)</h3>
-  <p>UNVERIFIED: a fonte oficial não confirma conteúdo intercalado (texto + imagens) para o <code>gemini-nano-banana-2.1</code>; teste antes de depender. Se a resposta trouxer texto e imagem, você precisa iterar <code>steps[].content[]</code> em vez de usar <code>output_image</code>:</p>
+  <p>A página oficial de geração de imagens documenta saída intercalada (texto + imagens) para "alguns modelos Gemini 3 avançados", com o <code>gemini-3-pro-image</code> (Nano Banana Pro) no exemplo; ela não confirma o mesmo para o <code>gemini-nano-banana-3</code>: UNVERIFIED, teste antes de depender (lida em 2026-12-08). Quando a resposta intercala texto e imagem, é preciso iterar <code>steps[].content[]</code> em vez de usar <code>output_image</code> ou <code>output_text</code>:</p>
 <pre><code class="language-python">interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-3-pro-image",
     input="Write the story of the lifecycle of a monarch butterfly, interleave illustrations",
 )
 
@@ -1403,9 +1409,9 @@ for step in interaction.steps:
                 image_counter += 1</code></pre>
 
   <h3>7.8 Thinking durante geração de imagem</h3>
-  <p>Thinking é ativado por padrão em modelos de imagem; <strong>não pode ser desativado</strong>. O modelo gera até dois "thought images" intermediários antes da imagem final. No <code>gemini-nano-banana-2.1</code> o <code>thinking_level</code> aceita <code>minimal</code>, <code>medium</code> (padrão) e <code>high</code>. Tokens de thinking são cobrados normalmente.</p>
+  <p>Thinking é ativado por padrão em modelos de imagem; <strong>não pode ser desativado</strong>. O modelo gera até dois "thought images" intermediários antes da imagem final. No <code>gemini-nano-banana-3</code> o <code>thinking_level</code> aceita <code>minimal</code>, <code>medium</code> (padrão) e <code>high</code>. Tokens de thinking são cobrados normalmente.</p>
 <pre><code class="language-python">interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="A futuristic city built inside a giant glass bottle floating in space",
     generation_config={"thinking_level": "high"},
 )
@@ -1420,7 +1426,7 @@ for step in interaction.steps:
 
   <h3>7.9 Grounding com Google Search (web + image search)</h3>
 <pre><code class="language-python">interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     input="A detailed painting of a Timareta butterfly resting on a flower",
     tools=[{
       "type": "google_search",
@@ -1432,7 +1438,51 @@ for step in interaction.steps:
     Ao usar Image Search é <strong>obrigatório</strong> exibir <code>search_suggestions</code> do step <code>google_search_result</code> na UI.
   </div>
 
-  <p class="source-link"><strong>Fonte:</strong> <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/image-generation</a></p>
+    <h3 id="s-image-nb3">7.10 Recursos exclusivos do Nano Banana 3 (<code>v1beta</code>)</h3>
+  <p>Estes recursos existem só no <code>gemini-nano-banana-3</code> e, na documentação lida em 2026-12-08, exigem a versão <code>v1beta</code> da API (<code>http_options={"api_version": "v1beta"}</code> no Python; o SDK 3.x usa <code>v1</code> por padrão).</p>
+  <ul>
+    <li><strong>Transparência alfa nativa:</strong> <code>response_format.background</code> = <code>"auto"</code> (padrão), <code>"opaque"</code> ou <code>"transparent"</code>; transparente exige PNG.</li>
+    <li><strong>Upscale direto:</strong> <code>generation_config.image_config.task = "upscale"</code>, entrada só de imagens (1 a 14, sem texto) e <code>response_format.image_size</code> <code>"2K"</code>, <code>"4K"</code> ou <code>"8K"</code>; não envie <code>aspect_ratio</code> (<code>400</code>); o 8K exige entrada de pelo menos 2K.</li>
+    <li><strong>Decomposição em camadas:</strong> divide uma imagem em 3 a 6 PNGs de tela cheia (camada 0 = fundo preenchido); deixe <code>background</code> em <code>"auto"</code>, use <code>mime_type: "image/png"</code> e leia cada <code>image</code> em <code>steps[].content[]</code>.</li>
+    <li><strong>Edição com máscara rígida:</strong> marque a imagem base com <code>annotations: [{"type": "image_metadata", "reference_type": "base_image"}]</code> e uma máscara PNG binária do mesmo tamanho com <code>reference_type: "mask"</code>; só a região branca muda.</li>
+    <li><strong>SVG em camadas:</strong> <code>image_config.task = "svg_layering"</code> devolve um <code>image/svg+xml</code> editável (com <code>&lt;text&gt;</code> e <code>&lt;g&gt;</code>) e um PNG de pré-visualização, cobrados pelas tarifas normais de texto e imagem.</li>
+    <li><strong>Segmentação de objetos e percepção densa</strong> (instâncias, profundidade métrica, normais de superfície): ver a página oficial de geração de imagens.</li>
+  </ul>
+<pre><code class="language-python">from google import genai
+import base64
+
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+# PNG com canal alfa
+interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="A brass steampunk compass game icon with crisp silhouette edges, zero white outline, zero outer glow, and zero drop shadow.",
+    response_format={
+        "type": "image",
+        "background": "transparent",
+        "mime_type": "image/png",
+        "aspect_ratio": "1:1",
+        "image_size": "2K",
+    },
+)
+with open("compass_icon.png", "wb") as f:
+    f.write(base64.b64decode(interaction.output_image.data))
+
+# Upscale para 4K (entrada: só imagem, sem texto)
+with open("input_1k.jpg", "rb") as f:
+    image_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+upscaled = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=[{"type": "image", "mime_type": "image/jpeg", "data": image_b64}],
+    generation_config={"image_config": {"task": "upscale"}},
+    response_format={"type": "image", "image_size": "4K", "mime_type": "image/png"},
+)
+with open("upscaled_4k.png", "wb") as f:
+    f.write(base64.b64decode(upscaled.output_image.data))</code></pre>
+  <p class="small">Os dois trechos seguem os exemplos oficiais; os campos <code>background</code>, <code>task</code> e <code>reference_type</code> existem tipados no google-genai 3.8.0 (conferido por introspecção em 2026-12-08), mas as chamadas não foram executadas contra a API (sem chave nesta revisão).</p>
+
+<p class="source-link"><strong>Fonte:</strong> <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/image-generation</a></p>
 </section>
 
 <section id="s-image-understanding">
@@ -1756,7 +1806,7 @@ with open("out.wav", "wb") as f:
 #   "processing": {"type": "static", "fps": 0.5, "content_layers": ["transcript"]}
 # fps no intervalo (0, 24] (padrão 1); content_layers: "frames", "audio", "transcript" (padrão frames + audio);
 # start_offset além da duração devolve 400 INVALID_ARGUMENT; end_offset além da duração é cortado no fim.</code></pre>
-  <p class="source-link"><strong>Fonte:</strong> <a href="https://aistudio.google.com/docs/video-understanding" target="_blank" rel="noopener">aistudio.google.com/docs/video-understanding</a> (lida em 2026-11-27; a seção <code>#agentic-video-understanding</code> lista Gemini 4 Carbon, Argon, Neon e Hydrogen, 3.8 Flash, 3.6 Flash e 3.5 Flash Lite pelo nome de exibição). Recorte de áudio: <code>processing: {"type": "static", "start_offset": "60s", "end_offset": "150s"}</code> no item <code>audio</code>, cobrando só o trecho (<a href="https://aistudio.google.com/docs/audio" target="_blank" rel="noopener">audio</a>, 2026-11-26).</p>
+  <p class="source-link"><strong>Fonte:</strong> <a href="https://aistudio.google.com/docs/video-understanding" target="_blank" rel="noopener">aistudio.google.com/docs/video-understanding</a> (lida em 2026-11-27; a seção <code>#agentic-video-understanding</code> lista Gemini 4 Carbon, Neon e Hydrogen (e o Argon, depreciado), 3.8 Flash, 3.6 Flash e 3.5 Flash Lite pelo nome de exibição). Recorte de áudio: <code>processing: {"type": "static", "start_offset": "60s", "end_offset": "150s"}</code> no item <code>audio</code>, cobrando só o trecho (<a href="https://aistudio.google.com/docs/audio" target="_blank" rel="noopener">audio</a>, 2026-11-26).</p>
 
   <h3>10.4 Upload &amp; espera por <code>ACTIVE</code></h3>
 <pre><code class="language-python">from google import genai
@@ -2172,7 +2222,7 @@ for event in stream:
   </ul>
 
   <h3 id="s-tool-retrieval">13.11 Tool retrieval — carregar schemas sob demanda (Preview)</h3>
-  <p>Desde 2026-11-19, com catálogos acima de ~20–30 ferramentas, o Gemini pode buscar na sua biblioteca e carregar só os schemas de função de que precisa. É <strong>Preview</strong>, exige <code>v1beta</code> e funciona <strong>só na Interactions API</strong> (<code>generateContent</code> não suporta). Modelos: <code>gemini-4-carbon</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code>, <code>gemini-4-argon</code>, <code>gemini-3.8-flash</code> e <code>gemini-3.6-flash</code>.</p>
+  <p>Desde 2026-11-19, com catálogos acima de ~20–30 ferramentas, o Gemini pode buscar na sua biblioteca e carregar só os schemas de função de que precisa. É <strong>Preview</strong>, exige <code>v1beta</code> e funciona <strong>só na Interactions API</strong> (<code>generateContent</code> não suporta). Modelos: <code>gemini-4-carbon</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code>, <code>gemini-3.8-flash</code> e <code>gemini-3.6-flash</code>.</p>
   <ul>
     <li><strong>Server-side (padrão):</strong> inclua <code>{"type": "tool_search"}</code> em <code>tools</code> e marque cada função a adiar com <code>defer_loading: true</code>. O modelo vê só nome e descrição (ou <code>short_description</code>, válido apenas com <code>defer_loading: true</code>) e carrega o schema completo quando precisar, na mesma requisição. <code>defer_loading: true</code> numa entrada <code>mcp_server</code> adia todas as ferramentas dele (exige o <code>tool_search</code> server-side).</li>
     <li><strong>Client-side:</strong> declare uma ferramenta <code>tool_search</code> com <code>execution: "client"</code>, <code>name</code>, <code>description</code> e <code>parameters</code> de busca; quando o modelo a chama, sua aplicação devolve as declarações de função em <code>function_result.result</code> (uma ida e volta extra por busca). Não se combina server-side e client-side na mesma requisição, e só pode haver uma entrada <code>tool_search</code> por requisição.</li>
@@ -2187,6 +2237,40 @@ for event in stream:
 ]</code></pre>
   <p class="small">O trecho foi montado a partir dos nomes de campo da página oficial; não foi executado contra a API (não rodado). A recomendação de manter 10–20 ferramentas ativas (§13.10) vale para o catálogo carregado de forma estática; com tool retrieval, o conjunto efetivamente carregado é que deve ficar pequeno.</p>
   <p class="source-link"><strong>Fontes:</strong> <a href="https://aistudio.google.com/docs/tool-retrieval" target="_blank" rel="noopener">aistudio.google.com/docs/tool-retrieval</a> e <a href="https://aistudio.google.com/docs/changelog" target="_blank" rel="noopener">changelog</a> (2026-11-19), lidos em 2026-11-26.</p>
+
+  <h3 id="s-system-input">13.12 Instruções de sistema no meio da conversa (Preview)</h3>
+  <p>Desde 2026-12-03, a Interactions API aceita steps <code>system_input</code> (<strong>Public Preview</strong>, exige <code>v1beta</code>) para acrescentar regras novas ou atualizar as ferramentas de função (<code>added_tools</code> e <code>removed_tools</code>) no meio da conversa, sem invalidar o cache do prefixo. Funciona com <code>gemini-4-carbon</code>, <code>gemini-4-neon</code> e <code>gemini-4-hydrogen</code>. A superfície pode mudar antes da GA.</p>
+  <ul>
+    <li><strong>Posição:</strong> o <code>system_input</code> vai no array <code>input</code> imediatamente antes do <code>user_input</code>, com <code>previous_interaction_id</code> do turno anterior. No máximo um por turno; nunca sozinho nem na mesma requisição de um <code>function_result</code> (termine o loop de function calling antes); só texto em <code>content</code>. Qualquer violação devolve <code>400</code>.</li>
+    <li><strong>Não substitui:</strong> o <code>system_instruction</code> e os <code>system_input</code> anteriores continuam no contexto; em conflito, o modelo favorece o mais recente, então diga o que mudou (por exemplo, "ignore a instrução anterior que pausava reembolsos").</li>
+    <li><strong>Sem estado (<code>store=false</code>):</strong> reenvie todos os steps no histórico (thought signatures, <code>function_call</code>, <code>function_result</code>, <code>system_input</code>) e o mesmo array <code>tools</code> original em toda requisição.</li>
+  </ul>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+first = client.interactions.create(
+    model="gemini-4-hydrogen",
+    input="Hi, I have a question about my account privacy settings.",
+)
+
+interaction = client.interactions.create(
+    model="gemini-4-hydrogen",
+    previous_interaction_id=first.id,
+    input=[
+        {
+            "type": "system_input",
+            "content": [{"type": "text", "text": "The user is in California. Start your reply with a brief CCPA privacy rights notice."}],
+        },
+        {
+            "type": "user_input",
+            "content": [{"type": "text", "text": "How can I request a copy of the personal data stored on my account?"}],
+        },
+    ],
+)
+print(interaction.output_text)</code></pre>
+  <p class="small">Trecho do exemplo oficial; não executado contra a API (sem chave nesta revisão). <code>SystemInputStep</code> existe no google-genai 3.8.0 (introspecção, 2026-12-08).</p>
+  <p class="source-link"><strong>Fontes:</strong> <a href="https://aistudio.google.com/docs/mid-conversation-instructions" target="_blank" rel="noopener">mid-conversation-instructions</a> e <a href="https://aistudio.google.com/docs/changelog" target="_blank" rel="noopener">changelog</a> (2026-12-03), lidos em 2026-12-08.</p>
 
   <p class="source-link"><strong>Fonte:</strong> <a href="https://ai.google.dev/gemini-api/docs/function-calling" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/function-calling</a></p>
 </section>
@@ -2266,7 +2350,7 @@ for event in stream:
         print(event.delta.text, end="")</code></pre>
 
   <h3>14.3 Saída estruturada + ferramentas (Preview · Gemini 4 e 3)</h3>
-  <p class="small"><strong>Preview:</strong> a combinação de saída estruturada com Google Search e URL Context está disponível só para as séries Gemini 4 e Gemini 3, por exemplo <code>gemini-4-carbon</code>, <code>gemini-4-argon</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-3.8-flash</code> (<code>aistudio.google.com/docs/structured-output#tools</code>, lido em 2026-11-27).</p>
+  <p class="small"><strong>Preview:</strong> a combinação de saída estruturada com Google Search e URL Context está disponível só para as séries Gemini 4 e Gemini 3, por exemplo <code>gemini-4-carbon</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-3.8-flash</code> (<code>aistudio.google.com/docs/structured-output#tools</code>, lido em 2026-11-27).</p>
 <pre><code class="language-python">interaction = client.interactions.create(
     model="gemini-4-hydrogen",
     input="Search for all details for the latest Euro.",
@@ -2306,9 +2390,8 @@ for event in stream:
         <tr><td><code>gemini-4-hydrogen</code></td><td><code>high</code> (padrão)</td><td>low, medium, high, xhigh (<code>minimal</code> não suportado — devolve erro; <code>xhigh</code> pode esgotar <code>max_output_tokens</code> em prompts simples); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> são ignorados</td></tr>
         <tr><td><code>gemini-4-neon</code></td><td><code>high</code> (padrão)</td><td>low, medium, high, xhigh (<code>minimal</code> não suportado — devolve erro; <code>xhigh</code> pode esgotar <code>max_output_tokens</code> em prompts simples); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> são ignorados e, fora da faixa, devolvem <code>400</code> (<a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new-gemini-4-neon</a>, <a href="https://aistudio.google.com/docs/thinking" target="_blank" rel="noopener">thinking</a>, lidas em 2026-11-26)</td></tr>
         <tr><td><code>gemini-4-carbon</code></td><td><code>medium</code> (padrão)</td><td>low, medium, high; <code>temperature</code>/<code>top_p</code>/<code>top_k</code> são ignorados se enviados (<a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, lida em 2026-11-27)</td></tr>
-        <tr><td><code>gemini-4-argon</code></td><td><code>medium</code> (padrão)</td><td>low, medium, high; <code>temperature</code>/<code>top_p</code>/<code>top_k</code> são ignorados</td></tr>
         <tr><td><code>gemini-3.5-flash-lite</code></td><td><code>minimal</code> (padrão)</td><td>minimal, low, medium, high</td></tr>
-        <tr><td><code>gemini-nano-banana-2.1</code></td><td><code>medium</code> (padrão)</td><td>minimal, medium, high</td></tr>
+        <tr><td><code>gemini-nano-banana-3</code></td><td><code>medium</code> (padrão)</td><td>minimal, medium, high</td></tr>
       </tbody>
     </table>
   </div>
@@ -2406,6 +2489,7 @@ for event in stream:
     <li>Ativado por padrão nos modelos Gemini 3.x e 4; nos Gemini 4 é o <strong>único</strong> cache (a doc afirma que cache explícito não é suportado na Interactions API nem nos modelos Gemini 4).</li>
     <li>Economia de custo aplicada automaticamente em cache hits.</li>
     <li>Reutilização via <code>previous_interaction_id</code> dispara o cache.</li>
+    <li>Nos Gemini 4, prefixos expulsos da memória podem ficar até 12 horas em armazenamento durável criptografado (SSD), sem taxa de armazenamento e com o mesmo desconto de 95% do cache em memória; projetos com exceção de zero data retention (ZDR) aprovada ficam só em memória. <code>store=false</code> não desliga o cache implícito, nem o durável (changelog de 2026-12-04; <a href="https://aistudio.google.com/docs/caching#implicit-caching" target="_blank" rel="noopener">caching</a>, lida em 2026-12-08).</li>
   </ul>
 
   <h3>16.2 Limites mínimos por modelo</h3>
@@ -2414,7 +2498,7 @@ for event in stream:
       <thead><tr><th>Modelo</th><th>Tokens mínimos para cache</th></tr></thead>
       <tbody>
         <tr><td>Gemini 3.8 Flash</td><td>4096</td></tr>
-        <tr><td>Gemini 4 Hydrogen, Carbon e Argon</td><td>4096 cada; só cache implícito, sem cache explícito. Em multi-turn e loops de agente nos Gemini 4, o request anterior inteiro só é cacheado se o novo request adicionar pelo menos 2050 tokens (saída do modelo, thoughts e resultados de função contam); com adição menor, os últimos 2050 tokens do request anterior são reprocessados a preço normal de entrada</td></tr>
+        <tr><td>Gemini 4 Hydrogen, Neon e Carbon</td><td>4096 cada; só cache implícito, sem cache explícito. Em multi-turn e loops de agente nos Gemini 4, o request anterior inteiro só é cacheado se o novo request adicionar pelo menos 2050 tokens (saída do modelo, thoughts e resultados de função contam); com adição menor, os últimos 2050 tokens do request anterior são reprocessados a preço normal de entrada</td></tr>
         <tr><td>Gemini 3.5 Flash-Lite</td><td><em>não listado</em> na página de caching</td></tr>
       </tbody>
     </table>
@@ -2432,7 +2516,7 @@ for event in stream:
   <h3>16.4 Verificar tokens em cache</h3>
   <p>Disponível em <code>interaction.usage.total_cached_tokens</code> (o objeto é <code>usage</code>).</p>
 
-  <p class="source-link"><strong>Fonte:</strong> <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">aistudio.google.com/docs/caching</a>, lido em 2026-11-12 (o endereço antigo <code>ai.google.dev/gemini-api/docs/caching</code> redireciona para ele com 301).</p>
+  <p class="source-link"><strong>Fonte:</strong> <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">aistudio.google.com/docs/caching</a>, lido em 2026-11-12 e 2026-12-08 (o endereço antigo <code>ai.google.dev/gemini-api/docs/caching</code> redireciona para ele com 301).</p>
 </section>
 
 <section id="s-tools-server">
@@ -2592,7 +2676,7 @@ for step in interaction.steps:
   <p>Agentes que "veem" tela via screenshots e "agem" via ações de UI (cliques, digitação, scroll). <strong>Modelos suportados</strong> (usar outro modelo gera erro):</p>
   <ul>
     <li><code>gemini-4-hydrogen</code> — usado nos exemplos da página de Computer Use (execução de UI e fluxos agênticos).</li>
-    <li><code>gemini-4-carbon</code> e <code>gemini-4-argon</code>.</li>
+    <li><code>gemini-4-carbon</code>.</li>
     <li><code>gemini-4-neon</code> — listado na página de Computer Use (lida em 2026-11-27).</li>
     <li><code>gemini-3.8-flash</code> e <code>gemini-3.5-flash-lite</code>.</li>
     <li><code>gemini-3-flash-preview</code> — Preview.</li>
@@ -2634,7 +2718,7 @@ for step in interaction.steps:
 <section id="s-file-search">
   <h3>17.6 File Search (RAG)</h3>
 
-  <p>RAG nativo: importa, divide e indexa documentos usando embeddings e responde com citações. Use <code>gemini-embedding-2</code> (GA). Suportado nos quatro modelos Gemini 4 (<code>gemini-4-carbon</code>, <code>-argon</code>, <code>-neon</code>, <code>-hydrogen</code>) e também em <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.5-flash-lite</code> e <code>gemini-3.1-pro-preview</code>; saída estruturada com Gemini 3 em diante.</p>
+  <p>RAG nativo: importa, divide e indexa documentos usando embeddings e responde com citações. Use <code>gemini-embedding-2</code> (GA). Suportado nos modelos Gemini 4 vigentes (<code>gemini-4-carbon</code>, <code>-neon</code>, <code>-hydrogen</code>) e também em <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.5-flash-lite</code> e <code>gemini-3.1-pro-preview</code>; saída estruturada com Gemini 3 em diante.</p>
 
   <h4>Criar store</h4>
 <pre><code class="language-python">file_search_store = client.file_search_stores.create(
@@ -2904,7 +2988,7 @@ def consult_flash(*, png_bytes, expected_hash, prompt, prior_id=None,
     <li><strong>Adicionar <code>google_search</code> ao turno de vision.</strong> Misturar busca introduz ruído. Mantenha o turno de visão <em>só visão</em>; busca é outra tool, orquestrada à parte.</li>
     <li><strong>Re-renderizar as boxes</strong> quando <code>output_image</code> existe — o PNG anotado pelo próprio modelo é melhor que o render por coordenadas (ele "viu" as medidas do código).</li>
     <li><strong>Pedir veredito diagnóstico final ao flash.</strong> Ele é instrumento de visão; o diagnóstico é do agente principal. Misturar os papéis infla a confiança dele nas próprias caixas.</li>
-    <li><strong>Usar <code>gemini-nano-banana-2.1</code></strong> para isto — é um modelo de <em>geração</em> de imagem, não de raciocínio vision-grounded. Use um Flash de raciocínio (ex.: <code>gemini-4-hydrogen</code>).</li>
+    <li><strong>Usar <code>gemini-nano-banana-3</code></strong> para isto — é um modelo de <em>geração</em> de imagem, não de raciocínio vision-grounded. Use um Flash de raciocínio (ex.: <code>gemini-4-hydrogen</code>).</li>
     <li><strong>Reaproveitar <code>previous_interaction_id</code> entre imagens diferentes</strong> "para economizar tokens" — o flash conflaciona os casos. Imagem nova = interaction nova.</li>
   </ul>
 
@@ -2991,7 +3075,7 @@ stream = client.interactions.get(
 )</code></pre>
 
   <h3 id="s-antigravity">18.9 Antigravity agent (preview) — agente gerenciado de propósito geral</h3>
-  <p>O <strong>Antigravity</strong> (<code>antigravity-preview-09-2026</code>, Preview) é um agente gerenciado de propósito geral: uma única chamada dispara um loop autônomo de raciocínio, execução de código, gestão de arquivos e navegação web dentro de um <strong>sandbox Linux hospedado</strong> (§18.10). O modelo padrão é <code>gemini-4-hydrogen</code> (vale quando <code>agent_config</code> é omitido). Disponível via Interactions API e Google AI Studio. <code>agent_config.model</code> aceita também <code>gemini-4-carbon</code>, <code>gemini-4-argon</code>, <code>gemini-4-neon</code> (<code>agent_config.model</code> aceita os quatro Gemini 4; lista da página do Antigravity Agent lida em 2026-11-27), <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code> e <code>gemini-3.5-flash-lite</code>. As ações internas de ferramentas usam nomes em snake_case com parâmetros em PascalCase (ex.: <code>write_to_file</code>, <code>replace_file_content(TargetFile, StartLine, EndLine, TargetContent, ReplacementContent)</code>, <code>view_file</code>). <span class="source-link">Fonte: <a href="https://ai.google.dev/gemini-api/docs/antigravity-agent" target="_blank" rel="noopener">antigravity-agent</a> · <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">changelog</a>.</span></p>
+  <p>O <strong>Antigravity</strong> (<code>antigravity-preview-09-2026</code>, Preview) é um agente gerenciado de propósito geral: uma única chamada dispara um loop autônomo de raciocínio, execução de código, gestão de arquivos e navegação web dentro de um <strong>sandbox Linux hospedado</strong> (§18.10). O modelo padrão é <code>gemini-4-hydrogen</code> (vale quando <code>agent_config</code> é omitido). Disponível via Interactions API e Google AI Studio. <code>agent_config.model</code> aceita também <code>gemini-4-carbon</code>, <code>gemini-4-neon</code> (a página do Antigravity Agent lida em 2026-12-08 cita Hydrogen, Neon e Carbon), <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code> e <code>gemini-3.5-flash-lite</code>. As ações internas de ferramentas usam nomes em snake_case com parâmetros em PascalCase (ex.: <code>write_to_file</code>, <code>replace_file_content(TargetFile, StartLine, EndLine, TargetContent, ReplacementContent)</code>, <code>view_file</code>). <span class="source-link">Fonte: <a href="https://ai.google.dev/gemini-api/docs/antigravity-agent" target="_blank" rel="noopener">antigravity-agent</a> · <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">changelog</a>.</span></p>
 <pre><code class="language-python">interaction = client.interactions.create(
     agent="antigravity-preview-09-2026",
     input="Analyze this CSV and produce a summary report.",
@@ -3225,8 +3309,7 @@ curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions/INT_
 
   <h3 id="s-prompting-gemini3">23.1 Prompt design para Gemini 3.x e 4 (recomendações oficiais)</h3>
   <p>A lista abaixo resume o guia oficial de <em>prompt design</em> na
-  parte específica para as famílias Gemini 3.x e 4 — que é a que este guia usa (<code>gemini-4-hydrogen</code>,
-  <code>gemini-4-argon</code>). Ele complementa, não substitui, as práticas de API acima.</p>
+  parte específica para as famílias Gemini 3.x e 4 — que é a que este guia usa (<code>gemini-4-hydrogen</code>, <code>gemini-4-carbon</code>). Ele complementa, não substitui, as práticas de API acima.</p>
   <ul>
     <li><strong>Seja preciso e direto; evite linguagem persuasiva.</strong> Gemini 3.x/4 responde melhor a
     instrução objetiva do que a apelos retóricos ("é crucial que você...").</li>
@@ -3250,7 +3333,7 @@ curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions/INT_
     0:20").</li>
     <li><strong>Sampling:</strong> a doc recomenda manter <code>temperature</code>/<code>top_p</code>/<code>top_k</code>
     nos valores padrão para modelos Gemini 3.x — alterá-los pode causar <em>looping</em> ou degradação em
-    tarefas de raciocínio. Para <code>gemini-4-argon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>, esses parâmetros são ignorados se fornecidos; no Antigravity, retornam erro 400. A recomendação oficial é não os enviar e controlar o esforço por <code>thinking_level</code>.</li>
+    tarefas de raciocínio. Para <code>gemini-4-carbon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>, esses parâmetros são ignorados se fornecidos; no Antigravity, retornam erro 400. A recomendação oficial é não os enviar e controlar o esforço por <code>thinking_level</code>.</li>
     <li><strong>Agentes:</strong> para prompts agênticos (Deep Research, Antigravity, custom agents), a doc
     recomenda configurar explicitamente três eixos no <code>system_instruction</code>: raciocínio/estratégia
     (decomposição, profundidade de diagnóstico), execução/confiabilidade (persistência, avaliação de risco —
@@ -3267,7 +3350,7 @@ curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions/INT_
 
 <section class="ref" id="ref-endpoints">
   <h2>B1. Endpoints</h2>
-  <p>Base: <code>https://generativelanguage.googleapis.com</code>. Desde a GA (junho/2026) a Interactions API está em <code>/v1</code> <em>e</em> em <code>/v1beta</code>; o SDK atual (<code>google-genai</code> 3.6.1) usa <code>v1</code> por padrão. <strong>Use <code>/v1beta</code></strong> para Agents API, Live API, Webhooks API e cache explícito, que a tabela de <a href="https://aistudio.google.com/docs/api-versions" target="_blank" rel="noopener">api-versions</a> lista só em <code>v1beta</code> (Interactions, Computer Use, MCP e Flex/Priority existem nas duas); no SDK, defina <code>HttpOptions(api_version="v1beta")</code>. Os exemplos REST deste guia usam <code>/v1beta</code>. O <code>/v1</code> tem referência própria em <a href="https://ai.google.dev/api/interactions-api-v1" target="_blank" rel="noopener">interactions-api-v1</a>.</p>
+  <p>Base: <code>https://generativelanguage.googleapis.com</code>. Desde a GA (junho/2026) a Interactions API está em <code>/v1</code> <em>e</em> em <code>/v1beta</code>; o SDK atual (<code>google-genai</code> 3.8.0) usa <code>v1</code> por padrão. <strong>Use <code>/v1beta</code></strong> para Agents API, Live API, Webhooks API e cache explícito, que a tabela de <a href="https://aistudio.google.com/docs/api-versions" target="_blank" rel="noopener">api-versions</a> lista só em <code>v1beta</code> (Interactions, Computer Use, MCP e Flex/Priority existem nas duas); no SDK, defina <code>HttpOptions(api_version="v1beta")</code>. Os exemplos REST deste guia usam <code>/v1beta</code>. O <code>/v1</code> tem referência própria em <a href="https://ai.google.dev/api/interactions-api-v1" target="_blank" rel="noopener">interactions-api-v1</a>.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Método &amp; caminho</th><th>Operação</th><th>Descrição</th></tr></thead>
@@ -3527,7 +3610,7 @@ console.log(interaction.status); // cancelled</code></pre>
         <tr><td><code>completed</code></td><td>Concluída com sucesso.</td></tr>
         <tr><td><code>failed</code></td><td>Erro durante a geração.</td></tr>
         <tr><td><code>cancelled</code></td><td>Cancelada via endpoint de cancel.</td></tr>
-        <tr><td><code>incomplete</code></td><td>Interrompida antes de concluir (ex.: limite de tokens); em <em>long decode</em> (<code>gemini-4-argon</code>) o <code>continuation_token</code> retoma a geração.</td></tr>
+        <tr><td><code>incomplete</code></td><td>Interrompida antes de concluir (ex.: limite de tokens); em <em>long decode</em> (<code>gemini-4-carbon</code>) o <code>continuation_token</code> retoma a geração.</td></tr>
         <tr><td><code>budget_exceeded</code></td><td>Orçamento de tokens/recursos (ex.: Deep Research com <code>max_total_tokens</code>) excedido.</td></tr>
         <tr><td><code>queued</code></td><td>Enfileirada aguardando alocação de capacidade para execução.</td></tr>
       </tbody>
@@ -3565,10 +3648,10 @@ console.log(interaction.status); // cancelled</code></pre>
     <table>
       <thead><tr><th>Campo</th><th>Tipo</th><th>Notas</th></tr></thead>
       <tbody>
-        <tr><td><code>thinking_level</code></td><td>enum</td><td><code>minimal</code> | <code>low</code> | <code>medium</code> | <code>high</code> | <code>xhigh</code>, conforme o modelo (§15.1). Em <code>gemini-3.8-flash</code>, <code>minimal</code> devolve erro; <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> aceitam <code>low</code>/<code>medium</code>/<code>high</code>/<code>xhigh</code> (padrão <code>high</code>, sem <code>minimal</code>); <code>gemini-4-argon</code> e <code>gemini-4-carbon</code> aceitam só <code>low</code>/<code>medium</code>/<code>high</code> (padrão <code>medium</code>); <code>gemini-3.5-flash-lite</code> usa padrão <code>minimal</code>.</td></tr>
+        <tr><td><code>thinking_level</code></td><td>enum</td><td><code>minimal</code> | <code>low</code> | <code>medium</code> | <code>high</code> | <code>xhigh</code>, conforme o modelo (§15.1). Em <code>gemini-3.8-flash</code>, <code>minimal</code> devolve erro; <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> aceitam <code>low</code>/<code>medium</code>/<code>high</code>/<code>xhigh</code> (padrão <code>high</code>, sem <code>minimal</code>); <code>gemini-4-carbon</code> aceita só <code>low</code>/<code>medium</code>/<code>high</code> (padrão <code>medium</code>); <code>gemini-3.5-flash-lite</code> usa padrão <code>minimal</code>.</td></tr>
         <tr><td><code>thinking_summaries</code></td><td>enum</td><td><code>auto</code> | <code>none</code>.</td></tr>
         <tr><td><code>max_output_tokens</code></td><td>integer</td><td>Máximo de tokens na resposta.</td></tr>
-        <tr><td><code>temperature</code>, <code>top_p</code>, <code>top_k</code></td><td>number</td><td>Ignorados se fornecidos em <code>gemini-4-argon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>; retornam erro 400 em <code>antigravity</code>. Não os envie; controle o raciocínio via <code>thinking_level</code>.</td></tr>
+        <tr><td><code>temperature</code>, <code>top_p</code>, <code>top_k</code></td><td>number</td><td>Ignorados se fornecidos em <code>gemini-4-carbon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>; retornam erro 400 em <code>antigravity</code>. Não os envie; controle o raciocínio via <code>thinking_level</code>.</td></tr>
         <tr><td><code>candidate_count</code></td><td>integer</td><td><span class="pill old">não suportado</span> em Gemini 3.x.</td></tr>
         <tr><td><code>seed</code></td><td>integer</td><td>Reprodutibilidade na decodificação.</td></tr>
         <tr><td><code>stop_sequences</code></td><td>array(string)</td><td>Sequências que interrompem a saída.</td></tr>
@@ -3843,11 +3926,12 @@ console.log(interaction.status); // cancelled</code></pre>
         <tr><td><code>gemini-4-neon</code></td><td>Gemini 4 intermediário, entre o Hydrogen e o Carbon (GA 2026-11-18; versão estável <code>gemini-4-neon</code>), para engenharia de software complexa, trabalho de conhecimento e ciência em alta frequência; o Carbon segue indicado para os problemas mais difíceis. 1.048.576 tokens de contexto compartilhados entre entrada, thinking e saída; saída síncrona de até 65.536 tokens, ou até 1.048.576 com long decode (<code>background</code> + <code>max_output_tokens</code> &gt; 65.536). Entrada de texto, imagem, vídeo, áudio e PDF; saída apenas de texto. Thinking <code>low|medium|high|xhigh</code> (default <code>high</code>; <code>minimal</code> devolve erro). Function calling, saída estruturada, code execution, Search e Maps grounding, URL context, File Search, Computer Use, vídeo agentic, tool retrieval (Preview), Batch, Flex, Priority e cache implícito (prompts de pelo menos 4.096 tokens). <strong>Sem</strong> Live API, sem geração de áudio/imagem, sem cache explícito e sem tier gratuito. <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados (fora da faixa: <code>400</code>). Preço por 1M tokens: Standard US$ 3 entrada / US$ 15 saída (a saída inclui thinking), cache US$ 0,15; Batch/Flex US$ 1,50 / US$ 7,50; Priority US$ 5,40 / US$ 27. Grounding com Search e Maps: 5.000 requisições gratuitas por mês compartilhadas entre os modelos Gemini 3 e posteriores, depois US$ 14 por 1.000 (Search com teto diário de 1.500). Corte de conhecimento e rate limits: UNVERIFIED (não constam nas páginas lidas). Disponível no Antigravity (sozinho ou junto do Hydrogen). <strong>Migração do Carbon/Argon/Hydrogen:</strong> só o ID (o padrão do Neon é <code>high</code>; Carbon e Argon usam <code>medium</code>); do <code>gemini-3.8-flash</code> ou anterior, ver a lista de migração da página. <span class="source-link">Fonte: <a href="https://aistudio.google.com/docs/models/gemini-4-neon" target="_blank" rel="noopener">modelo</a> · <a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new</a> · <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">pricing</a> (lidas em 2026-11-26).</span></td></tr>
         <tr><td><code>genie-4</code></td><td>Modelo de geração de mundos interativos em tempo real (GA 2026-11-19), na Interactions API <code>v1beta</code>; não é modelo de texto. Ver §18.11.</td></tr>
         <tr><td><code>gemini-4-hydrogen</code></td><td>Tier Flash do Gemini 4 (GA 2026-11-12; único ID, sem alias), para execução: código do dia a dia, agentes com ferramentas, subagentes paralelos. 1.048.576 tokens de contexto; saída de até 65.536 tokens, ou até 1.048.576 com long decode. Entrada de texto, imagem, vídeo, áudio e PDF; saída apenas de texto. Thinking <code>low|medium|high|xhigh</code> (default <code>high</code>; <code>minimal</code> devolve erro). Function calling, saída estruturada, code execution, Search e Maps grounding, URL context, File Search, Computer Use, Batch, Flex, Priority e cache implícito. <strong>Sem</strong> Live API, sem geração de áudio/imagem e sem cache explícito. <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados. Thought summaries por <code>thinking_summaries: "auto"</code> (desligado por padrão), mais assinaturas criptografadas; nunca o raciocínio bruto. Preço por 1M tokens: Standard US$ 1,50 entrada / US$ 7,50 saída (a saída inclui thinking), cache US$ 0,075; Batch/Flex US$ 0,75 / US$ 3,75; Priority US$ 2,70 / US$ 13,50; tier gratuito em Standard e Priority. Corte de conhecimento e rate limits: UNVERIFIED (não consultados). Padrão do Antigravity. <strong>Migração do <code>gemini-3.8-flash</code>:</strong> troque o ID, defina <code>thinking_level</code> explicitamente (o padrão passa de <code>medium</code> para <code>high</code>), remova o cache explícito (<code>cachedContents</code>) e <code>temperature</code>/<code>top_p</code>/<code>top_k</code>, e use <code>background</code> para saídas acima de 64K. <span class="source-link">Fonte: <a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen" target="_blank" rel="noopener">modelo</a> · <a href="https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen" target="_blank" rel="noopener">whats-new</a> (2026-11-12).</span></td></tr>
-        <tr><td><code>gemini-4-carbon</code></td><td>Gemini 4, GA desde 2026-11-10. Frontier de raciocínio, o mais forte da família: gasta mais tokens de thinking por turno (arquitetura difícil, depuração, ciência, segurança). 1.048.576 tokens de contexto; saída de até 65.536 tokens, ou até 1.048.576 com long decode. Entrada de texto, imagem, vídeo, áudio e PDF; saída apenas de texto; sem Live API; só cache implícito; Computer Use, Batch, Flex e Priority. Thinking <code>low|medium|high</code> (default <code>medium</code>); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados se fornecidos. Preço: US$ 2 entrada / US$ 10 saída por 1M tokens até 2026-11-30 e US$ 4 / US$ 20 depois. Aceito também como <code>agent_config.model</code> do Antigravity.</td></tr>
-        <tr><td><code>gemini-4-argon</code></td><td>Gemini 4, GA desde 2026-10-13. Flagship de raciocínio; saída apenas de texto; sem Live API; só cache implícito; fora do tier gratuito. 1.048.576 tokens de contexto; saída de até 65.536 tokens padrão, ou até 1.048.576 em <em>long decode</em>: na Gemini API, crie a interação com <code>background=True</code> e <code>max_output_tokens</code> &gt; 65.536 e faça polling ou stream (o servidor conduz o long decode; <a href="https://ai.google.dev/gemini-api/docs/interactions/long-decode" target="_blank" rel="noopener">interactions/long-decode</a>); no Vertex, long decode só existe em <code>v1beta1</code> com <code>continuationToken</code> no generateContent, não na Interactions API. Thinking <code>low|medium|high</code> (default <code>medium</code>); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados se fornecidos. <strong>Migração:</strong> eleve <code>max_output_tokens</code> para pelo menos 32.768 e os timeouts do cliente para pelo menos 15 minutos. Preço: US$ 2 entrada / US$ 10 saída por 1M tokens até 2026-11-30 e US$ 4 / US$ 20 a partir de 2026-12-01; cache US$ 0,10 (US$ 0,20 depois). Preços de flex, batch e priority: consulte a página de pricing. Aceito também como <code>agent_config.model</code> do Antigravity.</td></tr>
+        <tr><td><code>gemini-4-carbon</code></td><td>Gemini 4, GA desde 2026-11-10. Frontier de raciocínio, o mais forte da família: gasta mais tokens de thinking por turno (arquitetura difícil, depuração, ciência, segurança). 1.048.576 tokens de contexto; saída de até 65.536 tokens, ou até 1.048.576 com long decode. Entrada de texto, imagem, vídeo, áudio e PDF; saída apenas de texto; sem Live API; só cache implícito; Computer Use, Batch, Flex e Priority. Thinking <code>low|medium|high</code> (default <code>medium</code>); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados se fornecidos. Preço: US$ 4 entrada / US$ 20 saída por 1M tokens (o preço introdutório de US$ 2 / US$ 10 terminou em 2026-11-30); cache US$ 0,20. Aceito também como <code>agent_config.model</code> do Antigravity.</td></tr>
+        <tr><td><code>gemini-4-argon</code></td><td>Depreciado em 2026-12-01 (GA 2026-10-13). A partir de 2026-12-15, as requisições a <code>gemini-4-argon</code> são roteadas automaticamente a <code>gemini-4-carbon</code> pelas tarifas do Carbon (mesmo schema de API e mesmos limites; US$ 4 / US$ 20 por 1M tokens no Standard). O Carbon pode gastar mais tokens de thinking: revise <code>thinking_level</code>, <code>max_output_tokens</code> e timeouts do cliente antes dessa data. Use <code>gemini-4-carbon</code> (ou <code>gemini-4-neon</code> para respostas mais rápidas).</td></tr>
         <tr><td><code>gemini-3.8-flash</code></td><td>Flash estável mais recente (GA 2026-09-02); 1.048.576 tokens de entrada / 65.536 de saída. Texto, agentes, código, Computer Use. Thinking <code>low|medium|high</code> (default <code>medium</code>; <code>minimal</code> devolve erro). Preço introdutório até 2026-12-31: US$ 0,75 entrada / US$ 3,75 saída por 1M tokens; a partir de 2027-01-01: US$ 1,50 / US$ 7,50. Segue Stable (&ldquo;geração anterior&rdquo;), sem data de desligamento.</td></tr>
         <tr><td><code>gemini-3.5-flash-lite</code></td><td>Lite para alto volume e subagentes (geração anterior; o Gemini 4 não tem equivalente Flash-Lite) (US$ 0,30 entrada / US$ 2,50 saída por 1M); thinking padrão <code>minimal</code> (aceita <code>minimal|low|medium|high</code>).</td></tr>
-        <tr><td><code>gemini-nano-banana-2.1</code></td><td>Geração e edição de imagens (GA 2026-10-06). Entrada 131.072 tokens / saída 32.768 tokens. Thinking <code>minimal|medium|high</code> (default <code>medium</code>). Razões de aspecto amplas (1:4, 4:1, 1:8, 8:1) em 1K/2K/4K; até 14 imagens de referência; grounding com Google Search (Web + Image Search). Sem caching, function calling ou code execution.</td></tr>
+        <tr><td><code>gemini-nano-banana-3</code></td><td>Geração e edição de imagens (GA 2026-12-08; só tier pago). Entrada 131.072 tokens / saída 65.536 tokens. Thinking <code>minimal|medium|high</code> (default <code>medium</code>). Saída 1K/2K/4K/8K; razões de aspecto amplas (1:4, 4:1, 1:8, 8:1); até 14 imagens de referência; grounding com Google Search (Web + Image Search); transparência alfa, camadas, upscale, máscara rígida e SVG em camadas (<code>v1beta</code>, §7.10). Sem caching, function calling, saída estruturada ou code execution. US$ 1,50 entrada / US$ 7,50 saída de texto / US$ 30 saída de imagem por 1M tokens. Substitui o <code>gemini-nano-banana-2.1</code>.</td></tr>
+        <tr><td><code>gemini-nano-banana-2.1</code></td><td>Legado (GA 2026-10-06; Stable, sem data de desligamento anunciada). Entrada 131.072 tokens / saída 32.768 tokens; 1K/2K/4K; mesmas tarifas de 1K a 4K do Nano Banana 3.</td></tr>
         <tr><td><code>gemini-3.8-flash-tts</code>, <code>gemini-3.8-flash-lite-tts</code></td><td>Text-to-speech (GA 2026-09-22). Geração de áudio com suporte a múltiplas vozes.</td></tr>
         <tr><td><code>gemini-3.5-transcribe</code></td><td>Transcrição dedicada (GA; 85+ idiomas, diarização, timestamps por palavra).</td></tr>
         <tr><td><code>gemini-omni-1.2-flash</code></td><td>Geração e edição de vídeo (GA 2026-11-05); duração padrão 10 s, de 3 a 15 s por <code>duration</code> em <code>response_format</code>. <code>gemini-omni-1.1-flash</code> roteia para ele a partir de 2026-12-03. Veja o aviso abaixo.</td></tr>
@@ -3855,8 +3939,8 @@ console.log(interaction.status); // cancelled</code></pre>
     </table>
   </div>
   <div class="callout warn"><strong>Divergência oficial (Omni):</strong> a página de modelos e a do recurso Omni mostram <code>client.interactions.create(model="gemini-omni-1.2-flash")</code>, mas a tabela de suporte da visão geral de Interactions não lista o modelo. Valide em sandbox antes de depender dele.</div>
-  <div class="callout info"><strong>Fora da Interactions:</strong> o tempo real usa a Live API (<code>gemini-3.8-live</code>, <code>gemini-3.8-live-extended-thinking</code>, GA em 2026-09-15); embeddings usam <code>gemini-embedding-2</code> (GA) pela API de embeddings.</div>
-  <div class="callout info" id="s-decisions"><strong>Decisions API (<code>gemini-decision-1</code>, 2026-11-11):</strong> API separada da Interactions para decisões tipadas (perguntas com <code>type</code> <code>"noul"</code> [sim/não, grafia da fonte], <code>"choice"</code> ou <code>"score"</code>) sobre texto, JSON, PDF, áudio, imagem e vídeo; devolve probabilidades calibradas e não gera texto (uso de tokens de saída sempre 0). REST: <code>POST https://generativelanguage.googleapis.com/v1beta/decisions</code> com <code>x-goog-api-key</code>; SDK: <code>client.decisions.create(...)</code> (Python, SDK 3.6.1) e <code>ai.decisions.create(...)</code> (JS). Campos: <code>model</code> (<code>gemini-decision-1</code>), <code>input</code> e <code>questions</code> (1 a 1.000 por requisição, limitado pela janela de 262.144 tokens compartilhada). Tipos: <code>noul</code> devolve a probabilidade de "sim" (0,01 a 0,99); <code>choice</code> aceita 2 a 255 opções, com probabilidades que somam 1 mesmo quando nenhuma opção serve; <code>score</code> usa 2 a 255 níveis ordenados (2 a 10 recomendados) e devolve a média ponderada pelas probabilidades dos índices de nível. Defina limiares a partir de exemplos rotulados do seu próprio tráfego e mantenha-os entre 0,01 e 0,99 (um limiar acima de 0,99 nunca dispara). Use a Decisions API para probabilidades calibradas sobre desfechos fechados (classificar, rotear, pontuar); para texto gerado ou valores extraídos num JSON Schema seu, use a Interactions API com saída estruturada. Não há suporte a context caching, Batch API, Flex nem Priority: o input repetido conta inteiro a cada requisição. Preço, rate limits e status GA/Preview: UNVERIFIED (a página não os traz). <span class="source-link">Fonte: <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">decisions-api</a> (2026-11-12).</span></div>
+  <div class="callout info"><strong>Fora da Interactions:</strong> o tempo real usa a Live API (<code>gemini-4-live</code>, GA em 2026-12-02, que substitui <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>; <code>gemini-4-live-translate</code> para tradução de fala); embeddings usam <code>gemini-embedding-2</code> (GA) pela API de embeddings.</div>
+  <div class="callout info" id="s-decisions"><strong>Decisions API (<code>gemini-decision-1</code>, 2026-11-11):</strong> API separada da Interactions para decisões tipadas (perguntas com <code>type</code> <code>"noul"</code> [sim/não, grafia da fonte], <code>"choice"</code> ou <code>"score"</code>) sobre texto, JSON, PDF, áudio, imagem e vídeo; devolve probabilidades calibradas e não gera texto (uso de tokens de saída sempre 0). REST: <code>POST https://generativelanguage.googleapis.com/v1beta/decisions</code> com <code>x-goog-api-key</code>; SDK: <code>client.decisions.create(...)</code> (Python, SDK 3.x; a partir da 3.6.1) e <code>ai.decisions.create(...)</code> (JS). Campos: <code>model</code> (<code>gemini-decision-1</code>), <code>input</code> e <code>questions</code> (1 a 1.000 por requisição, limitado pela janela de 262.144 tokens compartilhada). Tipos: <code>noul</code> devolve a probabilidade de "sim" (0,01 a 0,99); <code>choice</code> aceita 2 a 255 opções, com probabilidades que somam 1 mesmo quando nenhuma opção serve; <code>score</code> usa 2 a 255 níveis ordenados (2 a 10 recomendados) e devolve a média ponderada pelas probabilidades dos índices de nível. Defina limiares a partir de exemplos rotulados do seu próprio tráfego e mantenha-os entre 0,01 e 0,99 (um limiar acima de 0,99 nunca dispara). Use a Decisions API para probabilidades calibradas sobre desfechos fechados (classificar, rotear, pontuar); para texto gerado ou valores extraídos num JSON Schema seu, use a Interactions API com saída estruturada. Não há suporte a context caching, Batch API, Flex nem Priority: o input repetido conta inteiro a cada requisição. Preço, rate limits e status GA/Preview: UNVERIFIED (a página não os traz). <span class="source-link">Fonte: <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">decisions-api</a> (2026-11-12).</span></div>
 </section>
 
 <section class="ref" id="ref-agents">
@@ -3966,16 +4050,16 @@ console.log(interaction.status); // cancelled</code></pre>
 </section>
 
 <section class="ref" id="verificacao">
-  <h2>Ap3. Fontes e verificação (2026-11-27)</h2>
-  <p>Estado em <strong>2026-11-27</strong> (as lacunas já registradas em 2026-11-17 que não foram relidas seguem como estavam), conforme as fontes oficiais abaixo. Em 2026-11-17, 2026-11-26 e 2026-11-27 as URLs <code>ai.google.dev/gemini-api/docs/*</code> respondem 301 para <code>aistudio.google.com/docs/*</code> (changelog, models); os links deste guia continuam resolvendo por redirecionamento. Pontos que a fonte oficial não confirma estão marcados <span class="pill partial">UNVERIFIED</span> onde aparecem.</p>
+  <h2>Ap3. Fontes e verificação (2026-12-08)</h2>
+  <p>Estado em <strong>2026-12-08</strong> (as lacunas já registradas em 2026-11-17 que não foram relidas seguem como estavam; em 2026-12-08 foram relidos o changelog, models, pricing, deprecations, caching, mid-conversation-instructions, image-generation, antigravity-agent e as fichas dos modelos de imagem e Live), conforme as fontes oficiais abaixo. Em 2026-11-17, 2026-11-26, 2026-11-27 e 2026-12-08 as URLs <code>ai.google.dev/gemini-api/docs/*</code> respondem 301 para <code>aistudio.google.com/docs/*</code> (changelog, models); os links deste guia continuam resolvendo por redirecionamento. Pontos que a fonte oficial não confirma estão marcados <span class="pill partial">UNVERIFIED</span> onde aparecem.</p>
   <h3>Fontes oficiais consultadas</h3>
   <ul>
     <li><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a>, <a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" rel="noopener">docs/interactions</a>, <a href="https://ai.google.dev/gemini-api/docs/get-started" target="_blank" rel="noopener">get-started</a>, <a href="https://ai.google.dev/api/interactions-api" target="_blank" rel="noopener">referência REST</a>, <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">models</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">pricing</a>, <a href="https://ai.google.dev/gemini-api/docs/deprecations" target="_blank" rel="noopener">deprecations</a>, <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">changelog</a>.</li>
     <li>Páginas de recursos: thinking, caching, safety, tool-combination, google-search, maps-grounding, code-execution, url-context, computer-use, file-search, webhooks, flex-inference, priority-inference, antigravity-agent, deep-research, agent-environment, file-input-methods, media-resolution, prompting-strategies (em <code>ai.google.dev/gemini-api/docs/</code>).</li>
     <li>Em 2026-11-12 e 2026-11-17 também: <a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen" target="_blank" rel="noopener">models/gemini-4-hydrogen</a>, <a href="https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen" target="_blank" rel="noopener">whats-new-gemini-4-hydrogen</a>, <a href="https://aistudio.google.com/docs/models/gemini-4-carbon" target="_blank" rel="noopener">models/gemini-4-carbon</a>, <a href="https://aistudio.google.com/docs/api-versions" target="_blank" rel="noopener">api-versions</a>, <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">decisions-api</a>, <a href="https://aistudio.google.com/docs/omni" target="_blank" rel="noopener">omni</a>, <a href="https://aistudio.google.com/docs/computer-use" target="_blank" rel="noopener">computer-use</a>, <a href="https://aistudio.google.com/docs/antigravity-agent" target="_blank" rel="noopener">antigravity-agent</a>, <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a>, <a href="https://aistudio.google.com/docs/changelog" target="_blank" rel="noopener">changelog</a> e <a href="https://github.com/googleapis/python-genai/releases" target="_blank" rel="noopener">releases do python-genai</a>.</li>
-    <li>Em 2026-11-26 também: <a href="https://aistudio.google.com/docs/models/gemini-4-neon" target="_blank" rel="noopener">models/gemini-4-neon</a>, <a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new-gemini-4-neon</a>, <a href="https://aistudio.google.com/docs/models/genie-4" target="_blank" rel="noopener">models/genie-4</a>, <a href="https://aistudio.google.com/docs/genie" target="_blank" rel="noopener">genie</a>, <a href="https://aistudio.google.com/docs/tool-retrieval" target="_blank" rel="noopener">tool-retrieval</a>, <a href="https://aistudio.google.com/docs/document-processing" target="_blank" rel="noopener">document-processing</a>, <a href="https://aistudio.google.com/docs/video-understanding" target="_blank" rel="noopener">video-understanding</a>, <a href="https://aistudio.google.com/docs/audio" target="_blank" rel="noopener">audio</a>, <a href="https://aistudio.google.com/docs/thinking" target="_blank" rel="noopener">thinking</a>, <a href="https://aistudio.google.com/docs/models/gemini-4-carbon" target="_blank" rel="noopener">models/gemini-4-carbon</a>, <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">pricing</a>, <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a>, <a href="https://aistudio.google.com/docs/changelog" target="_blank" rel="noopener">changelog</a> e as <a href="https://github.com/googleapis/python-genai/releases" target="_blank" rel="noopener">releases 3.5.0 a 3.6.1 do python-genai</a>. O suporte experimental a Live Interactions (WebSocket e WebRTC) da 3.5.0 consta só nas notas de release; não há página de documentação para ele no <code>llms.txt</code> lido: UNVERIFIED além da nota.</li>
+    <li>Em 2026-11-26 também: <a href="https://aistudio.google.com/docs/models/gemini-4-neon" target="_blank" rel="noopener">models/gemini-4-neon</a>, <a href="https://aistudio.google.com/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">whats-new-gemini-4-neon</a>, <a href="https://aistudio.google.com/docs/models/genie-4" target="_blank" rel="noopener">models/genie-4</a>, <a href="https://aistudio.google.com/docs/genie" target="_blank" rel="noopener">genie</a>, <a href="https://aistudio.google.com/docs/tool-retrieval" target="_blank" rel="noopener">tool-retrieval</a>, <a href="https://aistudio.google.com/docs/document-processing" target="_blank" rel="noopener">document-processing</a>, <a href="https://aistudio.google.com/docs/video-understanding" target="_blank" rel="noopener">video-understanding</a>, <a href="https://aistudio.google.com/docs/audio" target="_blank" rel="noopener">audio</a>, <a href="https://aistudio.google.com/docs/thinking" target="_blank" rel="noopener">thinking</a>, <a href="https://aistudio.google.com/docs/models/gemini-4-carbon" target="_blank" rel="noopener">models/gemini-4-carbon</a>, <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">pricing</a>, <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a>, <a href="https://aistudio.google.com/docs/changelog" target="_blank" rel="noopener">changelog</a> e as <a href="https://github.com/googleapis/python-genai/releases" target="_blank" rel="noopener">releases 3.5.0 a 3.8.0 do python-genai</a>. O suporte experimental a Live Interactions (WebSocket e WebRTC) da 3.5.0 consta só nas notas de release; não há página de documentação para ele no <code>llms.txt</code> lido: UNVERIFIED além da nota.</li>
     <li>Em 2026-11-27 também: <a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, <a href="https://aistudio.google.com/docs/computer-use.md" target="_blank" rel="noopener">computer-use</a>, <a href="https://aistudio.google.com/docs/antigravity-agent.md" target="_blank" rel="noopener">antigravity-agent</a>, <a href="https://aistudio.google.com/docs/file-search.md" target="_blank" rel="noopener">file-search</a>, <a href="https://aistudio.google.com/docs/interactions-overview.md" target="_blank" rel="noopener">interactions-overview</a>, <a href="https://aistudio.google.com/docs/pricing.md" target="_blank" rel="noopener">pricing</a> (lido até o caractere 100000 de 118365), <a href="https://aistudio.google.com/docs/deprecations.md" target="_blank" rel="noopener">deprecations</a>, <a href="https://antigravity.google/docs/changelog?tab=hub" target="_blank" rel="noopener">changelog do Antigravity</a> e <a href="https://github.com/googleapis/python-genai/releases/tag/v3.6.1" target="_blank" rel="noopener">release v3.6.1 do python-genai</a>.</li>
-    <li>SDKs oficiais (registros canônicos em 2026-11-26; Python e JS/TS reconferidos em 2026-11-27): <code>google-genai</code> 3.6.1 (Python), <code>@google/genai</code> 3.6.1 (JS/TS), Go v1.79.1 (<code>google.golang.org/genai</code>), Java 2.6.0 (Maven <code>com.google.genai:google-genai</code>), C# 2.2.0 (NuGet <code>Google.GenAI</code>). A versão C# 2.2.0 vem da listagem do NuGet; Java e C# não foram conferidos contra notas de release.</li>
+    <li>SDKs oficiais (registros canônicos lidos em 2026-12-08): <code>google-genai</code> 3.8.0 (Python, PyPI, 2026-12-08), <code>@google/genai</code> 3.8.0 (JS/TS, npm, 2026-12-08), Go v1.81.0 (<code>google.golang.org/genai</code>, proxy.golang.org), Java 2.8.0 (Maven <code>com.google.genai:google-genai</code>, maven-metadata), C# 2.4.0 (NuGet <code>Google.GenAI</code>). Python e JS/TS foram conferidos contra as notas de release; Go, Java e C# vêm dos registros e das tags de release, sem leitura das notas.</li>
   </ul>
   <h3>Divergências e pontos em aberto registrados</h3>
   <ul>
@@ -3992,13 +4076,13 @@ console.log(interaction.status); // cancelled</code></pre>
       <div class="brand" style="font-size:15px">Guia Gemini Interactions API <small>PT-BR</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
         Referência técnica construída a partir da documentação oficial pública e verificada em
-        <strong>2026-11-27</strong>. Para informações sempre atualizadas, consulte
+        <strong>2026-12-08</strong>. Para informações sempre atualizadas, consulte
         <a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/interactions-overview</a>.
       </p>
     </div>
     <div style="font-size:13.5px;color:var(--c-fg-muted);line-height:1.7">
        <div><strong>Registro editorial</strong></div>
-       <div>Última revisão · 2026-11-27</div>
+       <div>Última revisão · 2026-12-08</div>
       <div style="margin-top:6px">
         <span class="badge gemini">google-genai</span>
         <span class="badge info">PT-BR</span>

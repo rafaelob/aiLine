@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Orquestração com LangGraph — Guia complementar</title>
-<meta name="description" content="Como aplicar os padrões de orquestração do núcleo (ledger canônico, estado durável, HITL, multi-agente) usando LangGraph 1.2.24: StateGraph com reducers tipados, checkpointers, interrupt/Command, subgraphs, streaming, supervisor via tools (create_agent) e Store. Verificado em 2026-11-27." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="description" content="Como aplicar os padrões de orquestração do núcleo (ledger canônico, estado durável, HITL, multi-agente) usando LangGraph 1.2.25: StateGraph com reducers tipados, checkpointers, interrupt/Command, subgraphs, streaming, supervisor via tools (create_agent) e Store. Verificado em 2026-12-08." />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -287,8 +287,8 @@
   <div class="header-row">
     <div class="brand">Orquestração com LangGraph <small>guia complementar de orquestração</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
-      <span class="badge da">langgraph 1.2.24</span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge da">langgraph 1.2.25</span>
       <span class="badge info">Python</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
     </div>
@@ -347,14 +347,14 @@
         arquitetural. Prosa em PT-BR; código e identificadores em inglês.
       </p>
       <div class="hero-meta">
-        <span class="badge da">langgraph 1.2.24</span>
+        <span class="badge da">langgraph 1.2.25</span>
         <span class="badge info">Python</span>
-        <span class="badge ok">Verificado em 2026-11-27</span>
+        <span class="badge ok">Verificado em 2026-12-08</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -374,20 +374,20 @@
         <li>O estado do grafo é o ledger: reducers explícitos (campo sem <code>Annotated[tipo, reducer]</code> sobrescreve; <code>add_messages</code> e <code>operator.add</code> acumulam), checkpointer em Postgres e <code>thread_id</code> em <code>{"configurable": {...}}</code> em toda chamada. <code>PostgresSaver</code> exige um driver <code>psycopg</code> utilizável (<code>pip install "psycopg[binary,pool]"</code>); a <code>DB_URI</code> vem de config ou secret manager.</li>
         <li>Aprovação humana: <code>interrupt()</code> e retomada com <code>Command(resume=...)</code> no mesmo <code>thread_id</code>, nunca <code>Command(update=...)</code> (<a href="#hitl">§4</a>).</li>
         <li>Multi-agente: <code>create_agent</code> no supervisor, subagentes como <code>@tool</code>; handoffs com <code>Command(graph=Command.PARENT)</code> (<a href="#multi-agente">§6</a>).</li>
-        <li>Streaming: event streaming v3 (<code>stream_events(..., version="v3")</code>; status em divergência: o <code>langchain-core</code> 1.8.5 o chama de depreciado só na docstring, o <code>langgraph</code> 1.2.24 o mantém beta; ver <a href="guia_langgraph.html#s-streaming">guia_langgraph §17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code> (<a href="#streaming">§7</a>).</li>
+        <li>Streaming: event streaming v3 (<code>stream_events(..., version="v3")</code>; status em divergência: o <code>langchain-core</code> 1.9.2 o chama de depreciado só na docstring, o <code>langgraph</code> 1.2.25 o mantém beta; ver <a href="guia_langgraph.html#s-streaming">guia_langgraph §17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code> (<a href="#streaming">§7</a>).</li>
         <li>Memória entre threads: <code>compile(store=...)</code> + <code>get_store()</code> dentro do nó; produção = <code>PostgresStore</code> (<a href="#store">§8</a>).</li>
         <li>Tools MCP: <code>langchain.mcp.MCPAdapter</code> (extra <code>langchain[mcp]</code>, beta, só tools); em JS, <code>@langchain/mcp-adapters</code>.</li>
-        <li>Claude Opus 5.5 via <code>ChatAnthropic</code>: a issue <a href="https://github.com/langchain-ai/langchain/issues/40777" target="_blank" rel="noopener">langchain-ai/langchain#40777</a> (tool choice e thinking não suportados enviados por <code>ChatAnthropic</code>) segue <strong>aberta</strong>; não force <code>tool_choice</code> nem use <code>thinking={"type": "disabled"}</code>.</li>
+        <li>Claude Opus 5.5 via <code>ChatAnthropic</code>: a issue <a href="https://github.com/langchain-ai/langchain/issues/40777" target="_blank" rel="noopener">langchain-ai/langchain#40777</a> (tool choice e thinking não suportados enviados por <code>ChatAnthropic</code>) segue <strong>aberta</strong> (estado lido em 2026-12-08); não force <code>tool_choice</code> nem use <code>thinking={"type": "disabled"}</code>.</li>
         <li>Pisos de segurança: os mesmos de <a href="guia_langgraph.html#para-agentes">guia_langgraph</a>.</li>
       </ul>
 
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Valor (2026-11-27)</th><th>Fonte</th></tr></thead>
+        <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
         <tbody>
-          <tr><td><code>langgraph</code> · <code>langchain</code> · <code>langchain-core</code></td><td><code>1.2.24</code> · <code>1.5.2</code> · <code>1.8.5</code> (<code>langchain</code> e <code>langchain-core</code> exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>langgraph</code> · <code>langchain</code> · <code>langchain-core</code></td><td><code>1.2.25</code> · <code>1.5.2</code> · <code>1.9.2</code> (<code>langchain</code> e <code>langchain-core</code> exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td><code>langgraph-checkpoint-postgres</code></td><td><code>3.2.1</code></td><td><a href="https://pypi.org/project/langgraph-checkpoint-postgres/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.7.5</code> · <code>1.6.8</code> · <code>1.5.1</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.7.7</code> · <code>1.6.11</code> · <code>1.5.3</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
           <tr><td>Modelo nos exemplos</td><td><code>anthropic:claude-sonnet-5-5</code> (string <code>provider:model</code>; em produção vem de config); retirada não antes de 2027-09-28</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">model-deprecations</a></td></tr>
         </tbody>
       </table></div>
@@ -438,10 +438,10 @@
     </section>
 
     <section id="fontes-oficiais">
-      <h2>Fontes (verificado 2026-11-27)</h2>
+      <h2>Fontes (verificado 2026-12-08)</h2>
       <p>
-        APIs e versões conferidas em 2026-11-27 contra a referência oficial (reference.langchain.com /
-        docs.langchain.com), PyPI e npm. Reconfirme antes de fixar pins.
+        APIs conferidas em 2026-11-27 contra a referência oficial (reference.langchain.com /
+        docs.langchain.com); versões (PyPI e npm), a issue #40777 e o status do streaming v3 relidos em 2026-12-08. Reconfirme antes de fixar pins.
       </p>
       <div class="table-wrap"><table>
         <thead><tr><th>Recurso oficial</th><th>URL</th><th>Uso aqui</th></tr></thead>
@@ -571,7 +571,7 @@ graph.invoke({"messages": [("user", "continua")]}, config)  # retoma o mesmo est
         <div class="code-pane" data-lang="bash" data-active="false">
 <pre><code class="language-bash"># Persistência durável em Postgres (langgraph-checkpoint-postgres 3.2.1)
 # PostgresSaver exige um driver psycopg utilizável — sem ele, o import levanta ImportError.
-pip install "langgraph==1.2.24" "langgraph-checkpoint-postgres==3.2.1" "psycopg[binary,pool]"
+pip install "langgraph==1.2.25" "langgraph-checkpoint-postgres==3.2.1" "psycopg[binary,pool]"
 # Pisos de segurança da camada de checkpoint (confira o SEU lockfile em vez de confiar na transitiva):
 # langgraph-checkpoint>=4.1.1 (GHSA-mhr3-j7m5-c7c9) e langgraph-checkpoint-postgres>=3.1.3.</code></pre>
         </div>
@@ -889,7 +889,7 @@ from langchain.tools import tool</code></pre>
     <div style="max-width:540px">
       <div class="brand" style="font-size:15px">Orquestração com LangGraph <small>guia complementar de orquestração</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
-        Referência técnica conferida contra a documentação oficial pública e os registros de pacotes em <strong>2026-11-27</strong>.
+        Referência técnica conferida contra a documentação oficial pública e os $1<strong>2026-12-08</strong> (versões) e <strong>2026-11-27</strong> (documentação).
         Complementa <a href="guia_langgraph.html">guia_langgraph.html</a> (referência da API),
         <a href="guia_deepagents.html">guia_deepagents.html</a> (harness Deep Agents) e o
         <a href="guia_arquitetura_orquestracao.html">guia de arquitetura de orquestração</a>.
@@ -899,9 +899,9 @@ from langchain.tools import tool</code></pre>
     </div>
     <div style="font-size:13.5px;color:var(--c-fg-muted);line-height:1.7">
       <div><strong>Verificação</strong></div>
-      <div>Última verificação · 2026-11-27</div>
+      <div>Última verificação · 2026-12-08 (versões); documentação · 2026-11-27</div>
       <div style="margin-top:6px">
-        <span class="badge da">langgraph 1.2.24</span>
+        <span class="badge da">langgraph 1.2.25</span>
         <span class="badge info">Python</span>
       </div>
     </div>

@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia LangGraph — Referência completa (Python)</title>
-<meta name="description" content="Guia técnico do LangGraph 1.2.24 em Python: StateGraph, nodes, edges, Send, Command, persistência (checkpointers), human-in-the-loop, streaming v3, memória, multi-agent (supervisor via tools), time travel, durable execution, Functional API e LangSmith Agent Server. Verificado em 2026-11-27." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="description" content="Guia técnico do LangGraph 1.2.25 em Python: StateGraph, nodes, edges, Send, Command, persistência (checkpointers), human-in-the-loop, streaming v3, memória, multi-agent (supervisor via tools), time travel, durable execution, Functional API e LangSmith Agent Server. Verificado em 2026-12-08." />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -266,8 +266,8 @@
   <div class="header-row">
     <div class="brand">Guia LangGraph <small>Python — Referência completa</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
-      <span class="badge lc">langgraph 1.2.24</span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge lc">langgraph 1.2.25</span>
       <span class="badge info">Python</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
     </div>
@@ -394,12 +394,12 @@
       <div class="hero-meta">
         <span class="badge lc">langgraph</span>
         <span class="badge info">Python 3.10+ (langgraph) · 3.11+ (langchain 1.5)</span>
-        <span class="badge ok">Verificado em 2026-11-27</span>
+        <span class="badge ok">Verificado em 2026-12-08</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -421,7 +421,7 @@
         <li>Grafo próprio: <code>StateGraph</code> + reducers; roteamento e atualização no mesmo passo com <code>Command</code>; fan-out com <code>Send</code> (importe de <code>langgraph.types</code>); multi-agente = supervisor com subagentes em <code>@tool</code> e handoff com <code>Command(goto=..., graph=Command.PARENT, update=...)</code> (<a href="#s-multi-agent">§24</a>).</li>
         <li>Persistência: sempre um checkpointer e um <code>thread_id</code>; produção em <code>PostgresSaver</code>; <code>interrupt()</code> + <code>Command(resume=)</code> para aprovação humana. Não envolva <code>interrupt()</code> em <code>try/except Exception</code>; efeitos antes do <code>interrupt()</code> reexecutam no resume; <code>interrupt_before</code>/<code>interrupt_after</code> são breakpoints de debug (<a href="#s-hitl">§19</a>). Desde a 1.2.20, cada <code>interrupt()</code> de uma task recebe seu próprio ID e existe um modo de resume estrito (opt-in) que recusa respostas obsoletas de interrupt: chave <code>configurable</code> privada no <code>langgraph</code> e parâmetro <code>strict_resume</code> em <code>client.runs.create/stream/wait</code> do <code>langgraph-sdk</code> 0.4.14+ (<a href="#s-hitl-strict">§19</a>). Pickle no checkpointer é opt-in: não habilite com dados não confiáveis.</li>
         <li>Timeouts por nó só valem em nós assíncronos; <code>NodeTimeoutError</code> herda de <code>Exception</code> e a RetryPolicy padrão o repete (<a href="#s-cache-retry-timeout">§15</a>).</li>
-        <li>Streaming: <code>stream_events(..., version="v3")</code> é o driver recomendado em código novo pela documentação do LangGraph, mas o status é contraditório entre fontes (<code>langchain-core</code> 1.8.5 o descreve como depreciado, só em docstring; o <code>langgraph</code> 1.2.24 o mantém beta; veja o aviso em <a href="#s-streaming">§17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code>.</li>
+        <li>Streaming: <code>stream_events(..., version="v3")</code> é o driver recomendado em código novo pela documentação do LangGraph, mas o status é contraditório entre fontes (<code>langchain-core</code> 1.8.5 o descreve como depreciado, só em docstring; o <code>langgraph</code> 1.2.25 o mantém beta; veja o aviso em <a href="#s-streaming">§17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code>.</li>
         <li>OpenAI via LangChain: <code>ChatOpenAI(..., use_responses_api=True)</code>; Anthropic: <code>ChatAnthropic</code>; Gemini: <code>ChatGoogleGenerativeAI</code> (usa <code>generateContent</code>; a página de integração não documenta Interactions, então para Interactions use <code>google-genai</code> direto). Claude Opus 5.5: não force <code>tool_choice</code> (inclui <code>response_format=ToolStrategy(...)</code>) nem passe <code>thinking={"type": "disabled"}</code> (<code>400</code>; issue <a href="https://github.com/langchain-ai/langchain/issues/40777" target="_blank" rel="noopener">#40777</a> segue aberta).</li>
         <li>Tools MCP: <code>pip install "langchain[mcp]"</code> e <code>langchain.mcp.MCPAdapter</code> (beta; só tools; uma <code>target</code> string precisa ser URL http(s), servidor local = <code>Path("server.py")</code>); em JS, <code>@langchain/mcp-adapters</code>.</li>
         <li>Agent Server: <code>multitask_strategy</code> padrão é <code>enqueue</code>; <code>on_disconnect</code> padrão é <code>continue</code> (<a href="#s-threads-runs">§30</a>).</li>
@@ -430,15 +430,15 @@
 
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Valor (2026-11-27)</th><th>Fonte</th></tr></thead>
+        <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
         <tbody>
-          <tr><td><code>langgraph</code></td><td><code>1.2.24</code> (Python 3.10+; linha 1.x)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>langchain</code> · <code>langchain-core</code></td><td><code>1.5.2</code> · <code>1.8.5</code> (exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langchain/" target="_blank" rel="noopener">PyPI</a> · <a href="https://docs.langchain.com/oss/python/langchain/install" target="_blank" rel="noopener">docs · install</a></td></tr>
-          <tr><td><code>langchain-openai</code> · <code>-anthropic</code> · <code>-google-genai</code></td><td><code>1.8.5</code> (Python 3.11+) · <code>1.7.13</code> · <code>4.5.3</code></td><td><a href="https://pypi.org/project/langchain-openai/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/langchain-ai/langchain-google/releases/tag/libs%2Fgenai%2Fv4.5.1" target="_blank" rel="noopener">langchain-google-genai 4.5.1</a> (lido em 2026-11-27)</td></tr>
+          <tr><td><code>langgraph</code></td><td><code>1.2.25</code> (Python 3.10+; linha 1.x)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>langchain</code> · <code>langchain-core</code></td><td><code>1.5.2</code> · <code>1.9.2</code> (exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langchain/" target="_blank" rel="noopener">PyPI</a> · <a href="https://docs.langchain.com/oss/python/langchain/install" target="_blank" rel="noopener">docs · install</a></td></tr>
+          <tr><td><code>langchain-openai</code> · <code>-anthropic</code> · <code>-google-genai</code></td><td><code>1.8.8</code> (Python 3.11+) · <code>1.9.0</code> · <code>4.6.0</code></td><td><a href="https://pypi.org/project/langchain-openai/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/langchain-ai/langchain-google/releases/tag/libs%2Fgenai%2Fv4.6.0" target="_blank" rel="noopener">langchain-google-genai 4.6.0</a> (lido em 2026-12-08)</td></tr>
           <tr><td><code>langgraph-checkpoint</code> · <code>-postgres</code> · <code>-sqlite</code></td><td><code>4.3.2</code> · <code>3.2.1</code> · <code>3.1.3</code></td><td><a href="https://pypi.org/project/langgraph-checkpoint/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>langgraph-sdk</code> · <code>-cli</code> · <code>-api</code></td><td><code>0.4.14</code> · <code>0.4.44</code> · <code>0.19.1</code></td><td><a href="https://pypi.org/project/langgraph-cli/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.7.5</code> · <code>1.6.8</code> · <code>1.5.1</code>; MCP em JS: <code>@langchain/mcp-adapters</code> <code>2.0.3</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
-          <tr><td>Modelos nos exemplos</td><td><code>gpt-6.2-sol</code> · <code>gpt-6-luna</code> · <code>claude-sonnet-5-5</code> (retirada não antes de 2027-09-28) · <code>gemini-4-hydrogen</code>; string provider:model; Google: <code>google_genai:gemini-4-hydrogen</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Anthropic</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Google</a> (lido em 2026-11-27)</td></tr>
+          <tr><td><code>langgraph-sdk</code> · <code>-cli</code> · <code>-api</code></td><td><code>0.4.14</code> · <code>0.5.0</code> · <code>0.19.3</code></td><td><a href="https://pypi.org/project/langgraph-cli/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.7.7</code> · <code>1.6.11</code> · <code>1.5.3</code>; MCP em JS: <code>@langchain/mcp-adapters</code> <code>2.0.3</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td>Modelos nos exemplos</td><td><code>gpt-6.2-sol</code> · <code>gpt-6-luna</code> · <code>claude-sonnet-5-5</code> (retirada não antes de 2027-09-28) · <code>gemini-4-hydrogen</code>; string provider:model; Google: <code>google_genai:gemini-4-hydrogen</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Anthropic</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Google</a> (lido em 2026-12-08)</td></tr>
           <tr><td>Deploy</td><td>LangSmith Agent Server: Cloud (Plus+), Hybrid, Self-Hosted com control plane (Enterprise), Standalone; <code>langgraph deploy</code> está em beta (<a href="#s-cli">§28.4</a>)</td><td><a href="https://docs.langchain.com/langsmith/deploy-overview" target="_blank" rel="noopener">docs · deploy-overview</a> (lido em 2026-11-27)</td></tr>
         </tbody>
       </table></div>
@@ -521,8 +521,7 @@
       <p>
         Última verificação contra estas fontes e contra PyPI, npm e os advisories do GitHub
         (<a href="https://github.com/langchain-ai/langgraph/security/advisories" target="_blank" rel="noopener">langgraph</a> ·
-        <a href="https://github.com/langchain-ai/langchain/security/advisories" target="_blank" rel="noopener">langchain</a>):
-        <strong>2026-11-27</strong>.
+        <a href="https://github.com/langchain-ai/langchain/security/advisories" target="_blank" rel="noopener">$1<strong>2026-12-08</strong> (documentação: 2026-11-27).
         Sempre que houver divergência entre este guia e a documentação oficial em
         produção, a documentação oficial é a fonte autoritativa. Esta página exemplifica
         Python; para JS/TS consulte a
@@ -591,10 +590,10 @@
 <section id="s-install">
   <h2>2. Instalação</h2>
   <pre><code class="language-bash"># Pin reproduzível (o langchain 1.5.2 exige Python 3.11+)
-pip install "langgraph==1.2.24" "langchain==1.5.2" "langchain-core==1.8.5"
+pip install "langgraph==1.2.25" "langchain==1.5.2" "langchain-core==1.9.2"
 
 # Porta JavaScript/TypeScript equivalente
-npm install "@langchain/langgraph@1.7.5" "langchain@1.6.8" "@langchain/core@1.5.1"</code></pre>
+npm install "@langchain/langgraph@1.7.7" "langchain@1.6.11" "@langchain/core@1.5.3"</code></pre>
   <p>
     As tags prerelease do npm (<code>alpha</code>/<code>next</code>/<code>rc</code>/<code>dev</code>) ficam fora do pin de produção; os números de Python e JS não são paralelos.
   </p>
@@ -610,7 +609,7 @@ npm install "@langchain/langgraph@1.7.5" "langchain@1.6.8" "@langchain/core@1.5.
         <tr><td><code>langgraph-checkpoint-postgres</code></td><td><code>PostgresSaver</code> / <code>AsyncPostgresSaver</code> (3.2.1).</td></tr>
         <tr><td><code>langgraph-checkpoint-redis</code></td><td><code>RedisSaver</code> / <code>AsyncRedisSaver</code> (community Redis).</td></tr>
         <tr><td><code>langchain</code></td><td><code>create_agent</code>, middleware, <code>langchain.mcp</code> (1.5.0).</td></tr>
-        <tr><td><code>langchain-openai</code> (1.8.5) · <code>langchain-anthropic</code> (1.7.13) · <code>langchain-google-genai</code> (4.5.3)</td><td>Modelos e mensagens — opcionais, mas a maior parte dos exemplos depende deles.</td></tr>
+        <tr><td><code>langchain-openai</code> (1.8.8) · <code>langchain-anthropic</code> (1.9.0) · <code>langchain-google-genai</code> (4.6.0)</td><td>Modelos e mensagens — opcionais, mas a maior parte dos exemplos depende deles.</td></tr>
       </tbody>
     </table>
   </div>
@@ -674,7 +673,7 @@ async with MCPAdapter("https://example.com/mcp") as adapter:
     </ul>
     Detalhes de vetor e pré-condição em
     <a href="guia_operacao_seguranca_evals.html">guia de operação e segurança</a>.</div>
-  <p>O overview oficial não declara versão mínima de Python; <code>langgraph 1.2.24</code> exige Python 3.10+, mas <code>langchain 1.5.2</code>, <code>langchain-core 1.8.x</code> e <code>langchain-openai 1.8.5</code> exigem Python 3.11+ (metadado <code>requires_python</code> no PyPI, 2026-11-27).</p>
+  <p>O overview oficial não declara versão mínima de Python; <code>langgraph 1.2.25</code> exige Python 3.10+; <code>langgraph-cli</code> 0.5.0 (que abandonou o 3.10) e <code>langgraph-api</code> 0.19.3 exigem 3.11+, assim como <code>langchain 1.5.2</code>, <code>langchain-core 1.9.x</code> e <code>langchain-openai 1.8.8</code> exigem Python 3.11+ (metadado <code>requires_python</code> no PyPI, 2026-12-08).</p>
 
   <h3>Política de integração de modelos (chat models)</h3>
   <p>
@@ -708,7 +707,7 @@ openai_llm = ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True)
 # Anthropic — SDK nativo (Messages API):
 anthropic_llm = ChatAnthropic(model="claude-sonnet-5-5")
 
-# Google — langchain-google-genai (>= 4.5.3, versão atual); em strings provider:model use "google_genai:"
+# Google — langchain-google-genai (>= 4.6.0, versão atual); em strings provider:model use "google_genai:"
 google_llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")  # str: "google_genai:gemini-4-hydrogen"
 
 # (opcional) threading server-side por response id no OpenAI:
@@ -1007,11 +1006,11 @@ class State(MessagesState):
     <code>add_messages(format="langchain-openai")</code> reformata o conteúdo em
     blocos <code>text</code>/<code>image_url</code> e converte respostas de
     ferramenta em <code>ToolMessage</code>. A linha atual de
-    <code>langchain-core</code> é a <strong>1.x</strong> (<code>1.8.5</code>,
-    <span class="pill ok">PyPI JSON</span>); pacotes relacionados:
+    <code>langchain-core</code> é a <strong>1.x</strong> (<code>1.9.2</code>,
+$1<span class="pill ok">PyPI JSON</span>); pacotes relacionados:
     <code>langchain</code> <strong>1.5.2</strong>,
-    <code>langchain-openai</code> <strong>1.8.5</strong> (exige <code>openai&gt;=2.45.0</code> e Python 3.11+), <code>langchain-anthropic</code> <strong>1.7.13</strong> e
-    <code>langchain-google-genai</code> <strong>4.5.3</strong> (exige <code>google-genai&gt;=3.3.0</code>).
+    <code>langchain-openai</code> <strong>1.8.8</strong> (exige <code>openai&gt;=2.45.0</code> e Python 3.11+), <code>langchain-anthropic</code> <strong>1.9.0</strong> e
+    <code>langchain-google-genai</code> <strong>4.6.0</strong> (exige <code>google-genai&gt;=3.7.0</code>).
     Mantenha o conjunto resolvido no lockfile: atualizar um pacote de integração pode exigir
     a linha atual de <code>langchain-core</code>. O piso de segurança do <code>langchain-core</code>
     (<code>&gt;=1.3.3</code>) está em <a href="#s-install">§2</a>.
@@ -1457,6 +1456,7 @@ display(Image(app.get_graph().draw_png()))</code></pre>
         <tr><td><code>checkpoints</code></td><td>Eventos de checkpoint</td><td>Shape de <code>get_state()</code></td><td>Sim</td></tr>
         <tr><td><code>tasks</code></td><td>Start/finish/erro de tasks</td><td>Task dict</td><td>Sim</td></tr>
         <tr><td><code>debug</code></td><td><code>checkpoints + tasks + extra</code></td><td>Combo</td><td>Sim</td></tr>
+        <tr><td><code>tools</code></td><td>Início, saída parcial, término e erro de cada tool call (<code>langgraph</code> 1.2.25 emite ao vivo com <code>stream_mode="tools"</code> sozinho)</td><td><code>{"event": "tool-started" | "tool-output-delta" | "tool-finished" | "tool-error", ...}</code></td><td>Não indicado na fonte</td></tr>
       </tbody>
     </table>
   </div>
@@ -1508,15 +1508,15 @@ async def generate_joke(state: State, writer: StreamWriter):
     como input de resume. Ver <a href="#s-hitl">§19</a>.
   </div>
   <div class="callout warn">
-    <strong>Status em divergência (lido em 2026-11-27).</strong> A página oficial
+    <strong>Status em divergência (relido em 2026-12-08).</strong> A página oficial
     <a href="https://docs.langchain.com/oss/python/langgraph/event-streaming" target="_blank" rel="noopener">langgraph/event-streaming</a>
     não marca o v3 como beta nem depreciado. Já as docstrings de <code>stream_events</code> do
-    <code>langchain-core</code> 1.8.5
+    <code>langchain-core</code> 1.9.2
     (<a href="https://github.com/langchain-ai/langchain/pull/42038" target="_blank" rel="noopener">PR #42038</a>,
     <a href="https://github.com/langchain-ai/langchain/pull/42040" target="_blank" rel="noopener">PR #42040</a>)
     chamam <code>version="v3"</code> de depreciado em favor de <code>stream()</code>/<code>astream()</code> ou
     <code>astream_events(version="v2")</code>; a depreciação é só de documentação, e a chamada ainda emite
-    <code>LangChainBetaWarning</code>, sem cronograma de remoção. No <code>langgraph</code> 1.2.24
+    <code>LangChainBetaWarning</code>, sem cronograma de remoção. No <code>langgraph</code> 1.2.25
     (<code>pregel/main.py</code>) a implementação continua marcada <code>@beta</code> ("experimental").
     Para código que precisa de estabilidade, prefira <code>stream</code> com <code>version="v2"</code>;
     ao usar o v3, fixe a versão e trate o aviso como esperado.
@@ -2584,7 +2584,7 @@ add_messages(
     *,
     format: Literal['langchain-openai'] | None = None,
 ) -&gt; Messages</code></pre>
-  <p>Reducer canônico para listas de mensagens: append-only com overwrite por <code>id</code>. <code>format="langchain-openai"</code> reescreve content em blocos <code>text</code>/<code>image_url</code>.</p>
+  <p>Reducer canônico para listas de mensagens: append-only com overwrite por <code>id</code>. <code>format="langchain-openai"</code> reescreve content em blocos <code>text</code>/<code>image_url</code>. Desde o <code>langchain-core</code> 1.9.0 toda <code>BaseMessage</code> nasce com <code>id</code> <code>lc_&lt;uuid4&gt;</code> (antes <code>id=None</code>; <code>==</code> ignora ids automáticos, mas <code>repr</code>, <code>model_dump()</code> e snapshots de teste passam a incluí-los), e o <code>langgraph</code> 1.2.25 dá id às mensagens de entrada do <code>StateGraph</code> e às escritas de <code>add_messages</code> antes de salvá-las, para que <code>RemoveMessage</code> e forks encontrem a mensagem num replay (<a href="https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.0" target="_blank" rel="noopener">release notes core 1.9.0</a> · <a href="https://github.com/langchain-ai/langgraph/releases/tag/1.2.25" target="_blank" rel="noopener">release notes langgraph 1.2.25</a>, lidas em 2026-12-08).</p>
 </section>
 
 <section class="ref" id="ref-send">
@@ -3019,7 +3019,7 @@ graph = builder.compile()</code></pre>
 <section id="s-cli">
   <h2>28. CLI <code>langgraph</code></h2>
   <p>Instale com:</p>
-  <pre><code class="language-bash">pip install "langgraph-cli[inmem]==0.4.44"   # piso de segurança &gt;=0.4.32: GHSA-8prr-f582-jqq3 (deploy --verbose vazava o token de push)</code></pre>
+  <pre><code class="language-bash">pip install "langgraph-cli[inmem]==0.5.0"   # piso de segurança &gt;=0.4.32: GHSA-8prr-f582-jqq3 (deploy --verbose vazava o token de push)</code></pre>
   <p>Todos os comandos leem <code>./langgraph.json</code> por padrão. Cinco subcomandos cobrem o ciclo completo: <code>dev</code>, <code>build</code>, <code>up</code>, <code>deploy</code>, <code>dockerfile</code>.</p>
 
   <h3>28.1 <code>langgraph dev</code> — servidor local in-memory</h3>
@@ -4146,14 +4146,13 @@ app = g.compile()</code></pre>
     <div style="max-width:520px">
       <div class="brand" style="font-size:15px">Guia LangGraph <small>Python</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
-        Referência técnica conferida contra a documentação oficial pública e os registros de pacotes em
-        <strong>2026-11-27</strong>. Para informações sempre atualizadas, consulte
+        $1<strong>2026-12-08</strong> (versões, advisories e status de streaming) e <strong>2026-11-27</strong> (demais páginas da documentação). Para informações sempre atualizadas, consulte
         <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">docs.langchain.com/oss/python/langgraph</a>.
       </p>
     </div>
     <div style="font-size:13.5px;color:var(--c-fg-muted);line-height:1.7">
       <div><strong>Histórico editorial</strong></div>
-      <div>Última verificação · 2026-11-27</div>
+      <div>Última verificação · 2026-12-08 (pacotes, advisories, modelos); documentação · 2026-11-27</div>
       <div style="margin-top:6px">
         <span class="badge lc">langgraph</span>
         <span class="badge info">Python</span>
