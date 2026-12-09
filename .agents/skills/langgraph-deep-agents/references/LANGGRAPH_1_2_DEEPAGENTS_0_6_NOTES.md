@@ -49,7 +49,7 @@ ended at `0.6.12` — development cut over to 0.7 on `main` and there is no 0.6.
 
 Read `references/VERSIONING_FRESHNESS.md` § "Current pins (as-of 2026-11-26)" for
 live pins and § "Freshness (as-of 2026-07-30)" for the 0.6.12 → 0.7.0 12-item
-breaking-change migration checklist (still in force through 0.7.42). The three
+breaking-change migration checklist (still in force through the 0.7 line; the repo pins 0.7.43). The three
 highest-risk items, because they are silent rather than raising:
 
 1. `create_deep_agent` no longer wires `TodoListMiddleware` — no `write_todos` tool, no `todos` channel, no planning prompt. Pass `middleware=[TodoListMiddleware()]` (from `langchain.agents.middleware`) on the main agent **and** on each `SubAgent`.
@@ -60,7 +60,7 @@ highest-risk items, because they are silent rather than raising:
 
 > Verified against PyPI JSON and official docs (not the local 2026-08-27 `guia_deepagents.html`, which still said `deepagents 0.7.9`).
 
-- **Versions** (2026-08-28; current pins are `langgraph 1.2.24` and `deepagents 0.7.42` as of 2026-11-26): `langgraph == 1.2.11` (PyPI `2026-08-11T14:00:35Z`), `deepagents == 0.7.10` (PyPI `2026-08-28T00:45:15Z`). Pin the current `deepagents` for new work; walk the 0.7.0 checklist before upgrading existing agents.
+- **Versions** (2026-08-28; current repo pins are `langgraph 1.2.24` and `deepagents 0.7.43` as of 2026-12-07; PyPI is ahead at 0.7.45): `langgraph == 1.2.11` (PyPI `2026-08-11T14:00:35Z`), `deepagents == 0.7.10` (PyPI `2026-08-28T00:45:15Z`). Pin the current `deepagents` for new work; walk the 0.7.0 checklist before upgrading existing agents.
 - **`langgraph-supervisor`:** no longer actively maintained. Replacement: `create_agent` + tool-wrapped subagents (https://docs.langchain.com/oss/python/migrate/langgraph-supervisor).
 - **`langgraph-swarm`:** last PyPI `0.1.0` (2025-12-04). Replacement: LangChain handoffs. Formal sunset **UNVERIFIED** (no official migrate page).
 - **Streaming:** the LangGraph docs recommend `stream_events(version="v3")` for new apps, but its status is contradictory as of 2026-11-26 (see `references/VERSIONING_FRESHNESS.md`); `invoke`/`stream` use `version="v2"`. Stream-mode name is `checkpoints` (plural).
