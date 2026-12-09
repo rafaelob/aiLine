@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Ferramentas, MCP &amp; RAG — Núcleo agnóstico de agentes</title>
 <meta name="description" content="Ferramentas como capabilities com contrato, na orquestração agnóstica de provider: ontologia de tools, fases de execução (built-in vs function paralela), MCP como fronteira formal (spec 2026-07-28), RAG como capability com provenance, tool result envelopes, segurança e fluxo de aprovação (HITL), fan-out/wind-down, design de schema de tool, hardening de MCP server e métricas. Multimodal e paralelismo entram por cross-link aos guias dedicados." />
-<meta name="last-checked" content="2026-11-27" />
+<meta name="last-checked" content="2026-12-08" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -287,7 +287,7 @@
   <div class="header-row">
     <div class="brand">Ferramentas, MCP &amp; RAG <small>Núcleo agnóstico de agentes</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-11-27</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
       <span class="badge da">Núcleo · agnóstico de provider</span>
       <span class="badge info">Conceitual + referência</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -351,12 +351,12 @@
       <div class="hero-meta">
         <span class="badge da">Núcleo · agnóstico de provider</span>
         <span class="badge info">Conceitual + referência</span>
-        <span class="badge ok">SOTA · MCP/FastMCP verificados 2026-11-27</span>
+        <span class="badge ok">SOTA · MCP/FastMCP verificados 2026-12-08</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
       <h3>Use este guia quando</h3>
       <ul>
         <li>Projetar o contrato de uma tool (schema, annotations, side-effect level, aprovação, idempotência) ou o envelope do resultado.</li>
@@ -381,17 +381,17 @@
         <li>Estado entre chamadas é handle não determinístico, com expiração, indexado por <code>&lt;user_id&gt;:&lt;handle&gt;</code> com <code>user_id</code> do token.</li>
         <li>Ao repassar tool MCP a um provider, normalize o nome (o regex de nome de tool da Anthropic é <code>^[a-zA-Z0-9_-]{1,128}$</code>; fonte: <a href="guia_agentic_vision_code_tools.html#schemas-multi-provider">guia de code tools §9</a>).</li>
         <li>Structured output: OpenAI Responses <code>text.format</code> (<code>json_schema</code>, <code>strict</code>); Anthropic <code>output_config.format</code> (GA); Gemini Interactions <code>response_format</code>.</li>
-        <li>Dependências: SDK Python <code>mcp&gt;=2.3.0</code> e <code>fastmcp&gt;=4.2.6</code>; demais pisos em <a href="guia_operacao_seguranca_evals.html#threat-model">Operação, Segurança &amp; Evals §8</a>.</li>
+        <li>Dependências: SDK Python <code>mcp&gt;=2.3.0</code> e <code>fastmcp&gt;=4.2.7</code>; demais pisos em <a href="guia_operacao_seguranca_evals.html#threat-model">Operação, Segurança &amp; Evals §8</a>.</li>
       </ul>
 
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-11-27)</th></tr></thead>
+        <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-12-08)</th></tr></thead>
         <tbody>
           <tr><td>Revisão MCP</td><td><code>2026-07-28</code></td><td><a href="https://modelcontextprotocol.io/specification/versioning" target="_blank" rel="noopener">versionamento</a></td></tr>
           <tr><td>SDK Python MCP</td><td><code>mcp</code> 2.3.0 (piso <code>&gt;=2.3.0</code>)</td><td><a href="https://pypi.org/pypi/mcp/json" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td>SDK TypeScript MCP</td><td><code>@modelcontextprotocol/server</code> e <code>/client</code> 2.4.0 (piso <code>&gt;=2.3.0</code>)</td><td><a href="https://registry.npmjs.org/@modelcontextprotocol/server" target="_blank" rel="noopener">npm</a></td></tr>
-          <tr><td>FastMCP (Prefect)</td><td><code>fastmcp</code> 4.2.6 (piso <code>&gt;=4.2.6</code>); o npm <code>fastmcp</code> 4.30.0 é outro projeto</td><td><a href="https://pypi.org/pypi/fastmcp/json" target="_blank" rel="noopener">PyPI</a> · <a href="https://registry.npmjs.org/fastmcp" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td>SDK TypeScript MCP</td><td><code>@modelcontextprotocol/server</code> e <code>/client</code> 2.5.0 (piso <code>&gt;=2.3.0</code>)</td><td><a href="https://registry.npmjs.org/@modelcontextprotocol/server" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td>FastMCP (Prefect)</td><td><code>fastmcp</code> 4.2.7 (piso <code>&gt;=4.2.7</code>); o npm <code>fastmcp</code> 4.30.14 é outro projeto</td><td><a href="https://pypi.org/pypi/fastmcp/json" target="_blank" rel="noopener">PyPI</a> · <a href="https://registry.npmjs.org/fastmcp" target="_blank" rel="noopener">npm</a></td></tr>
           <tr><td>Conector MCP Anthropic</td><td>beta: header <code>mcp-client-2026-09-15</code> (blocos <code>mcp_tool_listing</code>, tools fixadas); sem ZDR</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">doc do conector</a></td></tr>
           <tr><td>Tool MCP remota OpenAI</td><td><code>type:"mcp"</code> (<code>server_url</code> ou <code>tunnel_id</code>); <code>connector_id</code> deprecado para modelos lançados após 2026-09-01</td><td><a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp" target="_blank" rel="noopener">doc MCP</a></td></tr>
           <tr><td>Remote MCP no Gemini</td><td>só Streamable HTTP; não suportado no Gemini 3, segundo a overview da Interactions API (<a href="guia_gemini_interactions_api.html#s-visao-geral-limites">Gemini Interactions §1.5</a>)</td><td><a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" rel="noopener">Interactions API</a></td></tr>
@@ -459,7 +459,7 @@
     <section id="fontes-oficiais">
       <h2>Fontes &amp; verificação</h2>
       <p>
-        Os fatos perecíveis exigem fonte oficial atual; esta passagem foi verificada em <strong>2026-11-27</strong>.
+        Os fatos perecíveis exigem fonte oficial atual; esta passagem foi verificada em <strong>2026-12-08</strong>.
         Os contratos de dados (capability, envelope, schema) são recomendações de engenharia derivadas dos
         padrões oficiais.
       </p>
@@ -604,12 +604,12 @@
           <li><strong>Fio:</strong> a revisão <code>2026-07-28</code> é a corrente (sem revisão datada mais nova).</li>
           <li><strong>SDK Python oficial:</strong> <code>mcp</code> 2.3.0; piso de segurança <code>&gt;=2.3.0</code> — ver
             <a href="#hardening-de-mcp-server">§11</a>.</li>
-          <li><strong>SDK TypeScript oficial:</strong> <code>@modelcontextprotocol/server</code> e <code>/client</code> 2.4.0;
+          <li><strong>SDK TypeScript oficial:</strong> <code>@modelcontextprotocol/server</code> e <code>/client</code> 2.5.0;
             piso <code>&gt;=2.3.0</code> (advisories e demais SDKs em
             <a href="guia_protocolo_mcp.html#bibliotecas">Protocolo MCP §2</a>).</li>
-          <li><strong>FastMCP (Prefect):</strong> <code>fastmcp</code> 4.2.6 no PyPI (um pacote fino que fixa <code>fastmcp-slim==4.2.6</code>, o qual exige
-            <code>mcp&gt;=2.3.0,&lt;3</code> nos extras <code>client</code>/<code>server</code>). Instale <code>fastmcp&gt;=4.2.6</code>: cobre os 16 advisories
-            publicados de 2026-10-16 a 2026-10-20 (corrigidos até a 4.1.2) e o GHSA-78c8-3jhx-5mg7 (OAuthProxy, medium, 2026-11-21). O <code>fastmcp</code> do npm (4.30.0) é um projeto
+          <li><strong>FastMCP (Prefect):</strong> <code>fastmcp</code> 4.2.7 no PyPI (um pacote fino que fixa <code>fastmcp-slim==4.2.7</code>, o qual exige
+            <code>mcp&gt;=2.3.0,&lt;3</code> nos extras <code>client</code>/<code>server</code>). Instale <code>fastmcp&gt;=4.2.7</code>: cobre os 16 advisories
+            publicados de 2026-10-16 a 2026-10-20 (corrigidos até a 4.1.2) e o GHSA-78c8-3jhx-5mg7 (OAuthProxy, medium, 2026-11-21). O <code>fastmcp</code> do npm (4.30.14) é um projeto
             homônimo e independente.</li>
           <li><strong>Frameworks:</strong> o teto <code>mcp&lt;2</code> persiste em
             <code>crewai</code> e <code>mcp-use</code> (o <code>langchain-mcp-adapters</code> está arquivado e foi
@@ -1029,7 +1029,7 @@ if tool_errors_consecutive &gt;= threshold:
           <tr><td>Schema e provenance</td><td>Validar entrada/saída, <code>source_id</code>, <code>span</code> e hash; impor limites de bytes/itens e redigir segredos antes da projeção ao modelo.</td></tr>
           <tr><td>Fetch e parser</td><td>Allowlist de esquema/hosts, canonicalização de path, bloqueio de SSRF/traversal, timeout, limites de tamanho e parser isolado.</td></tr>
           <tr><td>Human-in-loop</td><td>Obrigatório para side effects altos.</td></tr>
-          <tr><td>Dependências do SDK</td><td>Mantenha o SDK Python oficial em <code>mcp&gt;=2.3.0</code>, os pacotes npm <code>@modelcontextprotocol/server</code>/<code>client</code> em <code>&gt;=2.3.0</code> e o <code>fastmcp</code> do PyPI em <code>&gt;=4.2.6</code>. O piso do <code>mcp</code> vem de <strong>GHSA-qx49-fqc8-xw99</strong> (high — cliente OAuth podia enviar credenciais a um authorization server escolhido pelo servidor MCP), <strong>GHSA-rwrf-2pqf-9j8j</strong> (medium — cliente buscava um <code>$ref</code> escolhido pelo servidor ao validar <code>outputSchema</code>) e <strong>GHSA-84m7-p3x7-pcfv</strong> (CVE-2026-59951). Pisos dos demais pacotes em <a href="guia_operacao_seguranca_evals.html#threat-model">Operação, Segurança &amp; Evals §8</a>.</td></tr>
+          <tr><td>Dependências do SDK</td><td>Mantenha o SDK Python oficial em <code>mcp&gt;=2.3.0</code>, os pacotes npm <code>@modelcontextprotocol/server</code>/<code>client</code> em <code>&gt;=2.3.0</code> e o <code>fastmcp</code> do PyPI em <code>&gt;=4.2.7</code>. O piso do <code>mcp</code> vem de <strong>GHSA-qx49-fqc8-xw99</strong> (high — cliente OAuth podia enviar credenciais a um authorization server escolhido pelo servidor MCP), <strong>GHSA-rwrf-2pqf-9j8j</strong> (medium — cliente buscava um <code>$ref</code> escolhido pelo servidor ao validar <code>outputSchema</code>) e <strong>GHSA-84m7-p3x7-pcfv</strong> (CVE-2026-59951). Pisos dos demais pacotes em <a href="guia_operacao_seguranca_evals.html#threat-model">Operação, Segurança &amp; Evals §8</a>.</td></tr>
           <tr><td>Transporte (Streamable HTTP)</td><td>Validar o header <code>Origin</code> (responder 403 a origens inválidas) contra DNS rebinding; em servidor local, fazer bind em <code>127.0.0.1</code>, não <code>0.0.0.0</code>; autenticar toda conexão. Em cada <code>POST</code>, conferir <code>MCP-Protocol-Version</code> contra <code>_meta.io.modelcontextprotocol/protocolVersion</code>, <code>Mcp-Method</code> em toda request e <code>Mcp-Name</code> em <code>tools/call</code>, <code>resources/read</code> e <code>prompts/get</code>; divergência de header/corpo deve falhar com <code>400 HeaderMismatch</code>.</td></tr>
           <tr><td>Handle de estado (State Handle Hijacking)</td><td>O estado entre chamadas é um <em>handle</em> explícito, devolvido por uma tool e recebido como argumento em outra (ver <a href="guia_protocolo_mcp.html#fim-das-sessoes">Protocolo MCP §4</a>). A doc de segurança nomeia o risco como <strong>State Handle Hijacking</strong>: servidor <strong>NÃO PODE</strong> tratar posse do handle como autenticação; <strong>DEVE</strong> gerar handles não-determinísticos (ex.: UUIDv4) com entropia suficiente, com expiração; e <strong>DEVERIA</strong> vinculá-los ao usuário autenticado no armazenamento server-side — por exemplo, indexando o estado por <code>&lt;user_id&gt;:&lt;handle&gt;</code>, onde <code>user_id</code> vem do token verificado, nunca de um campo enviado pelo cliente — e rejeitar handle apresentado por outro principal.</td></tr>
           <tr><td>OAuth (Resource Server)</td><td>Validar <strong>audience</strong>/resource do token (Resource Indicators, RFC 8707); expor Protected Resource Metadata (RFC 9728). <strong>Token passthrough é explicitamente proibido</strong> pela especificação de autorização — o servidor <strong>NÃO PODE</strong> aceitar token que não foi emitido especificamente para ele (validar audience) <em>e</em> <strong>NÃO PODE</strong> repassar adiante, sem modificação, o token que recebeu do cliente MCP para uma API upstream; se chama uma API própria, usa um token <em>separado</em>, obtido como client OAuth dela. Aplicar consentimento incremental/step-up de escopo quando a integração suportar.</td></tr>
@@ -1103,7 +1103,7 @@ if tool_errors_consecutive &gt;= threshold:
     </section>
 
     <section class="ref" id="verificacao">
-      <h2>Fontes e verificação (2026-11-27)</h2>
+      <h2>Fontes e verificação (2026-12-08)</h2>
       <ul>
         <li><strong>Protocolo e segurança.</strong> Páginas
           oficiais consultadas: <code>/specification/versioning</code> (corrente <code>2026-07-28</code>),
@@ -1117,9 +1117,9 @@ if tool_errors_consecutive &gt;= threshold:
         <li><strong>Pacotes e providers.</strong> Versões e tetos
           vieram da API JSON do PyPI, do registry do npm e das releases oficiais do GitHub; o número do dia é
           <em>medido em 2026-10-24</em>, não um piso. Conector MCP da Anthropic, tool MCP remota da OpenAI e
-          Interactions API do Gemini lidos na doc de cada provider. Em 2026-11-27 foram relidos
-          o registro de deprecados (seis linhas), o PyPI de <code>mcp</code> e <code>fastmcp</code> e a página de migração do
-          <code>langchain-mcp-adapters</code>; o restante segue como medido em 2026-10-24.</li>
+          Interactions API do Gemini lidos na doc de cada provider. Em 2026-12-08 foram relidos
+          o registro de deprecados (seis linhas), o PyPI de <code>mcp</code>, <code>fastmcp</code> e
+          <code>langchain-mcp-adapters</code> (0.3.2, sem release desde 2026-08-06) e o npm do SDK TypeScript; o restante segue como medido em 2026-10-24.</li>
         <li><strong>Parâmetros de structured output.</strong> OpenAI
           Responses <code>text.format</code> (<code>type: "json_schema"</code>, <code>strict</code>,
           <code>schema</code>); Anthropic <code>output_config.format</code> (GA, sem header beta);
@@ -1140,14 +1140,14 @@ if tool_errors_consecutive &gt;= threshold:
       <div class="brand" style="font-size:15px">Ferramentas, MCP &amp; RAG <small>Núcleo agnóstico de agentes</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
         Capítulo de ferramentas do núcleo agnóstico, com MCP/FastMCP atualizados contra documentação oficial
-        em <strong>2026-10-24</strong> e reconferidos em 2026-11-27 nos pontos acima. Para fatos perecíveis (built-ins por provider, versão de spec),
+        em <strong>2026-10-24</strong> e reconferidos em 2026-12-08 nos pontos acima. Para fatos perecíveis (built-ins por provider, versão de spec),
         consulte os guias de provider e as
         <a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener">fontes oficiais atuais</a>.
       </p>
     </div>
     <div style="font-size:13.5px;color:var(--c-fg-muted);line-height:1.7">
       <div><strong>Referência de produção</strong></div>
-      <div>revisão e montagem · 2026-11-27</div>
+      <div>revisão e montagem · 2026-12-08</div>
       <div style="margin-top:6px">
         <span class="badge da">Núcleo · agnóstico de provider</span>
         <span class="badge info">Conceitual + referência</span>

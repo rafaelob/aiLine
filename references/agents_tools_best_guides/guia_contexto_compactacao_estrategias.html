@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Guia independente de gerenciamento manual de contexto, orçamento por fatias, snapshots cumulativos e compactação para orquestrações de IA.">
-  <meta name="ai-summary" content="Defina um teto operacional X abaixo da janela do modelo, subtraia reservas de saída e margem, divida o input em fatias, compacte por estágios auditáveis, persista snapshots cumulativos sem apagar originais e preserve ledger próprio, tool pairs, anexos por retrieval, estado selado de provedor, microconversas e privacidade. Cache não é estado; compaction server-side exige reconciliação de uso e retenção. Anthropic tem duas mecânicas de compactação server-side (threshold e on-demand, ambas beta); a OpenAI tem compaction automática e /responses/compact. Verificado em 2026-11-27.">
-  <meta name="last-checked" content="2026-11-27">
+  <meta name="ai-summary" content="Defina um teto operacional X abaixo da janela do modelo, subtraia reservas de saída e margem, divida o input em fatias, compacte por estágios auditáveis, persista snapshots cumulativos sem apagar originais e preserve ledger próprio, tool pairs, anexos por retrieval, estado selado de provedor, microconversas e privacidade. Cache não é estado; compaction server-side exige reconciliação de uso e retenção. Anthropic tem duas mecânicas de compactação server-side (threshold e on-demand, ambas beta); a OpenAI tem compaction automática e /responses/compact. Verificado em 2026-12-08.">
+  <meta name="last-checked" content="2026-12-08">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230b6b5f'/%3E%3Cpath d='M14 35h36v8H14zM14 21h24v8H14z' fill='white'/%3E%3C/svg%3E">
   <title>Guia SOTA de Contexto e Compactação para Orquestrações de IA</title>
   <script type="application/ld+json">
@@ -14,7 +14,7 @@
     "@type": "TechArticle",
     "headline": "Guia SOTA de Gerenciamento de Contexto e Compactacao",
     "inLanguage": "pt-BR",
-    "dateModified": "2026-11-27",
+    "dateModified": "2026-12-08",
     "about": [
       "LLM context management",
       "manual compaction",
@@ -581,7 +581,7 @@
     <div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">
         <p class="eyebrow" style="margin:0">Guia independente de contexto SOTA</p>
-        <p class="eyebrow" style="margin:0">Verificado em <strong>2026-11-27</strong></p>
+        <p class="eyebrow" style="margin:0">Verificado em <strong>2026-12-08</strong></p>
       </div>
       <h1>Contexto e compactação em orquestrações de IA</h1>
       <p class="subtitle">Uma estratégia prática para definir um teto operacional <strong>X</strong>, dividir o input em fatias com políticas diferentes, compactar sem quebrar protocolo, persistir snapshots cumulativos e provar que o contexto está sob controle.</p>
@@ -625,7 +625,7 @@
     <main>
       <article>
         <section id="para-agentes" data-section="agent-summary">
-          <h2>Resumo para agentes (verificado 2026-11-27)</h2>
+          <h2>Resumo para agentes (verificado 2026-12-08)</h2>
 
           <h3>Use este guia quando</h3>
           <ul>
@@ -647,7 +647,7 @@
             <li>Anthropic: prefira a compaction on-demand (beta <code>compact-2026-09-04</code>, parâmetro <code>compaction</code>, bloco primeiro em <code>messages</code>, exatamente um); use threshold (beta <code>compact-2026-01-12</code>, edit <code>compact_20260112</code>) quando quiser que a API decida dentro do request. Não combine <code>compaction</code> com <code>context_management</code> no mesmo request.</li>
             <li>Anthropic: some <code>usage.iterations[]</code> para custo e rate limit; <code>count_tokens</code> não dispara compactação; o on-demand é beta também no Amazon Bedrock, mas Fable 5.2 e Mythos 5.2 não constam na lista de modelos do Bedrock (<a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand" target="_blank" rel="noopener">compaction-on-demand</a>, lido 2026-11-27).</li>
             <li>Em Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5, remova (ou descarte com <code>drop_block</code>) o thinking dos turnos reinseridos após <code>pause_after_compaction</code>; só o on-demand preserva thinking, nas condições da página "Compaction and preserved thinking".</li>
-            <li>OpenAI: automático com <code>context_management: [{"type":"compaction","compact_threshold":N}]</code> ou manual com <code>POST /responses/compact</code> (stateless, compatível com ZDR). <code>/responses/compact</code> não funciona com multi-agent (<a href="https://developers.openai.com/api/docs/guides/deployment-checklist#use-multi-agent-for-parallel-work" target="_blank" rel="noopener">deployment-checklist</a>, lido 2026-11-27) e rejeita históricos com itens <code>configuration_update</code>; a compaction automática os aceita e emite um <code>configuration_update</code> novo logo após o item <code>compaction</code>, com o último <code>reasoning.effort</code> e <code>text.format</code> definidos (<a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">guides/compaction</a>, lido 2026-11-27).</li>
+            <li>OpenAI: automático com <code>context_management: [{"type":"compaction","compact_threshold":N}]</code> ou manual com <code>POST /responses/compact</code> (stateless, compatível com ZDR). <code>/responses/compact</code> não funciona com multi-agent (<a href="https://developers.openai.com/api/docs/guides/deployment-checklist#use-multi-agent-for-parallel-work" target="_blank" rel="noopener">deployment-checklist</a>, lido 2026-12-08) e rejeita históricos com itens <code>configuration_update</code>; a compaction automática os aceita e emite um <code>configuration_update</code> novo logo após o item <code>compaction</code>, com o último <code>reasoning.effort</code> e <code>text.format</code> definidos (<a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">guides/compaction</a>, lido 2026-12-08).</li>
             <li>Gemini (Interactions): <code>previous_interaction_id</code> é estado server-side, não compactação; só há cache implícito. Compacte no seu ledger.</li>
             <li>Cache: mínimo cacheável Anthropic 512 tokens nos cinco modelos correntes; leitura 0,1x (0,05x Opus 5.5 e Sonnet 5.5; 0,025x Fable 5.2). Parametrize esses valores no registry de modelos, não no código.</li>
             <li>Os percentuais da escada (soft 0,70–0,75, compact 0,80–0,85, hard 0,90–0,92) e o exemplo de 258k são calibração, não contrato de provedor.</li>
@@ -655,14 +655,14 @@
 
           <h3>Versões e modelos correntes</h3>
           <div class="table-wrap"><table>
-            <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-11-27)</th></tr></thead>
+            <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-12-08)</th></tr></thead>
             <tbody>
-              <tr><td>Modelos Claude com compaction</td><td>claude-fable-5-2, claude-mythos-5-2 (só organizações verificadas), claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5; janela 1M, saída máxima 128K</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">build-with-claude/compaction</a></td></tr>
+              <tr><td>Modelos Claude com compaction</td><td>claude-fable-5-2, claude-mythos-5-2 (só organizações verificadas), claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5 (geração corrente; as páginas de on-demand e threshold listam também Fable e Mythos 5 e 5.1, Opus 5, Sonnet 5, Opus 4.6 a 4.8 e Sonnet 4.6, e o threshold, o Haiku 4.5); janela 1M, saída máxima 128K</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">build-with-claude/compaction</a></td></tr>
               <tr><td>Compaction Anthropic</td><td>on-demand beta compact-2026-09-04; threshold beta compact-2026-01-12</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand" target="_blank" rel="noopener">compaction-on-demand</a></td></tr>
               <tr><td>Compaction OpenAI</td><td>context_management automático; POST /responses/compact; exemplos oficiais do modo manual com gpt-6.2-astra</td><td><a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">guides/compaction</a></td></tr>
               <tr><td>Cache OpenAI</td><td>prompt_cache_options.ttl 30m ou 12h; escrita 1,25x (30m) / 2,5x (12h)</td><td><a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">guides/prompt-caching</a></td></tr>
-              <tr><td>Gemini</td><td>gemini-4-argon, gemini-4-carbon, gemini-4-hydrogen e gemini-4-neon; Interactions API GA; só cache implícito, com mínimo de 4.096 tokens nos modelos Gemini 4 (cache explícito não existe na Interactions API nem nos Gemini 4; <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">caching</a>, lido 2026-11-27)</td><td><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a></td></tr>
-              <tr><td>SDKs Python</td><td>anthropic 2.14.0, openai 3.60.0, google-genai 3.6.1</td><td><a href="https://pypi.org/project/anthropic/" target="_blank" rel="noopener">pypi.org</a></td></tr>
+              <tr><td>Gemini</td><td>gemini-4-carbon, gemini-4-hydrogen e gemini-4-neon (gemini-4-argon depreciado: a partir de 2026-12-15 é roteado ao Carbon); Interactions API GA (junho de 2026); só cache implícito, com mínimo de 4.096 tokens nos modelos Gemini 4 (cache explícito não existe na Interactions API nem nos Gemini 4; <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">caching</a>, lido 2026-12-08)</td><td><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a></td></tr>
+              <tr><td>SDKs Python</td><td>anthropic 2.18.0, openai 3.66.0, google-genai 3.8.0</td><td><a href="https://pypi.org/project/anthropic/" target="_blank" rel="noopener">pypi.org</a></td></tr>
             </tbody>
           </table></div>
 
@@ -1986,7 +1986,7 @@ if response.stop_reason == "compaction":
           </dl>
         </section>
         <section id="fontes" data-section="sources">
-          <h2>Fontes oficiais (compaction OpenAI e Anthropic lidas em 2026-11-27; demais lidas em 2026-11-17 ou antes)</h2>
+          <h2>Fontes oficiais (compaction OpenAI e Anthropic, caching e Interactions lidos em 2026-12-08; demais lidas em 2026-11-17 ou antes)</h2>
           <ul>
             <li>OpenAI: <a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">compaction</a> (automático via <code>context_management</code>, manual via <code>/responses/compact</code>), <a href="https://developers.openai.com/api/docs/guides/background" target="_blank" rel="noopener">background</a> e <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">prompt caching</a>.</li>
             <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">compaction</a> (threshold beta <code>compact-2026-01-12</code>), <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand" target="_blank" rel="noopener">compaction on-demand</a> (beta <code>compact-2026-09-04</code>), <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">prompt caching</a> e <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">pricing</a>.</li>
