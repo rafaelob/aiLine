@@ -1,6 +1,6 @@
 ---
 name: frontend-ai-generative-ui
-description: "Use when changing Vercel AI SDK chat UIs (ai, @ai-sdk/react): useChat, SSE streaming, tool and data parts, citations, generative UI where the LLM picks components. Not the session shell -> frontend-agent-chat-shell."
+description: "Use when changing Vercel AI SDK chat UIs (ai, @ai-sdk/react): useChat, SSE streaming, tool and data parts, citations, generative UI where the LLM picks components. Shell -> frontend-agent-chat-shell."
 license: Apache-2.0
 metadata:
   version: "2.0.0"
@@ -38,7 +38,7 @@ Never hardcode a model id in UI code or in a rule here.
 stream protocol over SSE (`sse-starlette`): the `x-vercel-ai-ui-message-stream: v1` header, typed chunks,
 `data: [DONE]` at the end. Raw `fetch` plus `ReadableStream` only when the backend cannot speak that
 protocol; LangChain.js only where the project already uses it. A WebSocket transport exists; choose it only
-when the client streams upward too (`realtime-websockets`).
+when the client streams upward too.
 
 **One truth: `UIMessage` parts.** The client holds `UIMessage` (typed `parts`); the model sees `ModelMessage`,
 converted on the server with `await convertToModelMessages`. Persist `UIMessage`, give assistant messages

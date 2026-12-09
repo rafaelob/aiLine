@@ -1,6 +1,6 @@
 ---
 name: frontend-react-nextjs
-description: "Use when changing Next.js App Router code: Server/Client boundary, rendering and caching, request-time auth, next.config. Vite SPA -> frontend-react-vite-spa. Client server state -> frontend-data-fetching-caching."
+description: "Use when changing Next.js App Router code: Server/Client boundary, rendering, caching, auth, next.config. Vite SPA -> frontend-react-vite-spa. Server state -> frontend-data-fetching-caching"
 license: Apache-2.0
 metadata:
   version: "2.0.2"

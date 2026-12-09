@@ -167,8 +167,8 @@ LIMIT $k;
 
 Fuse the *ranks* (RRF or an evaluated overlay), not the distances. A same-spec
 blue-green of two tables that hold the same `EmbeddingSpec` may still union
-distances — that is an index rebuild, not a space change — and lives in
-`postgres-extensions-and-vector-search`'s `hnsw_scale_operations.md`. Do not copy
+distances — that is an index rebuild, not a space change.
+Do not copy
 that pattern across specs.
 
 ### Backlog and population, per class
