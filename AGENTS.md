@@ -30,4 +30,4 @@ Execute a verificação determinística mais próxima antes de ampliar. Testes `
 
 Tracker: github — rafaelob/aiLine; Issue = autoridade editável (DEC-113); commits citam #N; TODO/sprints são histórico.
 
-Fleet: cloud agents skip the Fleet rules: plain git, a branch and a PR with `Closes #N`.
+Fleet: cloud agents skip Fleet rules: PR, `Closes #N` if fully accepted, else `Refs #N`.
