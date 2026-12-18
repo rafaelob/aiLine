@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia Deep Agents — Referência completa (Python)</title>
-<meta name="description" content="Guia técnico do Deep Agents 0.7.46 (LangChain OSS) em Python: create_deep_agent, middleware, backends pluggable, sandboxes, skills, memória, profiles, HITL, Managed Deep Agents, dcode CLI e ACP. Verificado em 2026-12-08." />
-<meta name="last-checked" content="2026-12-08" />
+<meta name="description" content="Guia técnico do Deep Agents 0.7.53 (LangChain OSS) em Python: create_deep_agent, middleware, backends pluggable, sandboxes, skills, memória, profiles, HITL, Managed Deep Agents, dcode CLI e ACP. Verificado em 2026-12-18 (versões, modelos e streaming) e 2026-12-08 (demais fatos)." />
+<meta name="last-checked" content="2026-12-18" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -260,7 +260,7 @@
   <div class="header-row">
     <div class="brand">Guia Deep Agents <small>Python — Referência completa</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-18</strong></span>
       <span class="badge da">deepagents</span>
       <span class="badge info">Python 3.11+</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -298,7 +298,7 @@
       <li><a href="#s-interpreter">Code interpreter (QuickJS)</a></li>
       <li><a href="#s-context">Context engineering</a></li>
       <li><a href="#s-streaming">Streaming</a></li>
-      <li><a href="#s-stream-subagents">Event streaming: stream.subagents</a></li>
+      <li><a href="#s-stream-subagents">Subagents em streaming: stream() com subgraphs=True</a></li>
       <li><a href="#s-async">Async</a></li>
       <li><a href="#s-production">Going to production</a></li>
       <li><a href="#s-managed-deep-agents">Managed Deep Agents (mda)</a></li>
@@ -359,14 +359,14 @@
         skills, memória persistente, profiles, HITL, dcode CLI e o ACP.
       </p>
       <div class="hero-meta">
-        <span class="badge da">deepagents 0.7.46</span>
+        <span class="badge da">deepagents 0.7.53</span>
         <span class="badge info">Python ≥ 3.11</span>
-        <span class="badge ok">verificado em 2026-12-08</span>
+        <span class="badge ok">verificado em 2026-12-18</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-18 para versões, modelos e streaming; demais fatos: 2026-12-08)</h2>
       <h3>Use este guia quando</h3>
       <ul>
         <li>Você quer um agente "harness" pronto (planejamento, arquivos virtuais, subagentes, skills, memória) com <code>create_deep_agent</code>, em Python ou JS.</li>
@@ -380,9 +380,9 @@
         <li>Parâmetros de cada API de modelo: <a href="guia_providers_adapters.html">guia_providers_adapters</a>.</li>
       </ul>
       <h3>Padrões vigentes</h3>
-      <pre><code class="language-bash">pip install "deepagents==0.7.46"                # Python &gt;=3.11,&lt;4; exige langchain&gt;=1.5.2 (create_agent + LangGraph); piso de segurança &gt;=0.7.25 (GHSA-47w2-rfrr-wvq8)
-pip install "deepagents[quickjs]==0.7.46"        # + code interpreter (QuickJS); outros extras: aws, video
-npm install "deepagents@1.17.2"                # JS/TS: versionamento independente do Python; piso de segurança &gt;=1.15.0 (GHSA-wcqq-jj54-gfgm)</code></pre>
+      <pre><code class="language-bash">pip install "deepagents==0.7.53"                # Python &gt;=3.11,&lt;4; exige langchain&gt;=1.5.2 (create_agent + LangGraph); piso de segurança &gt;=0.7.25 (GHSA-47w2-rfrr-wvq8)
+pip install "deepagents[quickjs]==0.7.53"        # + code interpreter (QuickJS); outros extras: aws, video
+npm install "deepagents@1.17.3"                # JS/TS: versionamento independente do Python; piso de segurança &gt;=1.15.0 (GHSA-wcqq-jj54-gfgm)</code></pre>
       <pre><code class="language-python">from deepagents import create_deep_agent
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -408,7 +408,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
         <li>HITL (<code>interrupt_on</code>) e threads duráveis exigem <code>checkpointer</code>; retome com <code>result.get("__interrupt__")</code> e <code>Command(resume={"decisions": [...]})</code> no mesmo config (<a href="#s-create">§4</a>, <a href="#s-hitl">§15</a>).</li>
         <li>QuickJS: <code>CodeInterpreterMiddleware(mode="thread"|"turn"|"call", snapshot_signing_key=...)</code>; sem a chave, snapshots persistidos não têm checagem de integridade (<a href="#s-interpreter">§17</a>).</li>
         <li>OpenAI: a string <code>"openai:*"</code> já usa a Responses API no <code>create_deep_agent</code> (ProviderProfile); uma instância <code>ChatOpenAI</code> não: configure <code>use_responses_api=True</code>. Gemini: <code>langchain-google-genai</code> usa <code>google-genai</code> e a página de integração não documenta a Interactions API; para Interactions use <code>google-genai</code> direto (<code>client.interactions</code>).</li>
-        <li>Anthropic: <code>tool_choice</code> forçado (<code>any</code>/<code>tool</code>) retorna 400 em Opus 5.5 e Sonnet 5.5; o Haiku 5.5 o aceita. OpenAI: <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>reasoning.effort="none"</code> (use <code>low</code>) e exigem omitir <code>temperature</code>/<code>top_p</code>.</li>
+        <li>Anthropic: <code>tool_choice</code> forçado (<code>any</code>/<code>tool</code>) retorna 400 em Opus 5.5 e Sonnet 5.5; o Haiku 5.5 o aceita. OpenAI: <code>gpt-6.3-astra</code>, <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>reasoning.effort="none"</code> (use <code>low</code>) e exigem omitir <code>temperature</code>/<code>top_p</code>.</li>
         <li>MCP em Python: <code>langchain.mcp.MCPAdapter</code> (<code>pip install "langchain[mcp]"</code>, beta, só tools); em JS, <code>@langchain/mcp-adapters</code> (<a href="#s-mcp">§28</a>).</li>
         <li>Não atribua resultados da eval suite oficial (<a href="#s-models">§22.2</a>) a GPT-6, Claude 5.5 ou Gemini 4: a tabela de resultados não os cobre.</li>
         <li>Pisos de segurança: <code>deepagents&gt;=0.7.25</code> (GHSA-47w2-rfrr-wvq8), <code>deepagents-acp&gt;=0.0.13</code> (GHSA-459r-276m-w72x), JS <code>deepagents&gt;=1.15.0</code> (GHSA-wcqq-jj54-gfgm), JS <code>deepagents-acp&gt;=0.1.43</code> (GHSA-h4qc-jp6f-vcc5).</li>
@@ -417,15 +417,15 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
       <div class="table-wrap"><table>
         <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
         <tbody>
-          <tr><td><code>deepagents</code> (Python)</td><td><code>0.7.46</code> · Python 3.11+ · exige <code>langchain&gt;=1.5.2</code></td><td><a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>deepagents</code> (npm)</td><td><code>1.17.2</code></td><td><a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td><code>deepagents</code> (Python)</td><td><code>0.7.53</code> · Python 3.11+ · exige <code>langchain&gt;=1.5.2</code></td><td><a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>deepagents</code> (npm)</td><td><code>1.17.3</code></td><td><a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm</a></td></tr>
           <tr><td><code>deepagents-code</code> (<code>dcode</code>)</td><td><code>0.2.18</code> · exige Python 3.14</td><td><a href="https://pypi.org/project/deepagents-code/" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td><code>managed-deepagents</code> (<code>mda</code>)</td><td><code>0.10.7</code> · beta pública no LangSmith Cloud</td><td><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-quickstart" target="_blank" rel="noopener">docs · quickstart</a></td></tr>
           <tr><td><code>deepagents-acp</code></td><td><code>0.1.0</code> (exige <code>agent-client-protocol&gt;=1.0.0,&lt;2</code>)</td><td><a href="https://pypi.org/project/deepagents-acp/" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td><code>langchain-quickjs</code> · <code>langchain-modal</code> · <code>-daytona</code> · <code>-runloop</code></td><td><code>0.4.0</code> · <code>0.0.8</code> · <code>0.0.9</code> · <code>0.0.7</code></td><td><a href="https://pypi.org/project/langchain-quickjs/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td>OpenAI (frontier / equilíbrio / baixo custo)</td><td><code>gpt-6.2-astra</code> / <code>gpt-6.2-sol</code> / <code>gpt-6-luna</code> · <code>gpt-6.1-terra</code> segue vigente</td><td><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI · latest model</a></td></tr>
+          <tr><td>OpenAI (frontier / equilíbrio / baixo custo)</td><td><code>gpt-6.3-astra</code> / <code>gpt-6.2-sol</code> / <code>gpt-6-luna</code> · <code>gpt-6.1-terra</code> segue vigente</td><td><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI · latest model</a></td></tr>
           <tr><td>Anthropic (alto desempenho / equilíbrio / baixo custo)</td><td><code>claude-opus-5-5</code> / <code>claude-sonnet-5-5</code> / <code>claude-haiku-5-5</code> · retirada não antes de 2027-09-22 / 2027-09-28 / 2027-10-07</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">model-deprecations</a></td></tr>
-          <tr><td>Google (flagship / equilíbrio / baixo custo)</td><td><code>gemini-4-carbon</code> / <code>gemini-4-hydrogen</code> (GA 2026-11-12) / <code>gemini-3.5-flash-lite</code> (geração anterior; o Gemini 4 não tem equivalente Flash-Lite (lido em 2026-12-08); sem desligamento anunciado). O <code>gemini-4-argon</code> está depreciado: a partir de 2026-12-15 as chamadas são roteadas ao <code>gemini-4-carbon</code></td><td><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a> (lidas em 2026-12-08)</td></tr>
+          <tr><td>Google (flagship / equilíbrio / baixo custo)</td><td><code>gemini-4-carbon</code> / <code>gemini-helium</code> (GA 2026-12-18; sucede o <code>gemini-4-hydrogen</code>, geração anterior; uso via <code>langchain-google-genai</code>: UNVERIFIED) / <code>gemini-3.5-flash-lite</code> (geração anterior; o Gemini 4 não tem equivalente Flash-Lite (lido em 2026-12-08); sem desligamento anunciado). O <code>gemini-4-argon</code> está depreciado: a partir de 2026-12-15 as chamadas são roteadas ao <code>gemini-4-carbon</code></td><td><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">deprecations</a> (lidas em 2026-12-08)</td></tr>
         </tbody>
       </table></div>
       <h3>Não use</h3>
@@ -454,7 +454,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
         <li><a href="#s-interpreter">#s-interpreter</a> — 17. Code interpreter (QuickJS).</li>
         <li><a href="#s-context">#s-context</a> — 18. Context engineering.</li>
         <li><a href="#s-streaming">#s-streaming</a> — 19. Streaming.</li>
-        <li><a href="#s-stream-subagents">#s-stream-subagents</a> — 19.1 Event streaming: stream.subagents.</li>
+        <li><a href="#s-stream-subagents">#s-stream-subagents</a> — 19.1 Subagents em streaming: stream() com subgraphs=True.</li>
         <li><a href="#s-async">#s-async</a> — 20. Async.</li>
         <li><a href="#s-production">#s-production</a> — 21. Going to production.</li>
         <li><a href="#s-managed-deep-agents">#s-managed-deep-agents</a> — 21.1 Managed Deep Agents — runtime hospedado (CLI mda).</li>
@@ -497,7 +497,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
     <section id="sobre">
       <h2>Sobre este guia</h2>
       <div class="callout tip">
-        <strong>Requisitos.</strong> Python <code>deepagents==0.7.46</code> (PyPI) e JS/TS <code>deepagents@1.17.2</code> (npm); as duas linhas têm versionamento independente. Python <code>&gt;=3.11,&lt;4</code>. Pisos de segurança: <code>deepagents&gt;=0.7.25</code> (Python) e <code>deepagents&gt;=1.15.0</code> (npm) — veja o capítulo de <a href="#s-permissions">Permissões</a>. O wheel 0.7.46 declara <code>langchain&gt;=1.5.2</code>, <code>langchain-core&gt;=1.9.1</code>, <code>langchain-anthropic&gt;=1.9.0</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langgraph&gt;=1.2.25</code>, <code>langsmith&gt;=0.16.8</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code> e os extras <code>aws</code>, <code>quickjs</code> e <code>video</code>; não importa <code>langchain_anthropic</code>/<code>langchain_openai</code> na importação. Passe sempre <code>model=</code>: <code>create_deep_agent(model=None)</code> está depreciado desde a 0.5.3 e será removido na 1.0.0 (ver <a href="#s-create">§4</a>).
+        <strong>Requisitos.</strong> Python <code>deepagents==0.7.53</code> (PyPI) e JS/TS <code>deepagents@1.17.3</code> (npm); as duas linhas têm versionamento independente. Python <code>&gt;=3.11,&lt;4</code>. Pisos de segurança: <code>deepagents&gt;=0.7.25</code> (Python) e <code>deepagents&gt;=1.15.0</code> (npm) — veja o capítulo de <a href="#s-permissions">Permissões</a>. O wheel 0.7.46 declara <code>langchain&gt;=1.5.2</code>, <code>langchain-core&gt;=1.9.1</code>, <code>langchain-anthropic&gt;=1.9.0</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langgraph&gt;=1.2.25</code>, <code>langsmith&gt;=0.16.8</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code> e os extras <code>aws</code>, <code>quickjs</code> e <code>video</code>; não importa <code>langchain_anthropic</code>/<code>langchain_openai</code> na importação. Passe sempre <code>model=</code>: <code>create_deep_agent(model=None)</code> está depreciado desde a 0.5.3 e será removido na 1.0.0 (ver <a href="#s-create">§4</a>).
         <div class="source-link">Fontes: <a href="https://pypi.org/project/deepagents/" target="_blank" rel="noopener">PyPI · deepagents</a> · <a href="https://www.npmjs.com/package/deepagents" target="_blank" rel="noopener">npm · deepagents</a> · <a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.46" target="_blank" rel="noopener">release 0.7.46</a></div>
       </div>
       <div class="callout info">
@@ -537,7 +537,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
       </div>
       <div class="callout info">
         <strong>Porta JS/TS.</strong> Este guia documenta a API Python. Para a
-        porta JS/TS, mantenha o pin independente <code>deepagents@1.17.2</code> e
+        porta JS/TS, mantenha o pin independente <code>deepagents@1.17.3</code> e
         consulte a documentação/repositório oficiais; não traduza nomes de
         parâmetros mecanicamente (<code>get_tools()</code> em Python, por exemplo,
         vira <code>listTools()</code> no adapter JS 2.0).
@@ -546,7 +546,7 @@ agent.invoke({"messages": [{"role": "user", "content": "weather in sf"}]}, confi
 
     <section id="fontes-oficiais">
       <h2>Fontes oficiais</h2>
-      <p>Páginas e registros lidos em 2026-11-27, exceto versões, advisories, modelos, status do streaming v3, release notes do deepagents e o exemplo content-builder, relidos em 2026-12-08.</p>
+      <p>Páginas e registros lidos em 2026-11-27, exceto versões, modelos e status do streaming (event streaming depreciado), relidos em 2026-12-18, e advisories, release notes do deepagents e o exemplo content-builder, relidos em 2026-12-08.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Recurso</th><th>URL</th></tr></thead>
@@ -678,9 +678,9 @@ agent.invoke({
 
 <section id="s-install">
   <h2>3. Instalação</h2>
-  <pre><code class="language-bash">pip install "deepagents==0.7.46"               # core Python (piso de segurança &gt;=0.7.25)
-pip install -U "deepagents[quickjs]==0.7.46"    # + Code Interpreter (QuickJS)
-pip install "deepagents-acp==0.1.0"             # + integração IDE (ACP); exige agent-client-protocol&gt;=1.0.0; piso de segurança &gt;=0.0.13 (GHSA-459r-276m-w72x)
+  <pre><code class="language-bash">pip install "deepagents==0.7.53"               # core Python (piso de segurança &gt;=0.7.25)
+pip install -U "deepagents[quickjs]==0.7.53"    # + Code Interpreter (QuickJS)
+pip install "deepagents-acp==0.1.1"             # + integração IDE (ACP); exige agent-client-protocol&gt;=1.0.0; piso de segurança &gt;=0.0.13 (GHSA-459r-276m-w72x)
 # dcode (agente de coding em terminal) tem instalador próprio: ver capítulo 24.
 
 # Sandboxes (opcionais)
@@ -690,15 +690,15 @@ pip install langchain-runloop
 pip install "langsmith[sandbox]"
 
 # uv equivalente
-uv add "deepagents==0.7.46" tavily-python
+uv add "deepagents==0.7.53" tavily-python
 
 # Porta JavaScript/TypeScript (piso de segurança &gt;=1.15.0)
-npm install "deepagents@1.17.2"</code></pre>
+npm install "deepagents@1.17.3"</code></pre>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Item</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Versão atual</td><td>Python <code>deepagents == 0.7.46</code> · JS/TS <code>deepagents == 1.17.2</code></td></tr>
+        <tr><td>Versão atual</td><td>Python <code>deepagents == 0.7.53</code> · JS/TS <code>deepagents == 1.17.3</code></td></tr>
         <tr><td>Python</td><td><code>&gt;= 3.11, &lt; 4.0</code> (3.11 – 3.14)</td></tr>
         <tr><td>Licença</td><td>MIT</td></tr>
         <tr><td>Dependências principais</td><td><code>langchain&gt;=1.5.2</code> (<code>create_agent</code> + middleware), <code>langgraph&gt;=1.2.25</code>, <code>langchain-core&gt;=1.9.1</code>, <code>langchain-anthropic&gt;=1.9.0</code>, <code>langchain-google-genai&gt;=4.4.3</code>, <code>langsmith&gt;=0.16.8</code>, <code>packaging&gt;=23.2</code>, <code>wcmatch&gt;=11.0</code></td></tr>
@@ -796,7 +796,7 @@ create_deep_agent(
             <td><code>langchain-google-genai</code> · <code>ChatGoogleGenerativeAI</code></td>
             <td>Usa o SDK <code>google-genai</code> (via
               <code>generateContent</code>; a página de integração não documenta a Interactions API, tratada abaixo). Prefixo de string:
-              <code>google_genai:gemini-4-hydrogen</code>.</td>
+              <code>google_genai:gemini-helium</code> (o <code>langchain-google-genai</code> não nomeia o <code>gemini-helium</code> em 2026-12-18: a busca de código em <code>langchain-ai/langchain-google</code> não o encontrou e a página oficial deepagents/streaming ainda usa <code>google_genai:gemini-4-hydrogen</code> nos exemplos, então o uso é UNVERIFIED).</td>
           </tr>
         </tbody>
       </table>
@@ -811,7 +811,7 @@ openai_llm = ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True)
 # Anthropic — Messages API nativa:
 anthropic_llm = ChatAnthropic(model="claude-sonnet-5-5")
 # Google — SDK google-genai (langchain-google-genai &gt;= 4.5.1 para gemini-4-*):
-google_llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")
+google_llm = ChatGoogleGenerativeAI(model="gemini-helium")
 
 agent = create_deep_agent(model=openai_llm, tools=[...])   # passe a instância em model=</code></pre>
   </div>
@@ -1216,7 +1216,7 @@ modal_sandbox = modal.Sandbox.create(app=app)
 
 # 2) Wrapper de backend: instância concreta
 agent = create_deep_agent(
-    model="google_genai:gemini-4-hydrogen",
+    model="google_genai:gemini-helium",
     backend=ModalSandbox(sandbox=modal_sandbox),
     tools=[...],
 )
@@ -1260,7 +1260,7 @@ class MyBackend(BackendProtocol):
   <pre><code class="language-python">from deepagents import create_deep_agent, FilesystemPermission
 
 agent = create_deep_agent(
-    model="google_genai:gemini-4-hydrogen",
+    model="google_genai:gemini-helium",
     permissions=[
         FilesystemPermission(operations=["write"], paths=["/policies/**"], mode="deny"),
         FilesystemPermission(operations=["read", "write"], paths=["/workspace/**"], mode="allow"),
@@ -1379,7 +1379,7 @@ agent.invoke(
     Tamanho máximo do <code>SKILL.md</code>: 10 MB. As tools de uma skill só são
     carregadas quando a skill é lida; <code>pinned_skills</code> fixa skills por nome
     no input de invocação e cada subagente tem o próprio <code>SkillsMiddleware</code>.
-    Na porta JS/TS (<code>deepagents@1.17.2</code>; <code>pinnedSkills</code> existe desde a 1.15.0), <code>pinnedSkills</code> oferece o
+    Na porta JS/TS (<code>deepagents@1.17.3</code>; <code>pinnedSkills</code> existe desde a 1.15.0), <code>pinnedSkills</code> oferece o
     mesmo comportamento sob demanda.
   </p>
   <h3>12.1 Reload de skills em meio de thread</h3>
@@ -1513,7 +1513,7 @@ register_provider_profile("openai:gpt-6.2-sol",
     O deepagents já registra um profile built-in para <code>openai</code> com
     <code>{"use_responses_api": True}</code>; o seu registro de <code>openai</code> faz merge sobre ele.
     Em <code>ChatOpenAI</code> de GPT-6, não fixe <code>temperature</code>/<code>top_p</code>: no GPT-6.2 a
-    Responses API manda omiti-los, e <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>reasoning.effort="none"</code>
+    Responses API manda omiti-los, e <code>gpt-6.3-astra</code>, <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>reasoning.effort="none"</code>
     (use <code>low</code>; guia de migração do GPT-6.2 e páginas dos modelos, lidos em 2026-11-17).
   </p>
   <div class="callout warn">
@@ -1540,7 +1540,7 @@ register_provider_profile("openai:gpt-6.2-sol",
 from langgraph.types import Command
 
 agent = create_deep_agent(
-    model="google_genai:gemini-4-hydrogen",
+    model="google_genai:gemini-helium",
     tools=[remove_file, fetch_file, notify_email],
     interrupt_on={
         "remove_file": True,                                # qualquer decisão
@@ -1569,7 +1569,7 @@ if result.get("__interrupt__"):
     A configuração de <code>InterruptOnConfig</code> aceita predicado condicional
     <code>when</code>.
     O driver de grafo recomendado pela página oficial de interrupts do LangGraph
-    é <code>stream_events(..., version="v3")</code>; o snippet
+    é <code>invoke()</code>/<code>stream()</code> com <code>version="v2"</code> (o <code>stream_events</code> v3 está depreciado); o snippet
     acima permanece o contrato HITL do Deep Agents. Quando a decisão não é uma
     tool approval, o escape hatch de baixo nível é <code>interrupt(payload)</code>
     com o mesmo checkpointer e <code>thread_id</code>.
@@ -1728,7 +1728,7 @@ stream.submit(input, {
   streamSubgraphs: true,
   config: { recursionLimit: 10000 },  // alto para muitos subagents
 });</code></pre>
-  <p>Em Python, use os modos do LangGraph (<code>updates</code>, <code>messages</code>, <code>custom</code>, etc.) e habilite <code>subgraphs=True</code> + <code>version="v2"</code> para receber eventos com namespace. Em JS/TS, a opção correspondente é <code>streamMode</code> e <code>version: "v2"</code>; não copie o driver Python <code>stream_events(..., version="v3")</code> sem confirmar suporte na versão JS instalada.</p>
+  <p>Em Python, use os modos do LangGraph (<code>updates</code>, <code>messages</code>, <code>custom</code>, etc.) e habilite <code>subgraphs=True</code> + <code>version="v2"</code> para receber eventos com namespace. Em JS/TS, a opção correspondente é <code>streamMode</code> e <code>version: "v2"</code>; não leve para o JS o event streaming do Python (<code>stream_events(..., version="v3")</code>, depreciado); veja <a href="#s-stream-subagents">§19.1</a> para os modos de stream.</p>
   <div class="callout warn">
     <strong>JS: sem <code>subgraphs: true</code> os eventos de subagent não chegam.</strong> Desde o
     <code>@langchain/langgraph</code> 1.6.0, os eventos <code>messages</code> e <code>tools</code> trazem o namespace do grafo que
@@ -1743,191 +1743,141 @@ stream.submit(input, {
 </section>
 
 <section id="s-stream-subagents">
-  <h2>19.1 Event streaming: <code>stream.subagents</code></h2>
+  <h2>19.1 Subagents em streaming: <code>stream()</code> com <code>subgraphs=True</code></h2>
   <p>
-    A doc oficial de <em>event streaming</em> do Deep Agents descreve uma
-    <strong>projeção de subagents</strong> construída sobre o event streaming
-    <code>version="v3"</code>: <code>stream.subagents</code> entrega <strong>um handle
-    de stream por chamada da tool <code>task</code></strong> — ou seja, um handle por
-    delegação a um subagent. Citando a doc: <em>&ldquo;Use <code>stream.subagents</code>
-    when you want one stream handle per delegated <code>task</code> call.&rdquo;</em>
-    O <code>name</code> de cada handle é o nome configurado do subagent — o
-    <code>subagent_type</code> que o coordenador passa naquela chamada de
-    <code>task</code>. A projeção é <em>lightweight</em> (verbatim):
-    <em>&ldquo;it discovers subagent tasks first, and message, tool-call, and value
-    streams are opened only when you access them on a subagent handle.&rdquo;</em>
-    Ou seja, os streams individuais de cada subagent (mensagens, tool calls, valores,
-    subagents aninhados) só são <em>abertos quando você os acessa</em> no handle,
-    evitando decodificar eventos que a UI não vai exibir.
+    A doc oficial de <em>streaming</em> do Deep Agents entrega os eventos de cada subagent pelo mesmo
+    <code>stream()</code> do LangGraph: habilite <code>subgraphs=True</code> com <code>version="v2"</code> e leia o namespace de
+    cada parte em <code>part["ns"]</code>. Um namespace vazio (<code>()</code>) é o agente principal e
+    <code>("tools:&lt;task_id&gt;",)</code> é um subagent iniciado pela tool <code>task</code>; o
+    <code>&lt;task_id&gt;</code> é o ID da task do nó <code>tools</code> que executou a tool, <strong>não</strong> o ID do tool call.
+    Para achar o tool call <code>task</code> que iniciou um subagent, leia <code>lc_subagent_tool_call_id</code> nos metadados das
+    partes <code>messages</code> do subagent (exige <code>deepagents&gt;=0.7.33</code>); o nome do subagent está em
+    <code>lc_agent_name</code>.
   </p>
   <p>
-    O stream é aberto com <code>agent.stream_events(input, version="v3")</code>
-    (síncrono) ou <code>await agent.astream_events(input, version="v3")</code>
-    (assíncrono). Todos os exemplos abaixo assumem esse handle <code>stream</code>.
+    A projeção <code>stream.subagents</code> do event streaming (um handle por chamada da tool <code>task</code>, aberta com
+    <code>stream_events(..., version="v3")</code>) está depreciada.
   </p>
   <div class="callout warn">
-    <strong>Status do v3 em divergência (relido em 2026-12-08).</strong> A página oficial de event streaming do Deep Agents
+    <strong>Status do v3: depreciado (relido em 2026-12-18).</strong> A página oficial de event streaming do Deep Agents
     (<a href="https://docs.langchain.com/oss/python/deepagents/event-streaming" target="_blank" rel="noopener">deepagents/event-streaming</a>)
-    segue usando <code>stream_events(version="v3")</code> e <code>stream.subagents</code> sem aviso de depreciação. Já as docstrings do
+    traz o aviso "Event streaming is deprecated, and a future release will remove it" e recomenda <code>stream()</code> com modos de stream; por isso este capítulo usa <code>stream()</code> com <code>subgraphs=True</code>. Já as docstrings do
     <code>langchain-core</code> 1.9.2 (<a href="https://github.com/langchain-ai/langchain/pull/42038" target="_blank" rel="noopener">PR #42038</a>)
     chamam esse <code>version="v3"</code> de depreciado em favor de <code>stream()</code>/<code>astream()</code> ou
-    <code>astream_events(version="v2")</code>, só na documentação (a chamada ainda emite <code>LangChainBetaWarning</code>), e na porta JS o
-    <code>deepagents</code> 1.17.1 removeu seus tipos de streaming v3 (ver o resumo no início do guia). Para código que precisa de estabilidade, use os modos de
-    <code>stream</code> com <code>subgraphs=True</code>; ao usar <code>stream.subagents</code>, fixe a versão.
+    <code>astream_events(version="v2")</code> (a chamada ainda emite <code>LangChainBetaWarning</code>), e na porta JS o
+    <code>deepagents</code> 1.17.1 removeu seus tipos de streaming v3 (ver o resumo no início do guia). Quem mantém código com <code>stream.subagents</code> deve fixar a versão e planejar a migração para os modos de <code>stream</code> com <code>subgraphs=True</code>.
   </div>
 
-  <h3>Campos do handle de subagent</h3>
+  <h3>Mapeamento do handle de subagent para <code>stream()</code></h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Campo</th><th>Descrição</th></tr></thead>
+      <thead><tr><th>Handle de subagent (v3, depreciado)</th><th><code>stream()</code> com <code>subgraphs=True</code></th></tr></thead>
       <tbody>
-        <tr><td><code>name</code></td><td>Nome do subagent — o <code>subagent_type</code> escolhido pelo coordenador na chamada de <code>task</code>.</td></tr>
-        <tr><td><code>messages</code></td><td>Mensagens emitidas pelo subagent.</td></tr>
-        <tr><td><code>subagents</code></td><td>Invocações de subagents aninhados (recursivo).</td></tr>
-        <tr><td><code>output</code></td><td>Estado final do subagent, ou sinal de conclusão da tarefa delegada.</td></tr>
-        <tr><td><code>path</code></td><td>Caminho de namespace do stream do subagent.</td></tr>
-        <tr><td><code>status</code></td><td>Status de ciclo de vida (a doc lista como exemplos, não como enum fechado): <code>started</code>, <code>completed</code>, <code>failed</code>, <code>interrupted</code>.</td></tr>
-        <tr><td><code>tool_calls</code></td><td>Tool calls escopadas ao subagent.</td></tr>
+        <tr><td><code>name</code></td><td><code>metadata["lc_agent_name"]</code> nas partes <code>messages</code> do subagent; na tool <code>task</code>, o <code>subagent_type</code> do <code>input</code> do evento <code>tool-started</code>.</td></tr>
+        <tr><td><code>cause</code></td><td><code>metadata["lc_subagent_tool_call_id"]</code> (<code>deepagents&gt;=0.7.33</code>).</td></tr>
+        <tr><td><code>path</code></td><td><code>part["ns"]</code>.</td></tr>
+        <tr><td><code>messages</code></td><td>Partes <code>messages</code> com um segmento <code>tools:</code> em <code>part["ns"]</code>.</td></tr>
+        <tr><td><code>status</code></td><td>O evento <code>tool-finished</code> ou <code>tool-error</code> do tool call que iniciou o subagent.</td></tr>
+        <tr><td><code>tool_calls</code>, <code>output_deltas</code></td><td><code>stream_mode="tools"</code>: eventos <code>tool-started</code> (<code>tool_name</code>, <code>input</code>), <code>tool-output-delta</code> (<code>delta</code>), <code>tool-finished</code> (<code>output</code>) e <code>tool-error</code> (<code>message</code>), cada um com <code>tool_call_id</code>; exige <code>langgraph&gt;=1.2.25</code>.</td></tr>
       </tbody>
     </table>
   </div>
+
+  <h3>Início do subagent e tokens</h3>
   <p>
-    Em Python os nomes de projeção usam <code>snake_case</code> (verbatim:
-    <em>&ldquo;Python uses snake_case projection names such as
-    <code>tool_calls</code>&rdquo;</em>). Além dos campos da tabela, a doc menciona
-    que cada stream de subagent também pode expor <code>.values</code> (estado
-    incremental do subagent), junto de <code>.messages</code>, <code>.tool_calls</code>,
-    <code>.subagents</code> e <code>.output</code>.
+    Um único laço sobre <code>["messages", "tools"]</code> mostra quando a tool <code>task</code> inicia um subagent e os tokens que
+    ele emite, reconhecidos pelo segmento <code>tools:</code> do namespace (exemplo do guia oficial de migração):
   </p>
+  <pre><code class="language-python">from langchain.messages import AIMessageChunk
 
-  <h3>Ciclo de vida e leitura de status</h3>
+for part in agent.stream(
+    {"messages": [{"role": "user", "content": "Write me a haiku about the sea"}]},
+    stream_mode=["messages", "tools"],
+    subgraphs=True,
+    version="v2",
+):
+    if part["type"] == "tools":
+        event = part["data"]
+        if event["event"] == "tool-started" and event["tool_name"] == "task":
+            task = event["input"]
+            print(f"\nStarted {task['subagent_type']}: {task['description']}")
+    elif any(segment.startswith("tools:") for segment in part["ns"]):
+        token, metadata = part["data"]
+        if isinstance(token, AIMessageChunk):
+            print(token.text, end="", flush=True)</code></pre>
+
+  <h3>Ciclo de vida e status</h3>
   <p>
-    O padrão da doc para acompanhar o ciclo de vida itera
-    <code>stream.subagents</code> e trata o acesso a <code>subagent.output</code>
-    como o sinal de conclusão: ler <code>output</code> dentro de um
-    <code>try/except</code> diferencia <em>completed</em> (leitura bem-sucedida) de
-    <em>failed</em> (exceção).
+    O status de um subagent é o do tool call <code>task</code> que o iniciou: <code>tool-started</code> abre, <code>tool-finished</code>
+    conclui e <code>tool-error</code> falha. Case os eventos pelo <code>tool_call_id</code>, presente em todos.
   </p>
-  <pre><code class="language-python">running = 0
-completed = 0
-failed = 0
+  <pre><code class="language-python">subagents = {}   # tool_call_id da tool task -&gt; subagent_type
 
-for subagent in stream.subagents:
-    running += 1
-    print(f"{subagent.name}: started")
+for part in agent.stream(inputs, stream_mode="tools", subgraphs=True, version="v2"):
+    event = part["data"]
+    if event["event"] == "tool-started" and event["tool_name"] == "task":
+        subagents[event["tool_call_id"]] = event["input"]["subagent_type"]
+        print(f"{subagents[event['tool_call_id']]}: started")
+    elif event["tool_call_id"] in subagents:
+        name = subagents[event["tool_call_id"]]
+        if event["event"] == "tool-finished":
+            print(f"{name}: completed")
+        elif event["event"] == "tool-error":
+            print(f"{name}: failed ({event['message']})")</code></pre>
 
-    try:
-        _ = subagent.output
-        running -= 1
-        completed += 1
-        print(f"{subagent.name}: completed")
-    except Exception:
-        running -= 1
-        failed += 1
-        print(f"{subagent.name}: failed")</code></pre>
-
-  <h3>Tool calls e <code>output_deltas</code></h3>
+  <h3>Tool calls e saída parcial</h3>
   <p>
-    Tool calls são expostas tanto no nível do coordenador
-    (<code>stream.tool_calls</code>) quanto no nível de cada subagent
-    (<code>subagent.tool_calls</code>). Cada objeto de tool call expõe
-    <code>tool_name</code>, <code>input</code>, <code>completed</code>,
-    <code>error</code>, <code>output_deltas</code> e <code>output</code>. O
-    <code>output_deltas</code> transmite a saída da tool de forma incremental
-    (iterado com <code>for delta in call.output_deltas</code>), permitindo renderizar
-    o resultado da tool conforme ele chega; o <code>output</code> traz o resultado
-    final quando <code>completed</code> é verdadeiro e <code>error</code> é
-    <code>None</code>.
+    Os eventos <code>tools</code> cobrem as tools do coordenador e as dos subagents; o namespace diz de quem é cada uma. O
+    <code>tool-output-delta</code> transmite a saída da tool de forma incremental (a tool a emite com
+    <code>runtime.emit_output_delta(...)</code> no <code>ToolRuntime</code>), e o <code>tool-finished</code> traz o resultado final.
   </p>
-  <pre><code class="language-python">for call in stream.tool_calls:
-    print("[coordinator tool]", call.tool_name, call.input)
-    print(call.completed, call.error)
+  <pre><code class="language-python">for part in agent.stream(inputs, stream_mode="tools", subgraphs=True, version="v2"):
+    event = part["data"]
+    source = next((s for s in part["ns"] if s.startswith("tools:")), "main")
+    if event["event"] == "tool-started":
+        print(f"[{source}] {event['tool_name']}({event.get('input')})")
+    elif event["event"] == "tool-output-delta":
+        print(event["delta"], end="", flush=True)
+    elif event["event"] == "tool-finished":
+        print(f"[{source}] output: {event['output']}")
+    elif event["event"] == "tool-error":
+        print(f"[{source}] error: {event['message']}")</code></pre>
 
-for subagent in stream.subagents:
-    for call in subagent.tool_calls:
-        print(f"[{subagent.name} tool]", call.tool_name, call.input)
-        for delta in call.output_deltas:
-            print(delta, end="", flush=True)
-
-        if call.completed and call.error is None:
-            print(call.output)
-        elif call.error is not None:
-            print(call.error)</code></pre>
-
-  <h3>Subagents aninhados (recursão)</h3>
+  <h3>Subagents aninhados</h3>
   <p>
-    Como um subagent pode por sua vez delegar trabalho a outros subagents, o campo
-    <code>subagents</code> de cada handle é recursivo: iterar
-    <code>subagent.subagents</code> alcança as invocações aninhadas, cada uma com
-    seus próprios <code>name</code>, <code>status</code> e <code>tool_calls</code> —
-    o mesmo formato do handle de nível superior, aplicado em profundidade.
+    O namespace é um caminho de nomes de nós e IDs de task que representa a hierarquia de agentes. Por isso um subagent que delega a
+    outro subagent deve aparecer com mais de um segmento <code>tools:</code> em <code>part["ns"]</code>; a página oficial não mostra
+    um exemplo aninhado (UNVERIFIED).
   </p>
-  <pre><code class="language-python">for subagent in stream.subagents:
-    print(f"subagent {subagent.name}: {subagent.status}")
-
-    for tool_call in subagent.tool_calls:
-        print(f"{tool_call.tool_name}({tool_call.input})")
-        for delta in tool_call.output_deltas:
-            print(delta, end="", flush=True)
-
-    for nested in subagent.subagents:
-        print(f"nested subagent {nested.name}: {nested.status}")</code></pre>
 
   <h3>Consumo concorrente</h3>
-  <p>Três estratégias da doc para consumir coordenador e subagents ao mesmo tempo:</p>
-  <ul>
-    <li>
-      <strong>Async com <code>asyncio.gather</code>:</strong> abra o stream com
-      <code>await agent.astream_events(input, version="v3")</code> e rode duas
-      corrotinas em paralelo (<code>async for</code> sobre <code>stream.messages</code>
-      e sobre <code>stream.subagents</code>), unidas por
-      <code>await asyncio.gather(consume_coordinator(), consume_subagents())</code>.
-    </li>
-    <li>
-      <strong>Interleaving síncrono:</strong>
-      <code>stream.interleave("messages", "subagents")</code> itera as duas projeções
-      juntas, entregando tuplas <code>(name, item)</code> na ordem em que os eventos
-      chegam — aqui <code>name</code> é o <em>nome da projeção</em>
-      (<code>"messages"</code> ou <code>"subagents"</code>), não o nome do subagent.
-      Útil para uma UI que renderiza um único feed combinado em vez de duas listas.
-    </li>
-    <li>
-      <strong>Ordenação exata por namespace:</strong> para controle fino sobre a
-      ordem, itere os eventos brutos do protocolo (<code>for event in stream</code>),
-      filtre por <code>event.get("method") == "messages"</code>, extraia o payload de
-      <code>event["params"]["data"][0]</code> e teste
-      <code>payload.get("event") == "content-block-delta"</code> com delta do tipo
-      <code>text-delta</code>. A origem vem de
-      <code>event["params"]["namespace"]</code>: se truthy, o evento é de um
-      <code>"subagent"</code>; caso contrário, do <code>"coordinator"</code>.
-    </li>
-  </ul>
-  <pre><code class="language-python">import asyncio
-
-stream = await agent.astream_events(input, version="v3")
-
-async def consume_coordinator():
-    async for message in stream.messages:
-        print("[coordinator]", await message.text)
-
-async def consume_subagents():
-    async for subagent in stream.subagents:
-        async for message in subagent.messages:
-            print(f"[{subagent.name}]", await message.text)
-
-await asyncio.gather(consume_coordinator(), consume_subagents())</code></pre>
+  <p>
+    Não há mais handles separados para o coordenador e para os subagents: peça os modos numa lista e ramifique em
+    <code>part["type"]</code> e em <code>part["ns"]</code> no mesmo laço, na ordem em que os eventos chegam. Em código assíncrono, um
+    <code>async for</code> sobre <code>astream(..., version="v2")</code> substitui as corrotinas com <code>asyncio.gather</code>.
+  </p>
+  <pre><code class="language-python">async for part in agent.astream(
+    {"messages": [{"role": "user", "content": "Research quantum computing advances"}]},
+    stream_mode=["messages", "tools"],
+    subgraphs=True,
+    version="v2",
+):
+    if part["type"] != "messages":
+        continue
+    token, metadata = part["data"]
+    if isinstance(token, AIMessageChunk):
+        source = next((s for s in part["ns"] if s.startswith("tools:")), "coordinator")
+        print(f"[{source}]", token.text, end="", flush=True)</code></pre>
 
   <div class="callout tip">
-    <strong><code>stream.subagents</code> vs. <code>stream.subgraphs</code>:</strong>
-    a doc oficial é direta — <em>&ldquo;<code>stream.subgraphs</code> shows graph
-    execution structure. <code>stream.subagents</code> shows product-level Deep
-    Agents task delegations.&rdquo;</em> Para UI voltada ao usuário final, prefira
-    <code>stream.subagents</code>: ele esconde nós internos do grafo e expõe apenas
-    as delegações de tarefa que fazem sentido em nível de produto (qual subagent está
-    rodando, o que ele disse, quais tools chamou).
+    <strong>Subagents e subgraphs chegam juntos.</strong> Com <code>stream()</code> não há projeção separada para as delegações de
+    nível de produto: ambos chegam com <code>subgraphs=True</code>. Para uma UI voltada ao usuário final, use o
+    <code>tool-started</code> da tool <code>task</code> (<code>subagent_type</code>, <code>description</code>) e filtre as partes pelo segmento
+    <code>tools:</code>; nós internos aparecem nas partes <code>updates</code>, que a UI pode ignorar. Para progresso customizado, escreva com
+    <code>get_stream_writer()</code> dentro da tool do subagent e leia <code>stream_mode="custom"</code> com <code>subgraphs=True</code>.
   </div>
 
-  <div class="source-link">Fonte: <a href="https://docs.langchain.com/oss/python/deepagents/event-streaming" target="_blank" rel="noopener">deepagents/event-streaming</a></div>
+  <div class="source-link">Fontes: <a href="https://docs.langchain.com/oss/python/deepagents/streaming" target="_blank" rel="noopener">deepagents/streaming</a> · <a href="https://docs.langchain.com/oss/python/migrate/event-streaming" target="_blank" rel="noopener">migrate/event-streaming</a> · <a href="https://docs.langchain.com/oss/python/deepagents/event-streaming" target="_blank" rel="noopener">deepagents/event-streaming</a> (depreciado)</div>
 </section>
 
 <section id="s-async">
@@ -2067,8 +2017,8 @@ agent = define_deep_agent(
     <table>
       <thead><tr><th>Provedor</th><th>Frontier</th><th>Equilíbrio</th><th>Baixo custo</th></tr></thead>
       <tbody>
-        <tr><td>OpenAI</td><td><code>gpt-6.2-astra</code></td><td><code>gpt-6.2-sol</code></td><td><code>gpt-6-luna</code></td></tr>
-        <tr><td>Google</td><td><code>gemini-4-carbon</code></td><td><code>gemini-4-hydrogen</code></td><td><code>gemini-3.5-flash-lite</code> (geração anterior)</td></tr>
+        <tr><td>OpenAI</td><td><code>gpt-6.3-astra</code></td><td><code>gpt-6.2-sol</code></td><td><code>gpt-6-luna</code></td></tr>
+        <tr><td>Google</td><td><code>gemini-4-carbon</code></td><td><code>gemini-helium</code></td><td><code>gemini-3.5-flash-lite</code> (geração anterior)</td></tr>
         <tr><td>Anthropic</td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td></tr>
       </tbody>
     </table>
@@ -2076,7 +2026,7 @@ agent = define_deep_agent(
   <div class="callout tip">
     <strong>Notas por provedor.</strong>
     <ul style="margin:6px 0 0;padding-left:20px">
-      <li><strong>OpenAI (GPT-6.2, lançado em 2026-11-17):</strong> <code>gpt-6.2-astra</code> (flagship; US$ 8 / US$ 0,40 cache / US$ 40 por MTok input/cached/output)
+      <li><strong>OpenAI (GPT-6.3 Astra em 2026-12-11, GPT-6.2 em 2026-11-17):</strong> <code>gpt-6.3-astra</code> (flagship; o <code>gpt-6.2-astra</code>, anterior, tem o mesmo preço; US$ 8 / US$ 0,40 cache / US$ 40 por MTok input/cached/output)
         e <code>gpt-6.2-sol</code> (uso diário em código e agentes; US$ 2 / US$ 0,10 / US$ 10) têm 1.050.000 tokens de contexto e até 128.000 de saída, rejeitam
         <code>reasoning.effort="none"</code> (use <code>low</code>; a doc sugere começar em <code>medium</code>) e exigem omitir <code>temperature</code>/<code>top_p</code>.
         <code>gpt-6-luna</code> (alto volume; effort padrão <code>medium</code>, aceita <code>none</code>) e <code>gpt-6.1-terra</code> seguem vigentes.
@@ -2091,7 +2041,7 @@ agent = define_deep_agent(
         (<a href="guia_langgraph.html#s-install">guia_langgraph.html §2</a>).
         <code>claude-haiku-5-5</code> (1M de contexto e 128k de saída; US$ 0,10 / US$ 0,50 por MTok in/out até 100.000 tokens de prompt e US$ 0,50 / US$ 2,50 acima; aceita <code>tool_choice</code> forçado; retirada não antes de 2027-10-07).
         O <code>langchain-anthropic</code> inclui perfil para o <code>claude-haiku-5-5</code>.</li>
-      <li><strong>Google:</strong> <code>gemini-4-carbon</code> (US$ 4 / US$ 20 por MTok in/out) é o flagship de reasoning e substitui o <code>gemini-4-argon</code>, depreciado e roteado ao Carbon a partir de 2026-12-15; <code>gemini-4-hydrogen</code> (GA 2026-11-12) é o Flash recomendado de equilíbrio e exige <code>langchain-google-genai&gt;=4.5.1</code>;
+      <li><strong>Google:</strong> <code>gemini-4-carbon</code> (US$ 4 / US$ 20 por MTok in/out) é o flagship de reasoning e substitui o <code>gemini-4-argon</code>, depreciado e roteado ao Carbon a partir de 2026-12-15; <code>gemini-helium</code> (GA 2026-12-18; sucede o <code>gemini-4-hydrogen</code>, GA 2026-11-12, que exige <code>langchain-google-genai&gt;=4.5.1</code>) é o Flash recomendado de equilíbrio; o piso do <code>langchain-google-genai</code> para o Helium é UNVERIFIED;
         o Gemini 4 não tem Flash-Lite, então <code>gemini-3.5-flash-lite</code> (US$ 0,30 / US$ 2,50 por MTok in/out, texto/imagem/vídeo; preços lidos em 2026-12-08) atende a cenários de alto volume e baixo custo.</li>
     </ul>
     <div class="source-link">Fontes: <a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI · latest model</a> · <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Claude · models overview</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Claude · deprecations</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini · models</a> · <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener">Gemini · deprecations</a></div>
@@ -2185,7 +2135,7 @@ agent = define_deep_agent(
     Padroniza a comunicação agente ↔ IDE (distinto do MCP). Transport via stdio.
   </p>
   <ul>
-    <li><strong>Instalação:</strong> <code>pip install "deepagents-acp==0.1.0"</code> (ou <code>uv add "deepagents-acp==0.1.0"</code>). O piso de segurança é <code>&gt;=0.0.13</code>: até a 0.0.12 (a partir da 0.0.3), "Always allow" aprovava comandos encadeados (GHSA-459r-276m-w72x); desde a 0.0.13 as permissões de shell valem só para os comandos exatos autorizados. A <code>deepagents-acp</code> 0.1.0 (2026-11-20, quebra) exige <code>agent-client-protocol&gt;=1.0.0,&lt;2</code> e corrige o crash de <code>dcode --acp</code> com o ACP 1.0 (<a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents-acp%3D%3D0.1.0" target="_blank" rel="noopener">release</a>, lido em 2026-11-26). No pacote npm <code>deepagents-acp</code> (JS), as versões 0.1.18 a 0.1.42 não impunham de forma confiável a decisão de permissão de tool (a tool podia rodar sem decisão do usuário ou enquanto ele decidia); o piso é <code>&gt;=0.1.43</code> (GHSA-h4qc-jp6f-vcc5, 2026-11-13).</li>
+    <li><strong>Instalação:</strong> <code>pip install "deepagents-acp==0.1.1"</code> (ou <code>uv add "deepagents-acp==0.1.1"</code>). O piso de segurança é <code>&gt;=0.0.13</code>: até a 0.0.12 (a partir da 0.0.3), "Always allow" aprovava comandos encadeados (GHSA-459r-276m-w72x); desde a 0.0.13 as permissões de shell valem só para os comandos exatos autorizados. A <code>deepagents-acp</code> 0.1.0 (2026-11-20, quebra) exige <code>agent-client-protocol&gt;=1.0.0,&lt;2</code> e corrige o crash de <code>dcode --acp</code> com o ACP 1.0 (<a href="https://github.com/langchain-ai/deepagents/releases/tag/deepagents-acp%3D%3D0.1.0" target="_blank" rel="noopener">release</a>, lido em 2026-11-26). No pacote npm <code>deepagents-acp</code> (JS), as versões 0.1.18 a 0.1.42 não impunham de forma confiável a decisão de permissão de tool (a tool podia rodar sem decisão do usuário ou enquanto ele decidia); o piso é <code>&gt;=0.1.43</code> (GHSA-h4qc-jp6f-vcc5, 2026-11-13).</li>
     <li><strong>Componentes:</strong> <code>AgentServerACP</code>, <code>create_deep_agent</code>, <code>run_agent</code></li>
     <li><strong>Clients suportados:</strong> Zed (nativo via <code>agent_servers</code>), JetBrains (AI Assistant), VS Code (<code>vscode-acp</code>), Neovim</li>
     <li><strong>Dev local:</strong> <code>toad acp "python path/to/your_server.py" .</code></li>
@@ -2640,7 +2590,7 @@ from langchain.agents.middleware import (
     <code>platform_client=</code> nem <code>on_complete_webhook=</code>: o
     <code>AsyncSubAgentMiddleware</code> é uma camada interna adicionada
     automaticamente quando há um <code>AsyncSubAgent</code> em
-    <code>subagents=</code>. Os exemplos usam a <strong><code>deepagents</code> 0.7.46</strong> deste guia (versão atual).
+    <code>subagents=</code>. Os exemplos usam a <strong><code>deepagents</code> 0.7.53</strong> deste guia (versão atual).
   </div>
   <pre><code class="language-python">from deepagents import AsyncSubAgent, create_deep_agent
 
@@ -2661,7 +2611,7 @@ async_subagents = [
 ]
 
 supervisor = create_deep_agent(
-    model="google_genai:gemini-4-hydrogen",
+    model="google_genai:gemini-helium",
     subagents=async_subagents,
     system_prompt="You orchestrate a research team. Use the researcher liberally.",
 )</code></pre>
@@ -2710,7 +2660,7 @@ supervisor = create_deep_agent(
   <p>
     No Python, use o namespace embutido <code>langchain.mcp</code> com o extra
     FastMCP: <code>pip install "langchain[mcp]"</code> (puxa
-    o <code>fastmcp</code>; versão corrente <code>langchain 1.5.2</code>). A classe é <code>MCPAdapter</code>:
+    o <code>fastmcp</code>; versão corrente <code>langchain 1.7.0</code>). A classe é <code>MCPAdapter</code>:
     ela usa FastMCP para negociação/conexão e adapta as tools MCP descobertas em
     tools LangChain assíncronas.
   </p>
@@ -2816,7 +2766,7 @@ try {
   }
 }</code></pre>
   <div class="callout tip">
-    Dependência: <strong><code>langgraph-api</code> 0.19.3</strong> (versão corrente na PyPI, lida em 2026-12-08).
+    Dependência: <strong><code>langgraph-api</code> 0.20.4</strong> (versão corrente na PyPI, lida em 2026-12-18).
     O <code>contextId</code> do A2A mapeia para o <code>thread_id</code> do
     LangGraph; esse <code>thread_id</code> viaja no <code>metadata</code> de
     <strong>nível superior</strong> do JSON-RPC (não dentro de

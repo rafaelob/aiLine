@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia Multimodal — OpenAI, Gemini e Anthropic (imagens, PDFs, Office, vídeo, áudio, code interpreter)</title>
-<meta name="description" content="Guia técnico exaustivo e comparativo de como OpenAI (Responses API), Google Gemini (Interactions API) e Anthropic Claude (Messages API) tratam imagens, PDFs, Office, planilhas, vídeo, áudio e code interpreter, com parâmetros, limites, exemplos e equivalências. Verificado em 2026-12-08 (Gemini e SDKs) e 2026-11-27 (demais seções)." />
-<meta name="last-checked" content="2026-12-08" />
+<meta name="description" content="Guia técnico exaustivo e comparativo de como OpenAI (Responses API), Google Gemini (Interactions API) e Anthropic Claude (Messages API) tratam imagens, PDFs, Office, planilhas, vídeo, áudio e code interpreter, com parâmetros, limites, exemplos e equivalências. Verificado em 2026-12-18 (gemini-helium e versões de SDK), 2026-12-08 (demais fatos Gemini) e 2026-11-27 (demais seções)." />
+<meta name="last-checked" content="2026-12-18" />
 <meta name="robots" content="index,follow" />
 <style>
   /* ------- design tokens ------- */
@@ -330,7 +330,7 @@
   <div class="header-row">
     <div class="brand">Guia Multimodal <small>OpenAI · Gemini · Anthropic</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-18</strong></span>
       <span class="badge openai">OpenAI</span>
       <span class="badge gemini">Gemini</span>
       <span class="badge anthropic">Claude</span>
@@ -442,9 +442,9 @@
 
       <h3>Padrões vigentes</h3>
       <ul>
-        <li>OpenAI: Responses API com <code>input_text</code>, <code>input_image</code> e <code>input_file</code>. Entrada nativa de vídeo não é documentada: extraia quadros e envie como imagem. Modelos atuais: <code>gpt-6.2-astra</code> (flagship, exemplos deste guia), <code>gpt-6.2-sol</code> (uso diário), <code>gpt-6.1-terra</code> (visão e computer use) e <code>gpt-6-luna</code> (custo); todos com texto e imagem de entrada e saída só texto.</li>
+        <li>OpenAI: Responses API com <code>input_text</code>, <code>input_image</code> e <code>input_file</code>. Entrada nativa de vídeo não é documentada: extraia quadros e envie como imagem. Modelos atuais: <code>gpt-6.3-astra</code> (flagship desde 2026-12-11, exemplos deste guia; aceita também áudio na entrada), <code>gpt-6.2-astra</code> (anterior), <code>gpt-6.2-sol</code> (uso diário), <code>gpt-6.1-terra</code> (visão e computer use) e <code>gpt-6-luna</code> (custo); todos com texto e imagem de entrada e saída só texto.</li>
         <li>Gemini: <code>google-genai</code> com Interactions (<code>steps[]</code>); mídia em blocos <code>{type, data|uri, mime_type}</code>; <code>resolution</code> é por item. Não envie <code>temperature</code>, <code>top_p</code> nem <code>top_k</code> (ignorados hoje; HTTP 400 em gerações futuras).</li>
-        <li>Escolha do modelo Gemini: <code>gemini-4-hydrogen</code> (Flash do Gemini 4, GA 2026-11-12) para execução; <code>gemini-4-neon</code> (GA 2026-11-18) para trabalho complexo de alta frequência; <code>gemini-4-carbon</code> para julgamento (o <code>gemini-4-argon</code> está depreciado e roteia para ele a partir de 2026-12-15); o <code>gemini-4-hydrogen</code> é o modelo dos exemplos deste guia (só o exemplo de cache explícito usa o <code>gemini-3.8-flash</code>, Stable, porque nenhum Gemini 4 tem cache explícito). Os três Gemini 4 de texto recebem texto, imagem, vídeo, áudio e PDF, geram só texto e não têm Live API nem cache explícito; o tempo real usa o <code>gemini-4-live</code> (GA 2026-12-02). Imagem: o <code>gemini-nano-banana-3</code> (GA 2026-12-08) substitui o <code>gemini-nano-banana-2.1</code> como modelo recomendado, com o mesmo preço de 1K a 4K (verificado em 2026-12-08).</li>
+        <li>Escolha do modelo Gemini: <code>gemini-helium</code> (GA 2026-12-18; sucede o <code>gemini-4-hydrogen</code>, GA 2026-11-12, com os mesmos preços) para execução; <code>gemini-4-neon</code> (GA 2026-11-18) para trabalho complexo de alta frequência; <code>gemini-4-carbon</code> para julgamento (o <code>gemini-4-argon</code> está depreciado e roteia para ele a partir de 2026-12-15); o <code>gemini-helium</code> é o modelo dos exemplos deste guia (só o exemplo de cache explícito usa o <code>gemini-3.8-flash</code>, Stable, porque nenhum Gemini 4 tem cache explícito). Os três Gemini 4 de texto recebem texto, imagem, vídeo, áudio e PDF, geram só texto e não têm Live API nem cache explícito (o <code>gemini-helium</code> também não); no Helium o PDF vai por padrão como imagens de página (use <code>content_layers</code> <code>["page_image", "page_text"]</code> para manter o texto extraído); o tempo real usa o <code>gemini-4-live</code> (GA 2026-12-02). Imagem: o <code>gemini-nano-banana-3</code> (GA 2026-12-08) substitui o <code>gemini-nano-banana-2.1</code> como modelo recomendado, com o mesmo preço de 1K a 4K (verificado em 2026-12-08).</li>
         <li>Anthropic: Messages API com blocos <code>image</code> e <code>document</code>; sem áudio nem vídeo nativos documentados. Planilhas e DOCX: Files API + code execution, ou converta para texto.</li>
         <li>Arquivo grande ou reutilizado: Files API do provider; arquivo pequeno e de uso único: inline (Gemini: fique abaixo de 20 MB; as páginas oficiais divergem sobre 20 e 100 MB).</li>
         <li>Tokens de mídia variam entre páginas oficiais do Gemini: meça com <code>models.count_tokens</code> e, na OpenAI, com <code>responses.input_tokens.count</code>.</li>
@@ -459,13 +459,13 @@
           <tbody>
             <tr><td>Gemini fronteira (julgamento)</td><td><code>gemini-4-carbon</code> (GA 2026-11-10); saída só texto; $4/$20 por 1M (o preço introdutório de $2/$10 terminou em 2026-11-30); o <code>gemini-4-argon</code> (GA 2026-10-13) está depreciado e roteia para o Carbon a partir de 2026-12-15</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-carbon">gemini-4-carbon</a> · <a href="https://ai.google.dev/gemini-api/docs/deprecations">deprecations</a></td></tr>
             <tr><td>Gemini intermediário (alta frequência)</td><td><code>gemini-4-neon</code> (GA 2026-11-18; saída só texto; $3/$15 por 1M; contexto de 1.048.576 tokens; sem Live API nem cache explícito; sem tier gratuito; thinking padrão <code>high</code>)</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-neon">gemini-4-neon</a> (lido 2026-11-26)</td></tr>
-            <tr><td>Gemini Flash (execução)</td><td><code>gemini-4-hydrogen</code> (GA 2026-11-12; saída só texto; $1,50/$7,50 por 1M; sem Live API nem cache explícito; thinking padrão <code>high</code>)</td><td><a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen">gemini-4-hydrogen</a></td></tr>
+            <tr><td>Gemini Flash (execução)</td><td><code>gemini-helium</code> (GA 2026-12-18; sucede o <code>gemini-4-hydrogen</code>; saída só texto; $1,50/$7,50 por 1M; sem Live API nem cache explícito; thinking padrão <code>high</code>, de <code>minimal</code> a <code>xhigh</code>)</td><td><a href="https://aistudio.google.com/docs/models/gemini-helium">gemini-helium</a></td></tr>
             <tr><td>Gemini rápido anterior</td><td><code>gemini-3.8-flash</code> (GA 2026-09-02; segue Stable; $0,75/$3,75 até 2026-12-31, depois $1,50/$7,50) · <code>gemini-3.5-flash-lite</code> ($0,30/$2,50)</td><td><a href="https://aistudio.google.com/docs/pricing">Gemini pricing</a></td></tr>
             <tr><td>Imagem / vídeo / voz / STT Gemini</td><td><code>gemini-nano-banana-3</code> (Nano Banana 3, GA 2026-12-08; substitui o 2.1, mesmo preço de 1K a 4K; também 8K) · <code>gemini-omni-1.2-flash</code> (GA 2026-11-05; o <code>gemini-omni-1.1-flash</code> roteia para ele em 2026-12-03) · <code>gemini-3.8-flash-tts</code> · <code>gemini-3.5-transcribe</code> · Live: <code>gemini-4-live</code> (GA 2026-12-02)</td><td><a href="https://aistudio.google.com/docs/omni">Gemini Omni</a> · <a href="https://ai.google.dev/gemini-api/docs/changelog">Gemini changelog</a></td></tr>
-            <tr><td>OpenAI texto + visão</td><td><code>gpt-6.2-astra</code> (flagship, 2026-11-17; US$ 8/0,40/40 por 1M input/cached/output) · <code>gpt-6.2-sol</code> (uso diário, US$ 2/0,10/10) · <code>gpt-6.1-terra</code> (visão e computer use; US$ 1/5) · <code>gpt-6-luna</code> (US$ 0,10/0,50). Geração anterior (<code>gpt-6-astra</code>, <code>gpt-6.1-sol</code>, <code>gpt-6-sol</code>): sem desligamento na página de deprecations em 2026-11-27; preços na <a href="guia_openai_modelos.html#s-catalogo">primeira tabela de preços do guia da OpenAI</a>. Todos: texto e imagem de entrada, saída só texto, contexto 1.050.000</td><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a> ·<a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">models/gpt-6.2-astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">models/gpt-6.2-sol</a></td></tr>
-            <tr><td>OpenAI imagem / STT / voz</td><td><code>gpt-image-2.6-sunburst</code> e <code>gpt-image-2.6-flare</code> (2026-11-04) · <code>gpt-image-2.5-sunburst</code> e <code>gpt-image-2.5-flare</code> · <code>gpt-transcribe</code> e <code>gpt-live-transcribe</code> · <code>gpt-realtime-2.1-mini</code> e <code>gpt-live-1.1</code> (2026-11-19; endpoint <code>v1/live/sessions</code>)</td><td><a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">models/gpt-live-1.1</a> · <a href="https://developers.openai.com/api/docs/changelog">OpenAI changelog</a> (lido em 2026-11-27)</td></tr>
+            <tr><td>OpenAI texto + visão</td><td><code>gpt-6.3-astra</code> (flagship, 2026-12-11; US$ 8/0,40/40 por 1M input/cached/output; entrada também de áudio, US$ 8/0,40) · <code>gpt-6.2-astra</code> (anterior, mesmo preço) · <code>gpt-6.2-sol</code> (uso diário, US$ 2/0,10/10) · <code>gpt-6.1-terra</code> (visão e computer use; US$ 1/5) · <code>gpt-6-luna</code> (US$ 0,10/0,50). Geração anterior (<code>gpt-6-astra</code>, <code>gpt-6.1-sol</code>, <code>gpt-6-sol</code>): sem desligamento na página de deprecations em 2026-11-27; preços na <a href="guia_openai_modelos.html#s-catalogo">primeira tabela de preços do guia da OpenAI</a>. Todos: texto e imagem de entrada, saída só texto, contexto 1.050.000</td><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a> ·<a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">models/gpt-6.2-astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">models/gpt-6.2-sol</a></td></tr>
+            <tr><td>OpenAI imagem / STT / voz</td><td><code>gpt-image-2.6-sunburst</code> e <code>gpt-image-2.6-flare</code> (2026-11-04) · <code>gpt-image-2.5-sunburst</code> e <code>gpt-image-2.5-flare</code> · <code>gpt-transcribe</code> e <code>gpt-live-transcribe</code> · <code>gpt-realtime-2.1-mini</code> e <code>gpt-live-1.2</code> (2026-12-18; endpoint <code>v1/live/sessions</code>)</td><td><a href="https://developers.openai.com/api/docs/models/gpt-live-1.2">models/gpt-live-1.2</a> (lida em 2026-12-18) · <a href="https://developers.openai.com/api/docs/changelog">OpenAI changelog</a> (lido em 2026-11-27 e, para o gpt-live-1.2, em 2026-12-18)</td></tr>
             <tr><td>Anthropic</td><td><code>claude-fable-5-2</code> (2026-11-09) · <code>claude-opus-5-5</code> · <code>claude-sonnet-5-5</code> · <code>claude-haiku-5-5</code> (aposentadoria não antes de 2027-11-09 / 2027-09-22 / 2027-09-28 / 2027-10-07)</td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Claude model deprecations</a></td></tr>
-            <tr><td>SDKs</td><td>openai 3.66.0 (npm 7.71.0) · google-genai 3.8.0 (npm @google/genai 3.8.0) · anthropic 2.18.0 (npm @anthropic-ai/sdk 1.18.0); lidos em 2026-12-08</td><td><a href="https://pypi.org/pypi/openai/json">PyPI</a> e <a href="https://registry.npmjs.org/openai/latest">npm</a></td></tr>
+            <tr><td>SDKs</td><td>openai 3.74.0 (npm 7.79.0; 2026-12-18) · google-genai 3.12.0 (npm @google/genai 3.12.0) · anthropic 2.23.0 (npm @anthropic-ai/sdk 1.23.0; lidos em 2026-12-18); os demais lidos em 2026-12-08</td><td><a href="https://pypi.org/pypi/openai/json">PyPI</a> e <a href="https://registry.npmjs.org/openai/latest">npm</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -500,7 +500,7 @@
 
     <section id="como-ler" aria-labelledby="h-como-ler">
       <h2 id="h-como-ler">Como ler este guia <a class="anchor" href="#como-ler">¶</a></h2>
-      <p>Comece em <a href="#decisao">Decisão rápida</a>, confirme no <a href="#comparacao">Quadro comparativo</a> e desça ao deep-dive do provider escolhido. Exemplos usam <code>gpt-6.2-astra</code> (Responses API), <code>gemini-4-hydrogen</code> (Interactions API; só o exemplo de cache explícito usa <code>gemini-3.8-flash</code>, porque nenhum Gemini 4 tem cache explícito) e <code>claude-opus-5-5</code> (Messages API).</p>
+      <p>Comece em <a href="#decisao">Decisão rápida</a>, confirme no <a href="#comparacao">Quadro comparativo</a> e desça ao deep-dive do provider escolhido. Exemplos usam <code>gpt-6.2-astra</code> (Responses API), <code>gemini-helium</code> (Interactions API; só o exemplo de cache explícito usa <code>gemini-3.8-flash</code>, porque nenhum Gemini 4 tem cache explícito) e <code>claude-opus-5-5</code> (Messages API).</p>
       <div class="callout">
         <strong>Legenda.</strong> <span class="pill ok">Suportado</span> = recurso nativo documentado. <span class="pill partial">Parcial</span> = funciona com workaround/conversão. <span class="pill bad">Não suporta</span> = ausente nas docs oficiais. <span class="pill na">N/D</span> = depende de tier/modelo, ver nota. <span class="unverified">UNVERIFIED</span> = não confirmado na fonte oficial.
       </div>
@@ -525,7 +525,7 @@
           <tr><td>Vídeo longo (palestra, filme)</td><td>Sem entrada de vídeo nativa documentada; extrair frames + <code>gpt-transcribe</code></td><td><span class="pill ok">Ideal</span> Files API 2GB / YouTube URL</td><td>Frames + transcript externo</td><td>Gemini ganha de longe (até 3h em LOW res).</td></tr>
           <tr><td>Transcrever áudio (STT)</td><td><span class="pill ok">Ideal</span> <code>gpt-transcribe</code> (arquivo) · <code>gpt-live-transcribe</code> (streaming)</td><td><code>gemini-3.5-transcribe</code> (diarização, timestamps por palavra) · Live API</td><td><span class="pill bad">Não suporta</span> nativo</td><td>Use <code>gpt-transcribe</code>/<code>gemini-3.5-transcribe</code> e mande o transcript para Claude.</td></tr>
           <tr><td>Áudio + texto em um workflow</td><td>STT → Responses → voz (<code>gpt-realtime-2.1-mini</code>); Realtime para fala ao vivo</td><td>Inline/Files API · 25 a 32 tokens/s (páginas oficiais divergem; meça com <code>count_tokens</code>)</td><td>Não suportado nativamente</td><td>Anthropic: pré-transcrever.</td></tr>
-          <tr><td>Conversa de voz em tempo real</td><td>Realtime API (<code>gpt-realtime-2.1</code>) · Live API da OpenAI (<code>gpt-live-1.1</code>)</td><td>Live API (<code>gemini-4-live</code>)</td><td>Não suportado</td><td>WebSocket bidirecional nos dois primeiros.</td></tr>
+          <tr><td>Conversa de voz em tempo real</td><td>Realtime API (<code>gpt-realtime-2.1</code>) · Live API da OpenAI (<code>gpt-live-1.2</code>)</td><td>Live API (<code>gemini-4-live</code>)</td><td>Não suportado</td><td>WebSocket bidirecional nos dois primeiros.</td></tr>
           <tr><td>Diarização e timestamps (quem falou, quando)</td><td><code>gpt-transcribe</code> não tem diarização nem timestamps</td><td><code>gemini-3.5-transcribe</code> com <code>diarization_mode: "speaker"</code> (até 8 falantes)</td><td>Não suportado</td><td>Para falantes ou timestamps use <code>gemini-3.5-transcribe</code> (a doc da OpenAI não nomeia modelo vigente com essas saídas).</td></tr>
           <tr><td>Gerar imagem</td><td><code>gpt-image-2.6-flare</code>/<code>-sunburst</code> pela Images API; <code>gpt-image-2.5-flare</code>/<code>-sunburst</code> também pela tool <code>image_generation</code></td><td><code>gemini-nano-banana-3</code></td><td><span class="pill bad">Não suporta</span></td><td>Claude é só image-understanding.</td></tr>
           <tr><td>Gerar vídeo</td><td><span class="pill bad">Não suporta</span></td><td><code>gemini-omni-1.2-flash</code> (3–15 s, padrão 10 s, Interactions API)</td><td><span class="pill bad">Não suporta</span></td><td>Só o Gemini gera vídeo.</td></tr>
@@ -563,16 +563,17 @@
       <table>
         <thead><tr><th>Provider</th><th>Modelo</th><th>Context</th><th>Output</th><th>Imagem</th><th>PDF</th><th>Áudio in</th><th>Vídeo in</th><th>Code exec</th></tr></thead>
         <tbody>
-          <tr class="col-openai"><td rowspan="7" class="col-openai"><strong>OpenAI</strong></td><td><code>gpt-6.2-astra</code> <span class="pill new">flagship</span> · <code>gpt-6.2-sol</code> <span class="pill new">uso diário</span></td><td>1.050.000</td><td>128.000</td><td>Sizing e multiplicador <span class="unverified">UNVERIFIED</span> (a tabela oficial de sizing ainda não lista os GPT-6.2; ver <a href="#cmp-image">§3.3</a>): meça com <code>responses.input_tokens.count</code></td><td>50 MB · <code>detail</code> auto/low/high</td><td>—</td><td>via frames</td><td>Tool <code>code_interpreter</code></td></tr>
+          <tr class="col-openai"><td rowspan="7" class="col-openai"><strong>OpenAI</strong></td><td><code>gpt-6.3-astra</code> <span class="pill new">flagship</span> · <code>gpt-6.2-astra</code> · <code>gpt-6.2-sol</code> <span class="pill new">uso diário</span></td><td>1.050.000</td><td>128.000</td><td>Sizing e multiplicador <span class="unverified">UNVERIFIED</span> (a tabela oficial de sizing ainda não lista os GPT-6.2; ver <a href="#cmp-image">§3.3</a>): meça com <code>responses.input_tokens.count</code></td><td>50 MB · <code>detail</code> auto/low/high</td><td>—</td><td>via frames</td><td>Tool <code>code_interpreter</code></td></tr>
           <tr><td><code>gpt-6-luna</code></td><td>1.050.000</td><td>128.000</td><td>Sizing e multiplicador <span class="unverified">UNVERIFIED</span> (fora da tabela oficial): meça com <code>responses.input_tokens.count</code></td><td>50 MB</td><td>—</td><td>via frames</td><td>Sim</td></tr>
           <tr><td><code>gpt-6.1-terra</code></td><td>1.050.000</td><td>128.000</td><td>Sizing e multiplicador <span class="unverified">UNVERIFIED</span>: meça com <code>responses.input_tokens.count</code></td><td>50 MB (limite de <code>input_file</code> da Responses)</td><td>—</td><td>via frames</td><td>Tool <code>code_interpreter</code></td></tr>
           <tr><td><code>gpt-transcribe</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>Audio API (arquivo ≤ 25 MB)</td><td>—</td><td>—</td></tr>
           <tr><td><code>gpt-live-transcribe</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>Realtime (PCM 24 kHz)</td><td>—</td><td>—</td></tr>
           <tr><td><code>gpt-realtime-2.1</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>Realtime (PCM16)</td><td>—</td><td>—</td></tr>
-          <tr><td><code>gpt-live-1.1</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>Live (full duplex, áudio + texto)</td><td>—</td><td>—</td></tr>
-          <tr class="col-gemini"><td rowspan="8" class="col-gemini"><strong>Gemini</strong></td><td><code>gemini-4-carbon</code> <span class="pill new">julgamento</span></td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td><span class="unverified">UNVERIFIED</span></td></tr>
+          <tr><td><code>gpt-live-1.2</code> (geração anterior: <code>gpt-live-1.1</code>)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Live (full duplex, áudio + texto)</td><td>Live (só entrada, na mesma conexão WebRTC)</td><td>—</td></tr>
+          <tr class="col-gemini"><td rowspan="9" class="col-gemini"><strong>Gemini</strong></td><td><code>gemini-4-carbon</code> <span class="pill new">julgamento</span></td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td><span class="unverified">UNVERIFIED</span></td></tr>
           <tr><td><code>gemini-4-neon</code> <span class="pill new">alta frequência</span></td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
-          <tr><td><code>gemini-4-hydrogen</code> <span class="pill new">execução</span></td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td><code>gemini-helium</code> <span class="pill new">execução</span></td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td><code>gemini-4-hydrogen</code> (geração anterior)</td><td>1.048.576</td><td>65.536 (até 1.048.576 em <em>long decode</em>)</td><td>Sim (tokens por imagem: meça com <code>count_tokens</code>)</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
           <tr><td><code>gemini-3.8-flash</code> <span class="pill ok">Stable</span></td><td>1.048.576</td><td>65.536</td><td>280/560/1.120/2.240 tok conforme <code>resolution</code></td><td>50 MB · 1.000 pgs</td><td>25–32 tok/s</td><td>70/280 tok/frame (ver divergência)</td><td>Python sandbox</td></tr>
           <tr><td><code>gemini-3.5-flash-lite</code></td><td>1.048.576</td><td>65.536</td><td>idem</td><td>idem</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
           <tr><td><code>gemini-3.5-transcribe</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>STT com diarização e timestamps por palavra</td><td>—</td><td>—</td></tr>
@@ -586,7 +587,7 @@
       </table>
       </div>
       <div class="callout tip">
-        <strong>Como ler a tabela.</strong> As colunas cobrem apenas <strong>entrada</strong>; os modelos de texto do Gemini e da OpenAI só geram texto (imagem, áudio e vídeo saem de modelos próprios — §4.2, §6.7, §6.2). "Áudio in —" na OpenAI significa que a Responses não documenta áudio como entrada dos modelos <code>gpt-6.x</code> (a matriz de migração marca "Audio" como "Coming soon" na Responses; a página "Audio in Chat Completions" diz que a Responses descreve hoje texto e imagem de entrada com saída em texto); o caminho é <code>gpt-transcribe</code> ou Realtime. Anthropic: a Messages API não documenta entrada de áudio nem de vídeo. Os modelos <code>gemini-4-carbon</code> e <code>gemini-4-hydrogen</code> não têm Live API nem geração de imagem ou áudio e não aceitam cache explícito; os limites por modalidade (50 MB · 1.000 pgs de PDF etc.) vêm das páginas de API e só aparecem por modelo quando a página do modelo os cita.
+        <strong>Como ler a tabela.</strong> As colunas cobrem apenas <strong>entrada</strong>; os modelos de texto do Gemini e da OpenAI só geram texto (imagem, áudio e vídeo saem de modelos próprios — §4.2, §6.7, §6.2). "Áudio in —" na OpenAI significa que a Responses não documenta áudio como entrada dos modelos <code>gpt-6.x</code> (a matriz de migração marca "Audio" como "Coming soon" na Responses; a página "Audio in Chat Completions" diz que a Responses descreve hoje texto e imagem de entrada com saída em texto); o caminho é <code>gpt-transcribe</code> ou Realtime. Anthropic: a Messages API não documenta entrada de áudio nem de vídeo. Os modelos <code>gemini-4-carbon</code>, <code>gemini-helium</code> e <code>gemini-4-hydrogen</code> não têm Live API nem geração de imagem ou áudio e não aceitam cache explícito; os limites por modalidade (50 MB · 1.000 pgs de PDF etc.) vêm das páginas de API e só aparecem por modelo quando a página do modelo os cita.
       </div>
       <div class="callout ok">
         <strong>Claude atual.</strong> Opus 5.5, Sonnet 5.5 e Fable 5.2 aceitam visão hi-res, PDF, citations, Files API (GA, sem header beta) e code execution. O que eles rejeitam: thinking desligado; <code>tool_choice</code> <code>any</code>/<code>tool</code> (400). Para computer use, a tool é <code>computer_toolset_20260801</code> (no Fable 5.2 a <code>computer_20251124</code> devolve 400, exceto no Amazon Bedrock). Preços e cache: §7.9 e §7.12.
@@ -695,7 +696,7 @@ senão:
         <tbody>
           <tr>
             <td>Vision nativo (texto + página como imagem)</td>
-            <td><span class="pill ok">Sim</span> em modelos com visão (<code>gpt-6.2-astra</code>, <code>gpt-6.2-sol</code>, <code>gpt-6.1-terra</code>, <code>gpt-6-luna</code> e os GPT-6 anteriores): texto extraído e imagens das páginas entram no contexto. <code>input_file.detail</code> controla a fidelidade das imagens de página (§4.3).</td>
+            <td><span class="pill ok">Sim</span> em modelos com visão (<code>gpt-6.3-astra</code>, <code>gpt-6.2-astra</code>, <code>gpt-6.2-sol</code>, <code>gpt-6.1-terra</code>, <code>gpt-6-luna</code> e os GPT-6 anteriores): texto extraído e imagens das páginas entram no contexto. <code>input_file.detail</code> controla a fidelidade das imagens de página (§4.3).</td>
             <td><span class="pill ok">Sim</span>. Página renderizada como imagem + texto nativo extraído. <strong>Em Gemini 3</strong>, tokens de texto nativo são <strong>grátis</strong>.</td>
             <td><span class="pill ok">Sim</span>. Cada página = text tokens (1.5k–3k típico) + image tokens (fórmula de patches <code>⌈W/28⌉ × ⌈H/28⌉</code> — ver §7.2).</td>
           </tr>
@@ -879,7 +880,7 @@ senão:
       </div>
 
       <h3 id="cmp-audio">3.7 Áudio <a class="anchor" href="#cmp-audio">¶</a></h3>
-      <p>Áudio é a modalidade com <strong>maior assimetria entre os providers</strong>. A OpenAI separa STT de arquivo (<code>gpt-transcribe</code>), STT em streaming (<code>gpt-live-transcribe</code>) e voz/Realtime (<code>gpt-realtime-2.1-mini</code>, <code>gpt-live-1.1</code>); o Gemini entende áudio nativamente na Interactions API, tem STT dedicado (<code>gemini-3.5-transcribe</code>), TTS (<code>gemini-3.8-flash-tts</code>) e Live API; a Anthropic <strong>não tem áudio</strong> na Messages API.</p>
+      <p>Áudio é a modalidade com <strong>maior assimetria entre os providers</strong>. A OpenAI separa STT de arquivo (<code>gpt-transcribe</code>), STT em streaming (<code>gpt-live-transcribe</code>) e voz/Realtime (<code>gpt-realtime-2.1-mini</code>, <code>gpt-live-1.2</code>); o Gemini entende áudio nativamente na Interactions API, tem STT dedicado (<code>gemini-3.5-transcribe</code>), TTS (<code>gemini-3.8-flash-tts</code>) e Live API; a Anthropic <strong>não tem áudio</strong> na Messages API.</p>
       <div class="table-wrap">
       <table>
         <thead><tr><th style="width:22%">Aspecto</th><th class="openai">OpenAI</th><th class="gemini">Google Gemini</th><th class="anthropic">Anthropic Claude</th></tr></thead>
@@ -923,7 +924,7 @@ senão:
           <tr>
             <td>Streaming bidirecional / Realtime</td>
             <td>
-              <span class="pill ok">Realtime API</span> (WebSocket/WebRTC): <code>gpt-realtime-2.1</code>, <code>gpt-realtime-2.1-mini</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>; sessão <code>type: "transcription"</code> com <code>gpt-live-transcribe</code> (sem <code>server_vad</code>/<code>semantic_vad</code>). Eventos: <code>input_audio_buffer.append</code>, <code>response.output_audio.delta</code>. <code>gpt-live-1.1</code>: full duplex, <code>v1/live/sessions</code>, só áudio e texto, US$ 0,05/min ativo e US$ 0,02/min em standby WebRTC (lido em 2026-11-26; <a href="guia_openai_modelos.html#s-voice-live">OpenAI Modelos §28.5</a>).
+              <span class="pill ok">Realtime API</span> (WebSocket/WebRTC): <code>gpt-realtime-2.1</code>, <code>gpt-realtime-2.1-mini</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>; sessão <code>type: "transcription"</code> com <code>gpt-live-transcribe</code> (sem <code>server_vad</code>/<code>semantic_vad</code>). Eventos: <code>input_audio_buffer.append</code>, <code>response.output_audio.delta</code>. <code>gpt-live-1.2</code>: full duplex, <code>v1/live/sessions</code>, entrada de áudio, texto e vídeo (saída de áudio e texto), US$ 0,05/min ativo (US$ 0,07/min com vídeo) e US$ 0,02/min em standby WebRTC (lido em 2026-11-26; <a href="guia_openai_modelos.html#s-voice-live">OpenAI Modelos §28.5</a>).
             </td>
             <td><span class="pill ok">Live API</span> (WebSocket): <code>gemini-4-live</code> (GA 2026-12-02; substitui <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>); entrada de texto, imagem, áudio e vídeo, saída de texto e áudio, function calling (página do modelo, lida em 2026-12-08).</td>
             <td><span class="pill bad">Não suporta</span></td>
@@ -936,7 +937,7 @@ senão:
           </tr>
           <tr>
             <td>Saída de áudio (TTS)</td>
-            <td>Voz via Realtime: <code>gpt-realtime-2.1-mini</code> (o endpoint <code>/v1/audio/speech</code> não é suportado por ele) e <code>gpt-live-1.1</code>.</td>
+            <td>Voz via Realtime: <code>gpt-realtime-2.1-mini</code> (o endpoint <code>/v1/audio/speech</code> não é suportado por ele) e <code>gpt-live-1.2</code>.</td>
             <td><code>gemini-3.8-flash-tts</code> / <code>gemini-3.8-flash-lite-tts</code> via <code>response_format: {type: "audio"}</code>.</td>
             <td><span class="pill bad">Não suporta</span></td>
           </tr>
@@ -1143,6 +1144,7 @@ senão:
               Implicit cache mín. tokens:
               <ul style="margin:0;padding-left:18px">
                 <li><code>gemini-4-carbon</code>, <code>gemini-4-hydrogen</code> e <code>gemini-3.8-flash</code>: <strong>4.096 tk</strong>. Nos modelos Gemini 4, em multi-turn o novo request precisa acrescentar ≥ 2.050 tokens.</li>
+  <li><code>gemini-helium</code>: só cache implícito; o mínimo de tokens não consta nas páginas lidas em 2026-12-18: UNVERIFIED.</li>
                 <li><code>gemini-3.5-flash-lite</code>: não listado na página de caching.</li>
               </ul>
               Explicit: sem mínimo, sem máximo; não suportado nos modelos Gemini 4 nem na Interactions API.
@@ -1296,9 +1298,9 @@ senão:
   <h2 id="h-openai">OpenAI — deep dive <a class="anchor" href="#openai">¶</a></h2>
   <p class="prov-intro">
     A <strong>Responses API</strong> é a superfície multimodal adotada; áudio ao vivo usa <strong>Realtime</strong> (ou <strong>GPT-Live</strong>), e turnos delimitados usam STT → Responses → voz.
-    Modelos atuais (2026-11-17): <code>gpt-6.2-astra</code> (flagship), <code>gpt-6.2-sol</code> (uso diário: código e agentes), <code>gpt-6.1-terra</code> (trabalho visual e computer use) e <code>gpt-6-luna</code> (escala/custo).
+    Modelos atuais (2026-12-11): <code>gpt-6.3-astra</code> (flagship; entrada de texto, imagem e áudio), <code>gpt-6.2-astra</code> (anterior), <code>gpt-6.2-sol</code> (uso diário: código e agentes), <code>gpt-6.1-terra</code> (trabalho visual e computer use) e <code>gpt-6-luna</code> (escala/custo).
     Imagem: <code>gpt-image-2.6-sunburst</code> e <code>gpt-image-2.6-flare</code> (2026-11-04, Images API) e <code>gpt-image-2.5-flare</code> (padrão dos exemplos) e <code>gpt-image-2.5-sunburst</code> (edição de precisão), que também funcionam pela tool <code>image_generation</code>.
-    Transcrição de arquivo: <code>gpt-transcribe</code>; streaming ao vivo: <code>gpt-live-transcribe</code>. Voz: <code>gpt-realtime-2.1</code> (+ <code>-mini</code>), <code>gpt-live-1.1</code>.
+    Transcrição de arquivo: <code>gpt-transcribe</code>; streaming ao vivo: <code>gpt-live-transcribe</code>. Voz: <code>gpt-realtime-2.1</code> (+ <code>-mini</code>), <code>gpt-live-1.2</code>.
     <strong>Não existe geração de vídeo na OpenAI.</strong>
   </p>
   <div class="callout ok">
@@ -1333,7 +1335,7 @@ senão:
         </tr>
         <tr>
           <td>Realtime API · GPT-Live</td>
-          <td>WebSocket / WebRTC sessions (<code>gpt-realtime-2.1</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>); GPT-Live: <code>/v1/live/sessions</code> (<code>gpt-live-1.1</code>)</td>
+          <td>WebSocket / WebRTC sessions (<code>gpt-realtime-2.1</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>); GPT-Live: <code>/v1/live/sessions</code> (<code>gpt-live-1.2</code>)</td>
           <td>Streaming audio (<code>input_audio_buffer.append</code>), text events; <code>gpt-realtime-2.1</code> accepts image input</td>
           <td>Streaming audio (<code>response.output_audio.delta</code>), streaming text transcripts</td>
           <td>Use for live, low-latency voice/translation/transcription. PCM16 / G.711 µ-law / G.711 A-law.</td>
@@ -1403,7 +1405,7 @@ image_part = {"type": "input_image", "image_url": "https://example.com/image.jpg
 # image_part = {"type": "input_image", "file_id": uploaded.id}                          # modo 3: Files API
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[{"role": "user", "content": [
         {"type": "input_text", "text": "What is in this image?"},
         image_part,
@@ -1479,7 +1481,7 @@ open("otter.png", "wb").write(base64.b64decode(result.data[0].b64_json))
 
 # 2) Responses API (tool): o modelo principal decide quando gerar
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Generate an image of a gray tabby cat hugging an otter with an orange scarf",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-flare"}],
 )
@@ -1526,7 +1528,7 @@ pdf_part = {"type": "input_file", "file_id": uploaded.id}                  # rec
 # pdf_part = {"type": "input_file", "filename": "doc.pdf", "file_data": f"data:application/pdf;base64,{b64}"}
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[{"role": "user", "content": [
         pdf_part,
         {"type": "input_text", "text": "Summarize the key points."},
@@ -1548,7 +1550,7 @@ uploaded = client.files.create(
 )
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{
         "type": "code_interpreter",
         "container": {"type": "auto", "memory_limit": "4g", "file_ids": [uploaded.id]},
@@ -1622,7 +1624,7 @@ client = OpenAI()
 container = client.containers.create(name="analytics", memory_limit="16g")   # ou {"type": "auto", "memory_limit": "4g"} inline
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{"type": "code_interpreter", "container": container.id}],
     tool_choice="required",
     input="use the python tool to plot y = x**2 and save it as plot.png",
@@ -1686,7 +1688,7 @@ content += [
 ]
 
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[{"role": "user", "content": content}],
 )
 print(resp.output_text)
@@ -1712,7 +1714,7 @@ print(resp.output_text)
         <tr>
           <td>Realtime sessions · GPT-Live</td>
           <td>Áudio bidirecional para agentes de voz e tradução ao vivo; também a saída de voz.</td>
-          <td><code>gpt-realtime-2.1</code>, <code>gpt-realtime-2.1-mini</code>, <code>gpt-realtime-translate</code>, <code>gpt-live-1.1</code></td>
+          <td><code>gpt-realtime-2.1</code>, <code>gpt-realtime-2.1-mini</code>, <code>gpt-realtime-translate</code>, <code>gpt-live-1.2</code></td>
         </tr>
       </tbody>
     </table>
@@ -1754,7 +1756,7 @@ print(transcription.text)
 
   <h4>Realtime audio</h4>
   <ul>
-    <li>Conecte por WebSocket ou WebRTC (<code>gpt-realtime-2.1</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>); o GPT-Live (<code>gpt-live-1.1</code>) usa <code>/v1/live/sessions</code>.</li>
+    <li>Conecte por WebSocket ou WebRTC (<code>gpt-realtime-2.1</code>, <code>gpt-realtime-translate</code>, <code>gpt-realtime-whisper</code>); o GPT-Live (<code>gpt-live-1.2</code>) usa <code>/v1/live/sessions</code>.</li>
     <li>Envie PCM16 com <code>input_audio_buffer.append</code> (cada chunk ≤ 15 MB) e use VAD do servidor (<code>session.update</code>) ou faça commit manual; receba <code>response.output_audio.delta</code> (PCM base64). Sem MP3 ou Opus.</li>
     <li>Duração máxima de uma sessão Realtime: <strong>60 minutos</strong> (<a href="https://developers.openai.com/api/docs/guides/realtime-conversations" target="_blank" rel="noopener">realtime-conversations</a>).</li>
   </ul>
@@ -1816,7 +1818,7 @@ client.files.delete(uploaded.id)
         <tr><td><code>tools[].type=image_generation</code></td><td>tool</td><td>—</td><td>Enables image generation as a tool call; <code>model</code> dentro da tool: <code>gpt-image-2.5-flare</code> ou <code>gpt-image-2.5-sunburst</code></td><td>Image output</td></tr>
         <tr><td><code>tools[].type=code_interpreter</code></td><td>tool</td><td>—</td><td>Enables <code>python</code> tool with attached files</td><td>Spreadsheet/data tasks</td></tr>
         <tr><td><code>tools[].container</code></td><td>object|string</td><td><code>{"type":"auto","memory_limit":"1g"}</code></td><td><code>{"type":"auto","memory_limit":"1g|4g|16g|64g","file_ids":[...]}</code> or <code>"cntr_..."</code></td><td>Code Interpreter</td></tr>
-        <tr><td><code>reasoning.effort</code></td><td>string</td><td>default <code>medium</code> documentado só em <code>gpt-6.1-terra</code>; em <code>gpt-6-luna</code> e nos GPT-6.2, passe explicitamente (nos GPT-6.2, comece em <code>medium</code>)</td><td><code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>none</code> (use <code>low</code>)</td><td>Todos</td></tr>
+        <tr><td><code>reasoning.effort</code></td><td>string</td><td>default <code>medium</code> documentado só em <code>gpt-6.1-terra</code>; em <code>gpt-6-luna</code> e nos GPT-6.2, passe explicitamente (nos GPT-6.2, comece em <code>medium</code>)</td><td><code>gpt-6.3-astra</code>, <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code> rejeitam <code>none</code> (use <code>low</code>)</td><td>Todos</td></tr>
         <tr><td><code>instructions</code></td><td>string</td><td>null</td><td>System-level guidance</td><td>All</td></tr>
         <tr><td><code>store</code></td><td>bool</td><td>true</td><td>If false (or org has ZDR) no application state is retained</td><td>All</td></tr>
       </tbody>
@@ -1907,7 +1909,7 @@ client.files.delete(uploaded.id)
         <tr><td>Spreadsheet input</td><td>Input tokens</td><td>Tokens for first 1,000 rows + auto-generated header/summary metadata</td></tr>
         <tr><td>Image generation (<code>gpt-image-2.5-*</code> e <code>gpt-image-2.6-*</code>)</td><td>Image output tokens + image input tokens (for edits/refs)</td><td>Separate image-token pricing (US$ 8 input / US$ 2 cached / US$ 30 output per 1M); the vision calculator does not cover it.</td></tr>
         <tr><td>Audio transcription (<code>gpt-transcribe</code>)</td><td>Per-minute</td><td>US$ 0,0045/min (<code>gpt-live-transcribe</code> and <code>gpt-realtime-whisper</code>: US$ 0,017/min).</td></tr>
-        <tr><td>Realtime sessions</td><td>Per-input/output token (audio + text streams)</td><td>Sessões ≤ 60 min; chunks de áudio ≤ 15 MB. GPT-Live (<code>gpt-live-1.1</code>): US$ 0,05/min ativo e US$ 0,02/min em standby WebRTC, cobrado por segundo; o backend é cobrado à parte.</td></tr>
+        <tr><td>Realtime sessions</td><td>Per-input/output token (audio + text streams)</td><td>Sessões ≤ 60 min; chunks de áudio ≤ 15 MB. GPT-Live (<code>gpt-live-1.2</code>): US$ 0,05/min ativo (US$ 0,07/min com vídeo) e US$ 0,02/min em standby WebRTC, cobrado por segundo; o backend é cobrado à parte.</td></tr>
         <tr><td>Code Interpreter</td><td>Per-container; eligible sessions billed per minute (5-minute minimum)</td><td>Higher <code>memory_limit</code> tiers cost more.</td></tr>
       </tbody>
     </table>
@@ -1925,7 +1927,7 @@ client.files.delete(uploaded.id)
   <h4>Lacunas conhecidas</h4>
   <ul>
     <li><span class="unverified">UNVERIFIED</span> Dimensionamento de imagem e multiplicador de <code>gpt-6.2-astra</code>, <code>gpt-6.2-sol</code>, <code>gpt-6.1-terra</code> e <code>gpt-6-luna</code>: ausentes da tabela oficial de dimensionamento (lida em 2026-11-17).</li>
-    <li>Default <code>reasoning.effort</code> de <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code>: não documentado, e <code>xhigh</code>/<code>max</code> nos GPT-6.2 não constam nas páginas dos modelos; os GPT-6.2 rejeitam <code>none</code> (use <code>low</code>; comece em <code>medium</code>). Passe o effort explicitamente.</li>
+    <li>Default <code>reasoning.effort</code> de <code>gpt-6.3-astra</code> (aceita <code>low</code> a <code>max</code>, 2026-12-11), <code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code>: não documentado, e <code>xhigh</code>/<code>max</code> nos GPT-6.2 não constam nas páginas dos modelos; os GPT-6.2 rejeitam <code>none</code> (use <code>low</code>; comece em <code>medium</code>). Passe o effort explicitamente.</li>
     <li><span class="unverified">UNVERIFIED</span> Disponibilidade de áudio/Realtime nos GPT-6.2 e snapshots datados dos GPT-6.2: as páginas dos modelos não os citam.</li>
   </ul>
 </section>
@@ -1943,7 +1945,7 @@ client.files.delete(uploaded.id)
         <tr><td>Python</td><td><code>google-genai</code> <strong>3.8.0</strong> (PyPI, 2026-12-08; Python ≥ 3.11)</td><td><a href="https://pypi.org/pypi/google-genai/json" target="_blank" rel="noopener">PyPI</a></td></tr>
         <tr><td>JavaScript / TypeScript</td><td><code>@google/genai</code> <strong>3.8.0</strong> (npm, 2026-12-08; Node ≥ 22)</td><td><a href="https://registry.npmjs.org/@google/genai" target="_blank" rel="noopener">npm</a></td></tr>
         <tr><td>Java · Go</td><td><code>com.google.genai:google-genai</code> <strong>2.8.0</strong> (Maven Central, lido em 2026-12-08) · <code>google.golang.org/genai</code> <strong>v1.81.0</strong> (proxy.golang.org, lido em 2026-12-08)</td><td><a href="https://repo1.maven.org/maven2/com/google/genai/google-genai/maven-metadata.xml" target="_blank" rel="noopener">Maven Central</a> · <a href="https://proxy.golang.org/google.golang.org/genai/@latest" target="_blank" rel="noopener">proxy.golang.org</a></td></tr>
-        <tr><td>Modelo dos exemplos</td><td><code>gemini-4-hydrogen</code> (Flash do Gemini 4, para execução); alta frequência: <code>gemini-4-neon</code>; julgamento: <code>gemini-4-carbon</code>. Imagem: <code>gemini-nano-banana-3</code>. Só o exemplo de cache explícito (§5.2) usa <code>gemini-3.8-flash</code> (GA 2026-09-02; segue Stable). Lite (geração anterior; o Gemini 4 não tem equivalente): <code>gemini-3.5-flash-lite</code>. Modelos e preços: <a href="#gi-models">§6.12</a>.</td><td><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">models</a></td></tr>
+        <tr><td>Modelo dos exemplos</td><td><code>gemini-helium</code> (Flash atual do Gemini, para execução); alta frequência: <code>gemini-4-neon</code>; julgamento: <code>gemini-4-carbon</code>. Imagem: <code>gemini-nano-banana-3</code>. Só o exemplo de cache explícito (§5.2) usa <code>gemini-3.8-flash</code> (GA 2026-09-02; segue Stable). Lite (geração anterior; o Gemini 4 não tem equivalente): <code>gemini-3.5-flash-lite</code>. Modelos e preços: <a href="#gi-models">§6.12</a>.</td><td><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">models</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -1958,7 +1960,7 @@ client.files.delete(uploaded.id)
       <thead><tr><th>Recurso</th><th>Situação na Interactions API</th><th>O que fazer</th></tr></thead>
       <tbody>
         <tr><td>Batch API (50 % do preço)</td><td>Não disponível</td><td><code>client.batches.create(...)</code> sobre <code>generateContent</code>; para jobs em lote de embeddings use <code>client.batches.create_embeddings</code> (§5.3).</td></tr>
-        <tr><td>Cache explícito (<code>client.caches</code>)</td><td>Não disponível; o cache <strong>implícito</strong> funciona via <code>previous_interaction_id</code> e em modo stateless</td><td>Exemplo abaixo. Mínimo do cache implícito: 4.096 tokens no 3.8 Flash, no Hydrogen, no Neon, no Carbon e no Argon (nenhum modelo Gemini 4 tem cache explícito); o <code>gemini-3.5-flash-lite</code> não consta na página de caching.</td></tr>
+        <tr><td>Cache explícito (<code>client.caches</code>)</td><td>Não disponível; o cache <strong>implícito</strong> funciona via <code>previous_interaction_id</code> e em modo stateless</td><td>Exemplo abaixo. Mínimo do cache implícito: 4.096 tokens no 3.8 Flash, no Hydrogen, no Neon, no Carbon e no Argon (nenhum modelo Gemini 4 tem cache explícito, nem o <code>gemini-helium</code>, cujo mínimo de implícito não consta nas páginas lidas: UNVERIFIED); o <code>gemini-3.5-flash-lite</code> não consta na página de caching.</td></tr>
         <tr><td>Automatic Function Calling (Python)</td><td>Não disponível; o ciclo <code>function_call</code> → <code>function_result</code> é manual (<a href="#gi-tools">§6.10</a>)</td><td>Use o loop manual; o comportamento da AFC do SDK na 3.x está na nota acima (<span class="unverified">UNVERIFIED</span>).</td></tr>
       </tbody>
     </table>
@@ -2065,14 +2067,14 @@ print(len(result.embeddings[0].values))  # 768 (renormalizado automaticamente)</
       <button class="code-tab" role="tab" aria-selected="false" data-lang="curl">curl</button>
     </div>
     <div class="code-pane" data-lang="python" data-active="true">
-<pre><code><span class="tok-c"># pip install "google-genai==3.8.0"</span>
+<pre><code><span class="tok-c"># pip install "google-genai==3.12.0"</span>
 <span class="tok-k">from</span> google <span class="tok-k">import</span> genai
 
 <span class="tok-c"># lê GEMINI_API_KEY do ambiente</span>
 client = genai.Client()
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=<span class="tok-s">"Explique a IA em poucas palavras."</span>,
 )
 <span class="tok-n">print</span>(interaction.output_text)        <span class="tok-c"># atalho: une últimos blocos de texto</span>
@@ -2085,7 +2087,7 @@ interaction = client.interactions.create(
 <span class="tok-k">const</span> ai = <span class="tok-k">new</span> GoogleGenAI({});
 
 <span class="tok-k">const</span> interaction = <span class="tok-k">await</span> ai.interactions.create({
-  model: <span class="tok-s">"gemini-4-hydrogen"</span>,
+  model: <span class="tok-s">"gemini-helium"</span>,
   input: <span class="tok-s">"Explique a IA em poucas palavras."</span>,
 });
 console.log(interaction.outputText);
@@ -2096,7 +2098,7 @@ console.log(interaction.id);</code></pre>
   -H <span class="tok-s">"x-goog-api-key: $GEMINI_API_KEY"</span> \
   -H <span class="tok-s">"Content-Type: application/json"</span> \
   -d <span class="tok-s">'{
-    "model": "gemini-4-hydrogen",
+    "model": "gemini-helium",
     "input": "Explique a IA em poucas palavras."
   }'</span></code></pre>
     </div>
@@ -2153,7 +2155,7 @@ client = genai.Client()
     image_b64 = base64.b64encode(f.read()).decode(<span class="tok-s">"utf-8"</span>)
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>,  <span class="tok-s">"text"</span>: <span class="tok-s">"Gere uma receita para os scones mostrados."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"image"</span>, <span class="tok-s">"data"</span>: image_b64, <span class="tok-s">"mime_type"</span>: <span class="tok-s">"image/jpeg"</span>},
@@ -2248,7 +2250,7 @@ client = genai.Client()
 pdf = client.files.upload(file=<span class="tok-s">"relatorio.pdf"</span>)
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Resuma o relatório em 5 bullets em PT-BR."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"document"</span>, <span class="tok-s">"uri"</span>: pdf.uri, <span class="tok-s">"mime_type"</span>: pdf.mime_type},
@@ -2257,7 +2259,7 @@ interaction = client.interactions.create(
 <span class="tok-n">print</span>(interaction.output_text)
 <span class="tok-n">print</span>(<span class="tok-s">"input tokens:"</span>, interaction.usage.total_input_tokens)</code></pre>
 
-  <p>PDF público: use <code>{"type": "document", "uri": "https://...", "mime_type": "application/pdf"}</code> (URL externa: ver §6.8). Vários PDFs no mesmo turno somam no máximo 1.000 páginas.</p>
+  <p>PDF público: use <code>{"type": "document", "uri": "https://...", "mime_type": "application/pdf"}</code> (URL externa: ver §6.8). Vários PDFs no mesmo turno somam no máximo 1.000 páginas. No <code>gemini-helium</code> o PDF vai por padrão só como imagens de página (288 DPI), sem o texto extraído; para incluir o texto, use <code>processing</code> com <code>page_options</code> e <code>content_layers</code> <code>["page_image", "page_text"]</code> (formato da <a href="#gi-office">§6.4</a>; <code>["page_text"]</code> sozinho descarta as imagens, e o texto extraído é cobrado como tokens de entrada). Fonte: <a href="https://aistudio.google.com/docs/whats-new-gemini-helium" target="_blank" rel="noopener">whats-new-gemini-helium</a>, lida em 2026-12-18.</p>
 
   <!-- =================================================================== -->
   <!-- 6.4 Office / Excel / CSV                                             -->
@@ -2285,7 +2287,7 @@ interaction = client.interactions.create(
 <pre><code>xlsx = client.files.upload(file=<span class="tok-s">"vendas_2026.xlsx"</span>)
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Gere um gráfico de barras de vendas por região e devolva o PNG."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"document"</span>, <span class="tok-s">"uri"</span>: xlsx.uri,
@@ -2312,7 +2314,7 @@ interaction = client.interactions.create(
   <h4>Exemplo Python — CSV analytics</h4>
 <pre><code>csv_file = client.files.upload(file=<span class="tok-s">"transactions.csv"</span>)
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Qual o ticket médio por mês no CSV? Retorne uma tabela markdown."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"document"</span>, <span class="tok-s">"uri"</span>: csv_file.uri, <span class="tok-s">"mime_type"</span>: <span class="tok-s">"text/csv"</span>},
@@ -2335,7 +2337,7 @@ interaction = client.interactions.create(
   <!-- 6.6 Vídeo                                                            -->
   <!-- =================================================================== -->
   <h3 id="gi-video">6.6 Vídeo <a class="anchor" href="#gi-video">¶</a></h3>
-  <p>Vídeos entram como <code>{type: "video"}</code>. O campo <code>processing</code> do item escolhe como o vídeo vai ao contexto: <code>"static"</code> (default em todos os modelos: frames a 1 FPS, áudio a 1 Kbps mono, timestamps por segundo) ou <code>"agentic"</code> (o modelo navega pela linha do tempo e carrega só a transcrição, os frames e o áudio de que precisa; a doc cita até 88% menos tokens e ~7% mais qualidade em vídeo longo). O modo agentic está disponível em Gemini 4 Carbon, Argon, Neon e Hydrogen, 3.8 Flash, 3.6 Flash e 3.5 Flash-Lite (<code>aistudio.google.com/docs/video-understanding</code>, lida em 2026-11-26). Comece por <code>agentic</code> em vídeos longos ou perguntas sobre momentos específicos; use <code>static</code> em clipes &lt; 5 min sensíveis a latência ou quando precisar de precisão por frame. Recorte (<code>start_offset</code>/<code>end_offset</code>, strings em segundos como <code>"1200s"</code>), FPS customizado (maior que 0 e até 24; padrão 1) e <code>content_layers</code> (<code>frames</code>, <code>audio</code>, <code>transcript</code>; padrão frames e áudio) só estão descritos para <code>static</code>; <code>start_offset</code> além da duração devolve <code>400 INVALID_ARGUMENT</code> e <code>end_offset</code> além da duração é cortado no fim. Para vídeo longo, a doc sugere pedir <code>"transcript"</code> para achar os instantes e depois <code>frames</code> naquele trecho com <code>fps</code> maior (p. ex. 2.0). <code>resolution</code> (tokens por frame) e <code>processing</code> são independentes e combináveis.</p>
+  <p>Vídeos entram como <code>{type: "video"}</code>. O campo <code>processing</code> do item escolhe como o vídeo vai ao contexto: <code>"static"</code> (default nos modelos que não são o <code>gemini-helium</code>: frames a 1 FPS, áudio a 1 Kbps mono, timestamps por segundo) ou <code>"agentic"</code> (o modelo navega pela linha do tempo e carrega só a transcrição, os frames e o áudio de que precisa; a doc cita até 88% menos tokens e ~7% mais qualidade em vídeo longo). O modo agentic está disponível em Gemini 4 Carbon, Argon, Neon e Hydrogen, 3.8 Flash, 3.6 Flash e 3.5 Flash-Lite (<code>aistudio.google.com/docs/video-understanding</code>, lida em 2026-11-26). O <code>gemini-helium</code> (ficha do modelo e whats-new, lidas em 2026-12-18) também lista vídeo agentic e usa <code>"auto"</code> como padrão: com <code>processing</code> omitido, clipes curtos vão em static e vídeos longos em agentic (chamadas síncronas); com <code>background</code> o padrão cai para <code>"static"</code>, então passe <code>"auto"</code> explicitamente; em sessões de vídeo stateless, mantenha os steps <code>processing_call</code> e <code>processing_result</code> ou defina <code>"static"</code> (1 FPS). Comece por <code>agentic</code> em vídeos longos ou perguntas sobre momentos específicos; use <code>static</code> em clipes &lt; 5 min sensíveis a latência ou quando precisar de precisão por frame. Recorte (<code>start_offset</code>/<code>end_offset</code>, strings em segundos como <code>"1200s"</code>), FPS customizado (maior que 0 e até 24; padrão 1) e <code>content_layers</code> (<code>frames</code>, <code>audio</code>, <code>transcript</code>; padrão frames e áudio) só estão descritos para <code>static</code>; <code>start_offset</code> além da duração devolve <code>400 INVALID_ARGUMENT</code> e <code>end_offset</code> além da duração é cortado no fim. Para vídeo longo, a doc sugere pedir <code>"transcript"</code> para achar os instantes e depois <code>frames</code> naquele trecho com <code>fps</code> maior (p. ex. 2.0). <code>resolution</code> (tokens por frame) e <code>processing</code> são independentes e combináveis.</p>
 
   <p>MIME aceitos de vídeo: lista única em <a href="guia_gemini_interactions_api.html#s-video">guia da Interactions API, §10.2</a>.</p>
 
@@ -2364,7 +2366,7 @@ vid = client.files.upload(file=<span class="tok-s">"aula_45min.mp4"</span>)
     vid = client.files.get(name=vid.name)
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {
             <span class="tok-s">"type"</span>: <span class="tok-s">"video"</span>,
@@ -2383,7 +2385,7 @@ interaction = client.interactions.create(
 
   <h4>Exemplo Python — recorte e FPS customizado (somente static)</h4>
 <pre><code>interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {
             <span class="tok-s">"type"</span>: <span class="tok-s">"video"</span>,
@@ -2429,7 +2431,7 @@ interaction = client.interactions.create(
 <pre><code>audio = client.files.upload(file=<span class="tok-s">"reuniao.wav"</span>)
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Resuma a reunião em 3 bullets e liste as decisões."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"audio"</span>, <span class="tok-s">"uri"</span>: audio.uri, <span class="tok-s">"mime_type"</span>: audio.mime_type},
@@ -2523,7 +2525,7 @@ f = client.files.upload(file=<span class="tok-s">"aula.mp4"</span>)
 <span class="tok-k">assert</span> f.state == <span class="tok-s">"ACTIVE"</span>, f.state
 
 interaction = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Resuma."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"video"</span>, <span class="tok-s">"uri"</span>: f.uri, <span class="tok-s">"mime_type"</span>: f.mime_type},
@@ -2534,11 +2536,11 @@ interaction = client.interactions.create(
   <!-- 6.9 Cache implícito                                                  -->
   <!-- =================================================================== -->
   <h3 id="gi-cache">6.9 Cache implícito <a class="anchor" href="#gi-cache">¶</a></h3>
-  <p>Na Interactions API o caching é <strong>implícito</strong>: habilitado automaticamente e best-effort, tanto no modo stateful (com <code>previous_interaction_id</code>) quanto no stateless. O mínimo é de <strong>4.096 tokens</strong> de prefixo idêntico no Gemini 3.8 Flash e nos modelos <code>gemini-4-hydrogen</code> e <code>gemini-4-carbon</code> (nos modelos Gemini 4, em multi-turn e loops de agente só se cacheia o request anterior inteiro se o novo request adicionar ≥ 2.050 tokens, contando saída, thoughts e resultados de função; o <code>gemini-3.5-flash-lite</code> não consta na página de caching). Para ter hit, ponha o conteúdo grande e comum (PDF, vídeo, áudio) no início do prompt e a pergunta variável depois. Em hits, os tokens cacheados aparecem em <code>usage.total_cached_tokens</code> e <code>usage.cached_tokens_by_modality</code>; ausência de hit é comportamento possível, não falha de contrato. O cache <em>explícito</em> (<code>client.caches</code>) não existe na Interactions: use o exemplo de <a href="#gemini-generatecontent-only">§5.2</a> (nenhum modelo Gemini 4 tem cache explícito). Fonte: <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">aistudio.google.com/docs/caching</a>, lido em 2026-11-12.</p>
+  <p>Na Interactions API o caching é <strong>implícito</strong>: habilitado automaticamente e best-effort, tanto no modo stateful (com <code>previous_interaction_id</code>) quanto no stateless. O mínimo é de <strong>4.096 tokens</strong> de prefixo idêntico no Gemini 3.8 Flash e nos modelos <code>gemini-4-hydrogen</code> e <code>gemini-4-carbon</code> (nos modelos Gemini 4, em multi-turn e loops de agente só se cacheia o request anterior inteiro se o novo request adicionar ≥ 2.050 tokens, contando saída, thoughts e resultados de função; o <code>gemini-3.5-flash-lite</code> não consta na página de caching; o <code>gemini-helium</code> também só tem cache implícito, mas o mínimo dele não consta nas páginas lidas: UNVERIFIED). Para ter hit, ponha o conteúdo grande e comum (PDF, vídeo, áudio) no início do prompt e a pergunta variável depois. Em hits, os tokens cacheados aparecem em <code>usage.total_cached_tokens</code> e <code>usage.cached_tokens_by_modality</code>; ausência de hit é comportamento possível, não falha de contrato. O cache <em>explícito</em> (<code>client.caches</code>) não existe na Interactions: use o exemplo de <a href="#gemini-generatecontent-only">§5.2</a> (nenhum modelo Gemini 4 tem cache explícito). Fonte: <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">aistudio.google.com/docs/caching</a>, lido em 2026-11-12.</p>
 
   <h4>Exemplo Python — cache implícito via multi-turn</h4>
 <pre><code>i1 = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     input=[
         {<span class="tok-s">"type"</span>: <span class="tok-s">"text"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"Leia este edital."</span>},
         {<span class="tok-s">"type"</span>: <span class="tok-s">"document"</span>, <span class="tok-s">"uri"</span>: edital.uri, <span class="tok-s">"mime_type"</span>: <span class="tok-s">"application/pdf"</span>},
@@ -2547,7 +2549,7 @@ interaction = client.interactions.create(
 <span class="tok-n">print</span>(i1.usage.total_input_tokens, i1.usage.total_cached_tokens)
 <span class="tok-c"># segundo turno: prefixo idêntico cacheado server-side</span>
 i2 = client.interactions.create(
-    model=<span class="tok-s">"gemini-4-hydrogen"</span>,
+    model=<span class="tok-s">"gemini-helium"</span>,
     previous_interaction_id=i1.id,
     input=<span class="tok-s">"Qual o objeto da licitação?"</span>,
 )
@@ -2616,12 +2618,12 @@ i2 = client.interactions.create(
     <table>
       <thead><tr><th>Campo</th><th>Valores</th><th>Notas</th></tr></thead>
       <tbody>
-        <tr><td><code>temperature</code></td><td>float</td><td><span class="badge warn">não defina</span>: o <code>gemini-4-hydrogen</code>, o <code>gemini-4-neon</code> e o <code>gemini-4-carbon</code> ignoram o campo (doc oficial: "ignored if provided"; o <code>gemini-4-argon</code>, depreciado, também) (página <a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, lida em 2026-11-27) e o Antigravity retorna 400.</td></tr>
+        <tr><td><code>temperature</code></td><td>float</td><td><span class="badge warn">não defina</span>: o <code>gemini-4-hydrogen</code>, o <code>gemini-4-neon</code> e o <code>gemini-4-carbon</code> ignoram o campo (doc oficial: "ignored if provided"; o <code>gemini-4-argon</code>, depreciado, também) (página <a href="https://aistudio.google.com/docs/whats-new-gemini-4-carbon" target="_blank" rel="noopener">whats-new-gemini-4-carbon</a>, lida em 2026-11-27) e o Antigravity retorna 400. Para o <code>gemini-helium</code> a página não diz: UNVERIFIED.</td></tr>
         <tr><td><code>top_p</code></td><td>float</td><td>Mesmo caso de <code>temperature</code> (e <code>top_k</code>); <code>candidate_count</code> não é suportado.</td></tr>
         <tr><td><code>seed</code></td><td>int</td><td>Reprodutibilidade.</td></tr>
         <tr><td><code>stop_sequences</code></td><td>string[]</td><td>Gatilhos de parada.</td></tr>
         <tr><td><code>max_output_tokens</code></td><td>int</td><td>Limite de saída.</td></tr>
-        <tr><td><code>thinking_level</code></td><td><code>low</code> | <code>medium</code> (default) | <code>high</code>; <code>minimal</code> é o default do <code>gemini-3.5-flash-lite</code>; <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> também aceitam <code>xhigh</code> e têm default <code>high</code></td><td>No <code>gemini-3.8-flash</code> e nos modelos Gemini 4 <code>minimal</code> retorna erro (página <code>thinking</code>, lida em 2026-11-26).</td></tr>
+        <tr><td><code>thinking_level</code></td><td><code>low</code> | <code>medium</code> (default) | <code>high</code>; <code>minimal</code> é o default do <code>gemini-3.5-flash-lite</code>; <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code> também aceitam <code>xhigh</code> e têm default <code>high</code>; o <code>gemini-helium</code> aceita de <code>minimal</code> a <code>xhigh</code> (default <code>high</code>)</td><td>No <code>gemini-3.8-flash</code> e nos Gemini 4 Carbon, Neon e Hydrogen <code>minimal</code> retorna erro (página <code>thinking</code>, lida em 2026-11-26); o <code>gemini-helium</code> o reintroduz (ficha do modelo, lida em 2026-12-18).</td></tr>
         <tr><td><code>thinking_summaries</code></td><td><code>auto</code> | <code>none</code></td><td>Streaming de <code>thought_summary</code>.</td></tr>
         <tr><td><code>speech_config</code></td><td>lista <code>[{"voice": ...}]</code> ou objeto com <code>speakers</code>/<code>mode</code></td><td>Voz e falantes para TTS (<a href="#gi-audio">§6.7</a>).</td></tr>
         <tr><td><code>tool_choice</code></td><td><code>auto</code> | <code>any</code> | <code>none</code> | <code>validated</code> (ou <code>ToolChoiceConfig</code>)</td><td>Controle de seleção de tool.</td></tr>
@@ -2676,7 +2678,8 @@ response_format = {
       <tbody>
         <tr><td><code>gemini-4-neon</code></td><td>Gemini 4 intermediário, saída só texto — alta frequência</td><td>GA desde 2026-11-18. 1.048.576 tokens de contexto compartilhados entre entrada, thinking e saída / 65.536 de saída síncrona (até 1.048.576 em <em>long decode</em>). Entrada texto/imagem/vídeo/áudio/PDF. Thinking <code>low</code>/<code>medium</code>/<code>high</code> (default)/<code>xhigh</code>; <code>minimal</code> retorna erro. Sem Live API, sem geração de imagem ou áudio, sem cache explícito (só implícito, mín. 4.096 tokens) e sem tier gratuito; <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados. Suporta Interactions, Computer Use, tool retrieval (Preview), Batch, Flex e Priority. US$ 3/15 (cache 0,15); Batch/Flex 1,50/7,50; Priority 5,40/27 (<code>aistudio.google.com/docs/models/gemini-4-neon</code>, lida em 2026-11-26).</td></tr>
         <tr><td><code>genie-4</code></td><td>Mundo interativo em tempo real (vídeo 720p a 24 fps com áudio estéreo), Interactions <code>v1beta</code></td><td>GA desde 2026-11-19; saída de vídeo e áudio por streaming, sessão de até 120 s; US$ 1,50 entrada / US$ 9 texto / US$ 17,50 vídeo por 1M tokens (≈ US$ 0,10/s); sem tier gratuito, Batch, Flex, Priority nem cache. Para vídeo offline de duração fixa use <code>gemini-omni-1.2-flash</code>. Ver <a href="guia_gemini_interactions_api.html#s-genie">guia da Interactions API §18.11</a> (<code>aistudio.google.com/docs/models/genie-4</code>, lida em 2026-11-26).</td></tr>
-        <tr><td><code>gemini-4-hydrogen</code></td><td>Tier Flash do Gemini 4, saída só texto — execução; modelo dos exemplos deste guia</td><td>GA desde 2026-11-12; único ID, sem alias. 1.048.576 tokens de contexto / 65.536 de saída (até 1.048.576 em <em>long decode</em>). Entrada texto/imagem/vídeo/áudio/PDF. Thinking <code>low</code>/<code>medium</code>/<code>high</code> (default)/<code>xhigh</code>; <code>minimal</code> retorna erro. Sem Live API, sem geração de imagem ou áudio e sem cache explícito (só implícito, mín. 4.096 tokens); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados. Suporta Interactions, Computer Use, Batch, Flex e Priority. US$ 1,50/7,50 (cache 0,075); Batch/Flex 0,75/3,75; Priority 2,70/13,50.</td></tr>
+        <tr><td><code>gemini-helium</code></td><td>Tier Flash atual do Gemini, saída só texto — execução; modelo dos exemplos deste guia</td><td>GA desde 2026-12-18; único ID, sem alias; sucede o <code>gemini-4-hydrogen</code>. 1.048.576 tokens de contexto compartilhados entre entrada, thinking e saída / 65.536 de saída (acima disso, <code>background</code> + <code>max_output_tokens</code>). Entrada texto/imagem/vídeo/áudio/documentos. Thinking <code>minimal</code>/<code>low</code>/<code>medium</code>/<code>high</code> (default)/<code>xhigh</code>. Sem Live API, sem geração de imagem ou áudio e sem cache explícito (só implícito; mínimo de tokens: UNVERIFIED). Vídeo: <code>processing</code> omitido vira <code>"auto"</code>. PDF: só imagens de página por padrão (<code>content_layers</code> <code>["page_image", "page_text"]</code> inclui o texto). Suporta Interactions, Computer Use, Batch, Flex e Priority. US$ 1,50/7,50 (cache 0,075); Batch/Flex 0,75/3,75; Priority 2,70/13,50. Fonte: <a href="https://aistudio.google.com/docs/models/gemini-helium" target="_blank" rel="noopener">ficha do modelo</a> e <a href="https://aistudio.google.com/docs/whats-new-gemini-helium" target="_blank" rel="noopener">whats-new</a> (lidas em 2026-12-18).</td></tr>
+        <tr><td><code>gemini-4-hydrogen</code> (geração anterior)</td><td>Tier Flash do Gemini 4, saída só texto — execução; sucedido pelo <code>gemini-helium</code>, segue GA sem desligamento anunciado em 2026-12-18</td><td>GA desde 2026-11-12; único ID, sem alias. 1.048.576 tokens de contexto / 65.536 de saída (até 1.048.576 em <em>long decode</em>). Entrada texto/imagem/vídeo/áudio/PDF. Thinking <code>low</code>/<code>medium</code>/<code>high</code> (default)/<code>xhigh</code>; <code>minimal</code> retorna erro. Sem Live API, sem geração de imagem ou áudio e sem cache explícito (só implícito, mín. 4.096 tokens); <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados. Suporta Interactions, Computer Use, Batch, Flex e Priority. US$ 1,50/7,50 (cache 0,075); Batch/Flex 0,75/3,75; Priority 2,70/13,50.</td></tr>
         <tr><td><code>gemini-4-carbon</code></td><td>Gemini 4, saída só texto — julgamento</td><td>GA desde 2026-11-10; 1.048.576 tokens de contexto / 65.536 de saída (até 1.048.576 em <em>long decode</em>). Entrada texto/imagem/vídeo/áudio/PDF. Thinking <code>low</code>/<code>medium</code> (default)/<code>high</code>; só cache implícito; sem Live API; Computer Use, Batch, Flex e Priority. <code>temperature</code>/<code>top_p</code>/<code>top_k</code> ignorados (<code>aistudio.google.com/docs/whats-new-gemini-4-carbon</code>, lida em 2026-11-27). US$ 4/20 (cache 0,20; o preço introdutório de 2/10 terminou em 2026-11-30); Batch/Flex 2/10; Priority 7,20/36 (preços, lidos em 2026-12-08).</td></tr>
         <tr><td><code>gemini-3.8-flash</code> <span class="pill ok">Stable</span></td><td>Flash 1M, multimodal (geração anterior); usado só no exemplo de cache explícito (§5.2)</td><td>GA desde 2026-09-02; segue Stable (geração anterior), sem data de desligamento. 1.048.576 tokens de entrada / 65.536 de saída; entrada texto/imagem/vídeo/áudio/PDF, saída texto. Thinking <code>low</code>/<code>medium</code> (default)/<code>high</code> (<code>minimal</code> retorna erro). Computer Use; vídeo agentic. US$ 0,75/3,75 até 2026-12-31 (depois 1,50/7,50).</td></tr>
         <tr><td><code>gemini-4-argon</code></td><td>Gemini 4, saída só texto (depreciado)</td><td>GA desde 2026-10-13; depreciado em 2026-12-01. A partir de 2026-12-15 as requisições são roteadas automaticamente para o <code>gemini-4-carbon</code>, pelas tarifas do Carbon (US$ 4/20), com o mesmo schema e os mesmos limites; o Carbon pode gastar mais tokens de thinking: revise <code>thinking_level</code>, <code>max_output_tokens</code> e timeouts antes dessa data (<code>ai.google.dev/gemini-api/docs/deprecations</code>, lida em 2026-12-08). Use o <code>gemini-4-carbon</code>.</td></tr>
@@ -2692,7 +2695,7 @@ response_format = {
       </tbody>
     </table>
   </div>
-  <p><strong>Live API</strong> é uma superfície WebSocket separada: o <code>gemini-4-live</code> (GA 2026-12-02, que substitui <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>) não aparece na lista de modelos suportados pela Interactions; os modelos Gemini 4 de texto também não têm Live API. <strong>Computer Use</strong> (GA desde 2026-10-30, na Interactions e no <code>generateContent</code>) usa a tool <code>computer_use</code> com <code>gemini-4-hydrogen</code>, <code>gemini-4-neon</code>, <code>gemini-4-carbon</code>, <code>gemini-3.8-flash</code> ou <code>gemini-3.5-flash-lite</code> (a página <code>computer-use</code>, lida em 2026-12-08, lista ainda o <code>gemini-4-argon</code> depreciado). Os agentes (<code>deep-research-preview-04-2026</code>, <code>deep-research-max-preview-04-2026</code>, <code>antigravity-preview-09-2026</code>) estão em <a href="#gi-tools">§6.10</a>.</p>
+  <p><strong>Live API</strong> é uma superfície WebSocket separada: o <code>gemini-4-live</code> (GA 2026-12-02, que substitui <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>) não aparece na lista de modelos suportados pela Interactions; os modelos Gemini 4 de texto e o <code>gemini-helium</code> também não têm Live API. <strong>Computer Use</strong> (GA desde 2026-10-30, na Interactions e no <code>generateContent</code>) usa a tool <code>computer_use</code> com <code>gemini-helium</code> (a ficha do modelo lista Computer Use como suportado, lida em 2026-12-18), <code>gemini-4-hydrogen</code>, <code>gemini-4-neon</code>, <code>gemini-4-carbon</code>, <code>gemini-3.8-flash</code> ou <code>gemini-3.5-flash-lite</code> (a página <code>computer-use</code>, lida em 2026-12-08, lista ainda o <code>gemini-4-argon</code> depreciado). Os agentes (<code>deep-research-preview-04-2026</code>, <code>deep-research-max-preview-04-2026</code>, <code>antigravity-preview-09-2026</code>) estão em <a href="#gi-tools">§6.10</a>.</p>
 
   <!-- =================================================================== -->
   <!-- 6.13 Limitações & gotchas                                            -->
@@ -2722,7 +2725,7 @@ response_format = {
     <li><code>tools</code>, <code>system_instruction</code> e <code>generation_config</code> são por interação: reenvie a cada turno, inclusive ao devolver <code>function_result</code>.</li>
     <li>Em streaming, o <code>interaction.completed</code> traz <code>usage</code> mas <strong>não</strong> traz <code>steps</code>; reconstrua pelos deltas ou faça <code>GET /interactions/{id}</code>. Argumentos de function_call chegam em <code>delta.partial_arguments</code> (<code>delta.type == "arguments"</code>): acumule antes do <code>json.loads()</code>.</li>
     <li><code>thought_signature</code> é opaco — não parseie. Em modo stateless devolva os steps de pensamento e de <code>processing_*</code> intactos.</li>
-    <li>Thinking: no <code>gemini-3.8-flash</code> e nos modelos Gemini 4 (incluindo <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>) <code>minimal</code> retorna erro; não defina <code>temperature</code>/<code>top_p</code>/<code>top_k</code>.</li>
+    <li>Thinking: no <code>gemini-3.8-flash</code> e nos modelos Gemini 4 (incluindo <code>gemini-4-hydrogen</code> e <code>gemini-4-neon</code>) <code>minimal</code> retorna erro, mas o <code>gemini-helium</code> o aceita; não defina <code>temperature</code>/<code>top_p</code>/<code>top_k</code>.</li>
     <li>MCP remoto em Gemini 3: a overview diz não suportado ("coming soon") e a página de function calling documenta <code>mcp_server</code> — <span class="unverified">UNVERIFIED</span>; teste antes de usar.</li>
     <li>ZDR e retenção (<code>store=false</code>, cache implícito, Files API): <a href="#cmp-coding-zdr">§3.11.1</a>.</li>
   </ul>
@@ -3500,7 +3503,7 @@ client.vector_stores.files.create(vector_store_id=vs.id, file_id=up.id)
 
 # 2) Perguntar com a tool file_search; include devolve os trechos recuperados
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{"type": "file_search", "vector_store_ids": [vs.id]}],
     include=["file_search_call.results"],
     input="Quais cláusulas tratam de rescisão? Cite o trecho.",
@@ -3521,9 +3524,11 @@ client = genai.Client()
 
 f = client.files.upload(file="manual.pdf")  # PDF: até 50 MB
 interaction = client.interactions.create(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     input=[
-        {"type": "document", "uri": f.uri, "mime_type": "application/pdf"},
+        {"type": "document", "uri": f.uri, "mime_type": "application/pdf",
+         "processing": {"type": "static",
+                        "page_options": {"content_layers": ["page_image", "page_text"]}}},
         {"type": "text", "text": "Quais cláusulas tratam de rescisão? "
                                  "Responda citando o nº da página e o trecho literal entre aspas."},
     ],
@@ -3568,7 +3573,7 @@ for block in msg.content:
 client = OpenAI()
 up = client.files.create(file=open("vendas.xlsx", "rb"), purpose="user_data")
 resp = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     tools=[{"type": "code_interpreter",
             "container": {"type": "auto", "memory_limit": "4g", "file_ids": [up.id]}}],
     input="Faça pivot de vendas por região e gere PNG do gráfico.",
@@ -3583,7 +3588,7 @@ resp = client.responses.create(
 client = genai.Client()
 f = client.files.upload(file="vendas.xlsx")
 interaction = client.interactions.create(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     input=[
         {"type": "document", "uri": f.uri,
          "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
@@ -3622,7 +3627,7 @@ msg = client.messages.create(
 <pre><code class="language-python"># OpenAI — tool image_generation na Responses, com GPT Image 2.5 (ver §4.2)
 from openai import OpenAI
 c = OpenAI()
-r = c.responses.create(model="gpt-6.2-astra",
+r = c.responses.create(model="gpt-6.3-astra",
     tools=[{"type": "image_generation", "model": "gpt-image-2.5-flare"}],
     input="Capa: paisagem futurista, neon ciano.",
 )
@@ -3650,14 +3655,14 @@ mande o resultado à Claude apenas para revisão/descrição.
 
 <pre><code class="language-jsonl"># OpenAI Batch API — JSONL, /v1/responses, conclusão em até 24h
 {"custom_id":"doc-001","method":"POST","url":"/v1/responses",
- "body":{"model":"gpt-6.2-astra","input":[{"role":"user","content":[
+ "body":{"model":"gpt-6.3-astra","input":[{"role":"user","content":[
    {"type":"input_file","file_id":"file-abc1"},
    {"type":"input_text","text":"Classifique em [contrato, fatura, outro]."}]}]}}
 {"custom_id":"doc-002", ...}
 # client.batches.create(input_file_id=..., endpoint="/v1/responses", completion_window="24h")
 </code></pre>
 <pre><code class="language-python"># Gemini Batch (50 % off): sem equivalente na Interactions API; só no generateContent (§5.2)
-# client.batches.create(model="gemini-4-hydrogen", src=[...], config={"display_name": "classify-docs"})
+# client.batches.create(model="gemini-helium", src=[...], config={"display_name": "classify-docs"})
 </code></pre>
 <pre><code class="language-python"># Anthropic Message Batches — até 100k requests, 24h, 50 % off
 import anthropic
@@ -3771,7 +3776,7 @@ batch = client.messages.batches.create(requests=requests)
     <section id="sources" aria-labelledby="h-sources">
       <h2 id="h-sources">10. Fontes &amp; verificação <a class="anchor" href="#sources">¶</a></h2>
       <p style="margin:0 0 14px;color:var(--c-fg-muted)">
-        Em <strong>2026-12-08</strong> foram reconferidos os modelos e preços Gemini (Gemini 4, <code>gemini-4-live</code>, Nano Banana 3, TTS, depreciação do <code>gemini-4-argon</code>, <code>lyria-3.5</code>) e as versões dos SDKs <code>google-genai</code>, <code>openai</code> e <code>anthropic</code> nas páginas oficiais e nos registries; as seções da OpenAI e da Anthropic (IDs de modelo, preços, limites) não foram relidas nessa data e seguem como abaixo. IDs de modelo e preços da OpenAI (GPT-6.2 Astra/Sol), IDs de modelo Anthropic e Gemini, preços Gemini e versões de SDK haviam sido reconferidos nas páginas oficiais e nos registries em <strong>2026-11-17</strong>; o <code>gpt-live-1.1</code>, o cache explícito, os preços e reajustes de 2027-01-01 do Flash TTS, a lista de modelos do Computer Use e o tratamento de <code>temperature</code> no <code>gemini-4-carbon</code> foram reconferidos em <strong>2026-11-27</strong>; limites de request, cache e deprecações seguem como reconferidos em <strong>2026-11-12</strong>; as demais seções seguem como lidas em <strong>2026-10-24</strong> (cada fonte datada no texto mantém a sua data). Itens marcados
+        Em <strong>2026-12-18</strong> foram relidos a ficha do <code>gemini-helium</code>, a ficha do <code>gpt-live-1.2</code> (modalidades, endpoint <code>v1/live/sessions</code> e preços por minuto; janela de contexto e snapshot não constam da ficha: <span class="unverified">UNVERIFIED</span>) e as versões dos SDKs <code>openai</code>, <code>anthropic</code> e <code>google-genai</code> nos registries. Em <strong>2026-12-08</strong> foram reconferidos os modelos e preços Gemini (Gemini 4, <code>gemini-4-live</code>, Nano Banana 3, TTS, depreciação do <code>gemini-4-argon</code>, <code>lyria-3.5</code>) nas páginas oficiais; as seções da OpenAI e da Anthropic (IDs de modelo, preços, limites), salvo o que está dito acima, não foram relidas nessa data e seguem como abaixo. IDs de modelo e preços da OpenAI (GPT-6.2 Astra/Sol), IDs de modelo Anthropic e Gemini, preços Gemini e versões de SDK haviam sido reconferidos nas páginas oficiais e nos registries em <strong>2026-11-17</strong>; o cache explícito, os preços e reajustes de 2027-01-01 do Flash TTS, a lista de modelos do Computer Use e o tratamento de <code>temperature</code> no <code>gemini-4-carbon</code> foram reconferidos em <strong>2026-11-27</strong>; limites de request, cache e deprecações seguem como reconferidos em <strong>2026-11-12</strong>; as demais seções seguem como lidas em <strong>2026-10-24</strong> (cada fonte datada no texto mantém a sua data). Itens marcados
         <span class="unverified">UNVERIFIED</span> não foram confirmados: valem como notas de pesquisa até a fonte oficial os documentar.
       </p>
 
@@ -3779,7 +3784,7 @@ batch = client.messages.batches.create(requests=requests)
       <ul>
         <li><a href="https://developers.openai.com/api/docs/guides/images-vision" target="_blank" rel="noopener">Images and vision</a> · <a href="https://developers.openai.com/api/docs/guides/file-inputs" target="_blank" rel="noopener">File inputs</a> · <a href="https://developers.openai.com/api/docs/guides/image-generation" target="_blank" rel="noopener">Image generation</a></li>
         <li><a href="https://developers.openai.com/api/docs/guides/speech-to-text" target="_blank" rel="noopener">Speech to text</a> · <a href="https://developers.openai.com/api/docs/guides/realtime-transcription" target="_blank" rel="noopener">Realtime transcription</a> · <a href="https://developers.openai.com/api/docs/guides/realtime-conversations" target="_blank" rel="noopener">Realtime conversations</a> · <a href="https://developers.openai.com/api/docs/guides/text-to-speech" target="_blank" rel="noopener">Text to speech</a></li>
-        <li><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra" target="_blank" rel="noopener">GPT-6.2 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol" target="_blank" rel="noopener">GPT-6.2 Sol</a> · <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1" target="_blank" rel="noopener">GPT-Live 1.1</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-astra" target="_blank" rel="noopener">GPT-6 Astra (tabela de sizing de imagem)</a> · <a href="https://developers.openai.com/api/docs/models/gpt-transcribe" target="_blank" rel="noopener">gpt-transcribe</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.5-flare" target="_blank" rel="noopener">GPT Image 2.5 Flare</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst" target="_blank" rel="noopener">GPT Image 2.6 Sunburst</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.6-flare" target="_blank" rel="noopener">GPT Image 2.6 Flare</a></li>
+        <li><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra" target="_blank" rel="noopener">GPT-6.2 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol" target="_blank" rel="noopener">GPT-6.2 Sol</a> · <a href="https://developers.openai.com/api/docs/models/gpt-live-1.2" target="_blank" rel="noopener">GPT-Live 1.2</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-astra" target="_blank" rel="noopener">GPT-6 Astra (tabela de sizing de imagem)</a> · <a href="https://developers.openai.com/api/docs/models/gpt-transcribe" target="_blank" rel="noopener">gpt-transcribe</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.5-flare" target="_blank" rel="noopener">GPT Image 2.5 Flare</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst" target="_blank" rel="noopener">GPT Image 2.6 Sunburst</a> · <a href="https://developers.openai.com/api/docs/models/gpt-image-2.6-flare" target="_blank" rel="noopener">GPT Image 2.6 Flare</a></li>
         <li><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">Latest model guide</a> · <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">Pricing</a> · <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">Deprecations</a> · <a href="https://developers.openai.com/api/docs/changelog" target="_blank" rel="noopener">Changelog</a></li>
       </ul>
 
@@ -3788,7 +3793,7 @@ batch = client.messages.batches.create(requests=requests)
         <li><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">Interactions API</a> · <a href="https://ai.google.dev/gemini-api/docs/image-understanding" target="_blank" rel="noopener">Image understanding</a> · <a href="https://ai.google.dev/gemini-api/docs/media-resolution" target="_blank" rel="noopener">Media resolution</a> · <a href="https://ai.google.dev/gemini-api/docs/document-processing" target="_blank" rel="noopener">Document processing</a> · <a href="https://ai.google.dev/gemini-api/docs/file-input-methods" target="_blank" rel="noopener">File input methods</a></li>
         <li><a href="https://ai.google.dev/gemini-api/docs/video-understanding" target="_blank" rel="noopener">Video understanding</a> · <a href="https://ai.google.dev/gemini-api/docs/audio" target="_blank" rel="noopener">Audio understanding</a> · <a href="https://ai.google.dev/gemini-api/docs/transcribe" target="_blank" rel="noopener">Speech-to-text</a> · <a href="https://ai.google.dev/gemini-api/docs/speech-generation" target="_blank" rel="noopener">Speech generation</a> · <a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">Image generation</a></li>
         <li><a href="https://ai.google.dev/gemini-api/docs/function-calling" target="_blank" rel="noopener">Function calling</a> · <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Models</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Pricing</a> · <a href="https://ai.google.dev/gemini-api/docs/deprecations" target="_blank" rel="noopener">Deprecations</a> · <a href="https://ai.google.dev/gemini-api/docs/changelog" target="_blank" rel="noopener">Changelog</a></li>
-        <li><a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen" target="_blank" rel="noopener">gemini-4-hydrogen</a> · <a href="https://aistudio.google.com/docs/models/gemini-4-carbon" target="_blank" rel="noopener">gemini-4-carbon</a> · <a href="https://ai.google.dev/gemini-api/docs/models/gemini-4-live" target="_blank" rel="noopener">gemini-4-live</a> · <a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3" target="_blank" rel="noopener">gemini-nano-banana-3</a> · <a href="https://aistudio.google.com/docs/omni" target="_blank" rel="noopener">Omni</a> · <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">Caching</a> · <a href="https://aistudio.google.com/docs/api-versions" target="_blank" rel="noopener">API versions</a></li>
+        <li><a href="https://aistudio.google.com/docs/models/gemini-helium" target="_blank" rel="noopener">gemini-helium</a> · <a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen" target="_blank" rel="noopener">gemini-4-hydrogen</a> · <a href="https://aistudio.google.com/docs/models/gemini-4-carbon" target="_blank" rel="noopener">gemini-4-carbon</a> · <a href="https://ai.google.dev/gemini-api/docs/models/gemini-4-live" target="_blank" rel="noopener">gemini-4-live</a> · <a href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3" target="_blank" rel="noopener">gemini-nano-banana-3</a> · <a href="https://aistudio.google.com/docs/omni" target="_blank" rel="noopener">Omni</a> · <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">Caching</a> · <a href="https://aistudio.google.com/docs/api-versions" target="_blank" rel="noopener">API versions</a></li>
       </ul>
 
       <h3 id="src-anthropic" class="anthropic">10.3 Anthropic — <code>platform.claude.com</code> <a class="anchor" href="#src-anthropic">¶</a></h3>

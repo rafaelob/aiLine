@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Guia independente de gerenciamento manual de contexto, orçamento por fatias, snapshots cumulativos e compactação para orquestrações de IA.">
-  <meta name="ai-summary" content="Defina um teto operacional X abaixo da janela do modelo, subtraia reservas de saída e margem, divida o input em fatias, compacte por estágios auditáveis, persista snapshots cumulativos sem apagar originais e preserve ledger próprio, tool pairs, anexos por retrieval, estado selado de provedor, microconversas e privacidade. Cache não é estado; compaction server-side exige reconciliação de uso e retenção. Anthropic tem duas mecânicas de compactação server-side (threshold e on-demand, ambas beta); a OpenAI tem compaction automática e /responses/compact. Verificado em 2026-12-08.">
-  <meta name="last-checked" content="2026-12-08">
+  <meta name="ai-summary" content="Defina um teto operacional X abaixo da janela do modelo, subtraia reservas de saída e margem, divida o input em fatias, compacte por estágios auditáveis, persista snapshots cumulativos sem apagar originais e preserve ledger próprio, tool pairs, anexos por retrieval, estado selado de provedor, microconversas e privacidade. Cache não é estado; compaction server-side exige reconciliação de uso e retenção. Anthropic tem duas mecânicas de compactação server-side (threshold e on-demand, ambas beta); a OpenAI tem compaction automática e /responses/compact. Verificado em 2026-12-18 (modelo Gemini) e 2026-12-08 (demais fatos).">
+  <meta name="last-checked" content="2026-12-18">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230b6b5f'/%3E%3Cpath d='M14 35h36v8H14zM14 21h24v8H14z' fill='white'/%3E%3C/svg%3E">
   <title>Guia SOTA de Contexto e Compactação para Orquestrações de IA</title>
   <script type="application/ld+json">
@@ -625,7 +625,7 @@
     <main>
       <article>
         <section id="para-agentes" data-section="agent-summary">
-          <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+          <h2>Resumo para agentes (verificado 2026-12-18 para o modelo Gemini; demais fatos: 2026-12-08)</h2>
 
           <h3>Use este guia quando</h3>
           <ul>
@@ -661,8 +661,8 @@
               <tr><td>Compaction Anthropic</td><td>on-demand beta compact-2026-09-04; threshold beta compact-2026-01-12</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand" target="_blank" rel="noopener">compaction-on-demand</a></td></tr>
               <tr><td>Compaction OpenAI</td><td>context_management automático; POST /responses/compact; exemplos oficiais do modo manual com gpt-6.2-astra</td><td><a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">guides/compaction</a></td></tr>
               <tr><td>Cache OpenAI</td><td>prompt_cache_options.ttl 30m ou 12h; escrita 1,25x (30m) / 2,5x (12h)</td><td><a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">guides/prompt-caching</a></td></tr>
-              <tr><td>Gemini</td><td>gemini-4-carbon, gemini-4-hydrogen e gemini-4-neon (gemini-4-argon depreciado: a partir de 2026-12-15 é roteado ao Carbon); Interactions API GA (junho de 2026); só cache implícito, com mínimo de 4.096 tokens nos modelos Gemini 4 (cache explícito não existe na Interactions API nem nos Gemini 4; <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">caching</a>, lido 2026-12-08)</td><td><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a></td></tr>
-              <tr><td>SDKs Python</td><td>anthropic 2.18.0, openai 3.66.0, google-genai 3.8.0</td><td><a href="https://pypi.org/project/anthropic/" target="_blank" rel="noopener">pypi.org</a></td></tr>
+              <tr><td>Gemini</td><td>gemini-helium, gemini-4-carbon, gemini-4-neon e gemini-4-hydrogen (geração anterior) (gemini-4-argon depreciado: a partir de 2026-12-15 é roteado ao Carbon); Interactions API GA (junho de 2026); só cache implícito, com mínimo de 4.096 tokens nos modelos Gemini 4 (no gemini-helium o mínimo não consta nas páginas lidas: UNVERIFIED; cache explícito não existe na Interactions API nem nos Gemini 4; <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">caching</a>, lido 2026-12-08)</td><td><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">interactions-overview</a></td></tr>
+              <tr><td>SDKs Python</td><td>anthropic 2.23.0, openai 3.74.0, google-genai 3.12.0</td><td><a href="https://pypi.org/project/anthropic/" target="_blank" rel="noopener">pypi.org</a></td></tr>
             </tbody>
           </table></div>
 
@@ -1174,7 +1174,7 @@ while keep_going:
           <pre><code>long_input_items_array = [...]  # janela completa de turnos anteriores
 
 compacted = client.responses.compact(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=long_input_items_array,
 )
 
@@ -1188,7 +1188,7 @@ next_input = [
 ]
 
 next_response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=next_input,
     store=False,  # mantém o fluxo compatível com ZDR
 )</code></pre>
@@ -1235,7 +1235,7 @@ next_response = client.responses.create(
           <div class="callout" data-fact="fontes oficiais openai server side compaction guia dedicado deployment checklist e api reference responses compact">
             <strong>Fontes oficiais</strong>
             OpenAI — guia dedicado <a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener"><code>developers.openai.com/api/docs/guides/compaction</code></a>; <a href="https://developers.openai.com/api/docs/guides/deployment-checklist#leverage-compaction" target="_blank" rel="noopener"><code>developers.openai.com/api/docs/guides/deployment-checklist</code></a> (seção "Leverage compaction"); referência <a href="https://developers.openai.com/api/docs/api-reference/responses/compact" target="_blank" rel="noopener"><code>developers.openai.com/api/docs/api-reference/responses/compact</code></a>. Em 2026-11-27 todos os exemplos oficiais (modo automático, <code>compaction_trigger</code> e endpoint manual) usam <code>gpt-6.2-astra</code>; os exemplos deste guia usam <code>gpt-6.2-sol</code> no modo automático e <code>gpt-6.2-astra</code> no manual. A documentação não restringe o modo automático por modelo. Restrições: o <code>/responses/compact</code> não é suportado com multi-agent e rejeita históricos que contenham itens <code>configuration_update</code> (guia compaction: retire os updates antes, guarde o último <code>reasoning.effort</code> e <code>text.format</code> e anexe um único <code>configuration_update</code> novo depois da janela devolvida). Na compaction automática os updates anteriores são aceitos e a API emite um novo logo após o item <code>compaction</code>; no <code>compaction_trigger</code> a API não emite esse item novo e é o cliente que anexa o seu antes da próxima mensagem. O <code>compaction_trigger</code> também não carrega declarações <code>additional_tools</code> anteriores. Sobre a compaction automática, vale o guia dedicado (lido 2026-11-27), que aceita os updates; o trecho "Leverage compaction" do deployment-checklist não foi relido: UNVERIFIED.
-            <br>GPT-6.2 (lido 2026-11-17): reasoning items são descartados quando o prefixo é editado (ver <a href="https://developers.openai.com/api/docs/guides/keep-prefix-unchanged" target="_blank" rel="noopener">keep-prefix-unchanged</a>), o que degrada o raciocínio herdado: compactar com o endpoint ou com o item oficial preserva o estado, editar o histórico à mão não. O cache aceita <code>prompt_cache_options.ttl</code> (<code>30m</code> ou <code>12h</code>) e a leitura de cache custa 0,05× no 6.2 Astra/Sol; os preços por modelo estão na <a href="guia_openai_modelos.html#s-catalogo">tabela de preços de guia_openai_modelos.html</a>.
+            <br>GPT-6.2 (lido 2026-11-17): reasoning items são descartados quando o prefixo é editado (ver <a href="https://developers.openai.com/api/docs/guides/keep-prefix-unchanged" target="_blank" rel="noopener">keep-prefix-unchanged</a>), o que degrada o raciocínio herdado: compactar com o endpoint ou com o item oficial preserva o estado, editar o histórico à mão não. O cache aceita <code>prompt_cache_options.ttl</code> (<code>30m</code> ou <code>12h</code>) e a leitura de cache custa 0,05× no 6.3 Astra e no 6.2 Astra/Sol; os preços por modelo estão na <a href="guia_openai_modelos.html#s-catalogo">tabela de preços de guia_openai_modelos.html</a>.
           </div>
         </section>
 
