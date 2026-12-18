@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guia LangGraph — Referência completa (Python)</title>
-<meta name="description" content="Guia técnico do LangGraph 1.2.25 em Python: StateGraph, nodes, edges, Send, Command, persistência (checkpointers), human-in-the-loop, streaming v3, memória, multi-agent (supervisor via tools), time travel, durable execution, Functional API e LangSmith Agent Server. Verificado em 2026-12-08." />
-<meta name="last-checked" content="2026-12-08" />
+<meta name="description" content="Guia técnico do LangGraph 1.3.5 em Python: StateGraph, nodes, edges, Send, Command, persistência (checkpointers), human-in-the-loop, streaming com modos de stream, memória, multi-agent (supervisor via tools), time travel, durable execution, Functional API e LangSmith Agent Server. Verificado em 2026-12-18 (pacotes, modelos e streaming) e 2026-12-08 (advisories)." />
+<meta name="last-checked" content="2026-12-18" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -266,8 +266,8 @@
   <div class="header-row">
     <div class="brand">Guia LangGraph <small>Python — Referência completa</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
-      <span class="badge lc">langgraph 1.2.25</span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-18</strong></span>
+      <span class="badge lc">langgraph 1.3.5</span>
       <span class="badge info">Python</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
     </div>
@@ -388,18 +388,18 @@
         construir agentes <em>stateful</em>, durables e de longa duração.
         Cobre <code>StateGraph</code>, <code>Send</code>, <code>Command</code>,
         persistência (checkpointers SQLite/Postgres/Redis), human-in-the-loop,
-        streaming v3, memória curta e longa, multi-agent (supervisor via tools), time
+        streaming com modos de stream, memória curta e longa, multi-agent (supervisor via tools), time
         travel, durable execution e a Functional API.
       </p>
       <div class="hero-meta">
         <span class="badge lc">langgraph</span>
-        <span class="badge info">Python 3.10+ (langgraph) · 3.11+ (langchain 1.5)</span>
-        <span class="badge ok">Verificado em 2026-12-08</span>
+        <span class="badge info">Python 3.11+ (langgraph 1.3 e langchain 1.7)</span>
+        <span class="badge ok">Verificado em 2026-12-18 (pacotes, modelos e streaming); advisories em 2026-12-08</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-18 para pacotes, modelos e streaming; advisories e demais fatos: 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -421,7 +421,7 @@
         <li>Grafo próprio: <code>StateGraph</code> + reducers; roteamento e atualização no mesmo passo com <code>Command</code>; fan-out com <code>Send</code> (importe de <code>langgraph.types</code>); multi-agente = supervisor com subagentes em <code>@tool</code> e handoff com <code>Command(goto=..., graph=Command.PARENT, update=...)</code> (<a href="#s-multi-agent">§24</a>).</li>
         <li>Persistência: sempre um checkpointer e um <code>thread_id</code>; produção em <code>PostgresSaver</code>; <code>interrupt()</code> + <code>Command(resume=)</code> para aprovação humana. Não envolva <code>interrupt()</code> em <code>try/except Exception</code>; efeitos antes do <code>interrupt()</code> reexecutam no resume; <code>interrupt_before</code>/<code>interrupt_after</code> são breakpoints de debug (<a href="#s-hitl">§19</a>). Desde a 1.2.20, cada <code>interrupt()</code> de uma task recebe seu próprio ID e existe um modo de resume estrito (opt-in) que recusa respostas obsoletas de interrupt: chave <code>configurable</code> privada no <code>langgraph</code> e parâmetro <code>strict_resume</code> em <code>client.runs.create/stream/wait</code> do <code>langgraph-sdk</code> 0.4.14+ (<a href="#s-hitl-strict">§19</a>). Pickle no checkpointer é opt-in: não habilite com dados não confiáveis.</li>
         <li>Timeouts por nó só valem em nós assíncronos; <code>NodeTimeoutError</code> herda de <code>Exception</code> e a RetryPolicy padrão o repete (<a href="#s-cache-retry-timeout">§15</a>).</li>
-        <li>Streaming: <code>stream_events(..., version="v3")</code> é o driver recomendado em código novo pela documentação do LangGraph, mas o status é contraditório entre fontes (<code>langchain-core</code> 1.8.5 o descreve como depreciado, só em docstring; o <code>langgraph</code> 1.2.25 o mantém beta; veja o aviso em <a href="#s-streaming">§17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code>.</li>
+        <li>Streaming: <code>stream_events(..., version="v3")</code> está depreciado na documentação oficial (langgraph 1.3.3 e langchain 1.7.0): em código novo use <code>stream()</code> com modos de stream (veja o aviso em <a href="#s-streaming">§17</a>); <code>stream</code>/<code>invoke</code> usam <code>version="v2"</code>.</li>
         <li>OpenAI via LangChain: <code>ChatOpenAI(..., use_responses_api=True)</code>; Anthropic: <code>ChatAnthropic</code>; Gemini: <code>ChatGoogleGenerativeAI</code> (usa <code>generateContent</code>; a página de integração não documenta Interactions, então para Interactions use <code>google-genai</code> direto). Claude Opus 5.5: não force <code>tool_choice</code> (inclui <code>response_format=ToolStrategy(...)</code>) nem passe <code>thinking={"type": "disabled"}</code> (<code>400</code>; issue <a href="https://github.com/langchain-ai/langchain/issues/40777" target="_blank" rel="noopener">#40777</a> segue aberta).</li>
         <li>Tools MCP: <code>pip install "langchain[mcp]"</code> e <code>langchain.mcp.MCPAdapter</code> (beta; só tools; uma <code>target</code> string precisa ser URL http(s), servidor local = <code>Path("server.py")</code>); em JS, <code>@langchain/mcp-adapters</code>.</li>
         <li>Agent Server: <code>multitask_strategy</code> padrão é <code>enqueue</code>; <code>on_disconnect</code> padrão é <code>continue</code> (<a href="#s-threads-runs">§30</a>).</li>
@@ -432,13 +432,13 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Item</th><th>Valor (2026-12-08)</th><th>Fonte</th></tr></thead>
         <tbody>
-          <tr><td><code>langgraph</code></td><td><code>1.2.25</code> (Python 3.10+; linha 1.x)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>langchain</code> · <code>langchain-core</code></td><td><code>1.5.2</code> · <code>1.9.2</code> (exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langchain/" target="_blank" rel="noopener">PyPI</a> · <a href="https://docs.langchain.com/oss/python/langchain/install" target="_blank" rel="noopener">docs · install</a></td></tr>
-          <tr><td><code>langchain-openai</code> · <code>-anthropic</code> · <code>-google-genai</code></td><td><code>1.8.8</code> (Python 3.11+) · <code>1.9.0</code> · <code>4.6.0</code></td><td><a href="https://pypi.org/project/langchain-openai/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/langchain-ai/langchain-google/releases/tag/libs%2Fgenai%2Fv4.6.0" target="_blank" rel="noopener">langchain-google-genai 4.6.0</a> (lido em 2026-12-08)</td></tr>
-          <tr><td><code>langgraph-checkpoint</code> · <code>-postgres</code> · <code>-sqlite</code></td><td><code>4.3.2</code> · <code>3.2.1</code> · <code>3.1.3</code></td><td><a href="https://pypi.org/project/langgraph-checkpoint/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>langgraph-sdk</code> · <code>-cli</code> · <code>-api</code></td><td><code>0.4.14</code> · <code>0.5.0</code> · <code>0.19.3</code></td><td><a href="https://pypi.org/project/langgraph-cli/" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.7.7</code> · <code>1.6.11</code> · <code>1.5.3</code>; MCP em JS: <code>@langchain/mcp-adapters</code> <code>2.0.3</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
-          <tr><td>Modelos nos exemplos</td><td><code>gpt-6.2-sol</code> · <code>gpt-6-luna</code> · <code>claude-sonnet-5-5</code> (retirada não antes de 2027-09-28) · <code>gemini-4-hydrogen</code>; string provider:model; Google: <code>google_genai:gemini-4-hydrogen</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Anthropic</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Google</a> (lido em 2026-12-08)</td></tr>
+          <tr><td><code>langgraph</code></td><td><code>1.3.5</code> (Python 3.11+; linha 1.x)</td><td><a href="https://pypi.org/project/langgraph/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>langchain</code> · <code>langchain-core</code></td><td><code>1.7.0</code> · <code>1.9.5</code> (exigem Python 3.11+)</td><td><a href="https://pypi.org/project/langchain/" target="_blank" rel="noopener">PyPI</a> · <a href="https://docs.langchain.com/oss/python/langchain/install" target="_blank" rel="noopener">docs · install</a></td></tr>
+          <tr><td><code>langchain-openai</code> · <code>-anthropic</code> · <code>-google-genai</code></td><td><code>1.8.11</code> (Python 3.11+) · <code>1.9.1</code> · <code>4.6.0</code></td><td><a href="https://pypi.org/project/langchain-openai/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/langchain-ai/langchain-google/releases/tag/libs%2Fgenai%2Fv4.6.0" target="_blank" rel="noopener">langchain-google-genai 4.6.0</a> (lido em 2026-12-08)</td></tr>
+          <tr><td><code>langgraph-checkpoint</code> · <code>-postgres</code> · <code>-sqlite</code></td><td><code>4.4.1</code> · <code>3.3.0</code> · <code>3.2.0</code></td><td><a href="https://pypi.org/project/langgraph-checkpoint/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>langgraph-sdk</code> · <code>-cli</code> · <code>-api</code></td><td><code>0.4.17</code> · <code>0.5.2</code> · <code>0.20.4</code></td><td><a href="https://pypi.org/project/langgraph-cli/" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td><code>@langchain/langgraph</code> · <code>langchain</code> · <code>@langchain/core</code> (npm)</td><td><code>1.8.1</code> · <code>1.6.13</code> · <code>1.5.6</code>; MCP em JS: <code>@langchain/mcp-adapters</code> <code>2.0.3</code></td><td><a href="https://www.npmjs.com/package/@langchain/langgraph" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td>Modelos nos exemplos</td><td><code>gpt-6.2-sol</code> · <code>gpt-6-luna</code> · <code>claude-sonnet-5-5</code> (retirada não antes de 2027-09-28) · <code>gemini-helium</code>; string provider:model; Google: <code>google_genai:gemini-helium</code> (o <code>langchain-google-genai</code> não o nomeia em 2026-12-18: a busca de código em <code>langchain-ai/langchain-google</code> não o encontrou, então o uso via LangChain é UNVERIFIED)</td><td><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Anthropic</a> · <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Google</a> (lido em 2026-12-08)</td></tr>
           <tr><td>Deploy</td><td>LangSmith Agent Server: Cloud (Plus+), Hybrid, Self-Hosted com control plane (Enterprise), Standalone; <code>langgraph deploy</code> está em beta (<a href="#s-cli">§28.4</a>)</td><td><a href="https://docs.langchain.com/langsmith/deploy-overview" target="_blank" rel="noopener">docs · deploy-overview</a> (lido em 2026-11-27)</td></tr>
         </tbody>
       </table></div>
@@ -449,7 +449,7 @@
       <h3>Mapa de seções</h3>
       <ul>
         <li><a href="#sobre">#sobre</a> — escopo do guia e da linha 1.2 · <a href="#fontes-oficiais">#fontes-oficiais</a> — fontes oficiais e data de verificação.</li>
-        <li><a href="#part-a-divider">#part-a-divider</a> — Parte A (conceitos): <a href="#s-intro">#s-intro</a> visão geral · <a href="#s-install">#s-install</a> instalação, pisos de segurança, modelos · <a href="#s-modelo">#s-modelo</a> modelo conceitual · <a href="#s-stategraph">#s-stategraph</a> · <a href="#s-state">#s-state</a> schemas · <a href="#s-reducers">#s-reducers</a> · <a href="#s-messagesstate">#s-messagesstate</a> · <a href="#s-nodes">#s-nodes</a> · <a href="#s-edges">#s-edges</a> · <a href="#s-send">#s-send</a> map-reduce · <a href="#s-command">#s-command</a> roteamento + update · <a href="#s-runtime">#s-runtime</a> runtime e context · <a href="#s-subgraphs">#s-subgraphs</a> · <a href="#s-recursion">#s-recursion</a> · <a href="#s-cache-retry-timeout">#s-cache-retry-timeout</a> cache, retry, timeout, error handlers · <a href="#s-viz">#s-viz</a> · <a href="#s-streaming">#s-streaming</a> streaming v2/v3 · <a href="#s-persistence">#s-persistence</a> checkpointers · <a href="#s-hitl">#s-hitl</a> interrupt e resume (<a href="#s-hitl-strict">#s-hitl-strict</a> strict resume e ids por interrupt) · <a href="#s-memory">#s-memory</a> Store · <a href="#s-time-travel">#s-time-travel</a> · <a href="#s-durable">#s-durable</a> durable execution e drain · <a href="#s-functional">#s-functional</a> · <a href="#s-multi-agent">#s-multi-agent</a> supervisor via tools e handoffs · <a href="#s-workflows">#s-workflows</a> · <a href="#s-migrations">#s-migrations</a> migrações de grafo com checkpointer.</li>
+        <li><a href="#part-a-divider">#part-a-divider</a> — Parte A (conceitos): <a href="#s-intro">#s-intro</a> visão geral · <a href="#s-install">#s-install</a> instalação, pisos de segurança, modelos · <a href="#s-modelo">#s-modelo</a> modelo conceitual · <a href="#s-stategraph">#s-stategraph</a> · <a href="#s-state">#s-state</a> schemas · <a href="#s-reducers">#s-reducers</a> · <a href="#s-messagesstate">#s-messagesstate</a> · <a href="#s-nodes">#s-nodes</a> · <a href="#s-edges">#s-edges</a> · <a href="#s-send">#s-send</a> map-reduce · <a href="#s-command">#s-command</a> roteamento + update · <a href="#s-runtime">#s-runtime</a> runtime e context · <a href="#s-subgraphs">#s-subgraphs</a> · <a href="#s-recursion">#s-recursion</a> · <a href="#s-cache-retry-timeout">#s-cache-retry-timeout</a> cache, retry, timeout, error handlers · <a href="#s-viz">#s-viz</a> · <a href="#s-streaming">#s-streaming</a> streaming (modos de stream, v2; event streaming v3 depreciado) · <a href="#s-persistence">#s-persistence</a> checkpointers · <a href="#s-hitl">#s-hitl</a> interrupt e resume (<a href="#s-hitl-strict">#s-hitl-strict</a> strict resume e ids por interrupt) · <a href="#s-memory">#s-memory</a> Store · <a href="#s-time-travel">#s-time-travel</a> · <a href="#s-durable">#s-durable</a> durable execution e drain · <a href="#s-functional">#s-functional</a> · <a href="#s-multi-agent">#s-multi-agent</a> supervisor via tools e handoffs · <a href="#s-workflows">#s-workflows</a> · <a href="#s-migrations">#s-migrations</a> migrações de grafo com checkpointer.</li>
         <li><a href="#part-b-divider">#part-b-divider</a> — Parte B (referência de API): <a href="#ref-stategraph">#ref-stategraph</a> · <a href="#ref-start-end">#ref-start-end</a> · <a href="#ref-messagesstate">#ref-messagesstate</a> · <a href="#ref-add-messages">#ref-add-messages</a> · <a href="#ref-send">#ref-send</a> · <a href="#ref-command">#ref-command</a> · <a href="#ref-overwrite">#ref-overwrite</a> · <a href="#ref-runtime">#ref-runtime</a> · <a href="#ref-runcontrol">#ref-runcontrol</a> · <a href="#ref-policies">#ref-policies</a> · <a href="#ref-remainingsteps">#ref-remainingsteps</a> · <a href="#ref-interrupt">#ref-interrupt</a> · <a href="#ref-functional">#ref-functional</a> · <a href="#ref-stream-parts">#ref-stream-parts</a> · <a href="#ref-stream-writer">#ref-stream-writer</a> · <a href="#ref-base-checkpointer">#ref-base-checkpointer</a> · <a href="#ref-inmemory-saver">#ref-inmemory-saver</a> · <a href="#ref-sqlite-saver">#ref-sqlite-saver</a> · <a href="#ref-postgres-saver">#ref-postgres-saver</a> · <a href="#ref-redis-saver">#ref-redis-saver</a> · <a href="#ref-serde">#ref-serde</a> · <a href="#ref-basestore">#ref-basestore</a> · <a href="#ref-inmemory-store">#ref-inmemory-store</a> · <a href="#ref-postgres-store">#ref-postgres-store</a> · <a href="#ref-create-agent">#ref-create-agent</a> (<a href="#s-decision-middleware">#s-decision-middleware</a> router, auto mode e recusa) · <a href="#ref-toolnode">#ref-toolnode</a> · <a href="#ref-errors">#ref-errors</a> exceções.</li>
         <li><a href="#part-c-divider">#part-c-divider</a> — Parte C (Agent Server): <a href="#s-platform">#s-platform</a> arquitetura e variáveis · <a href="#s-cli">#s-cli</a> CLI · <a href="#s-langgraph-json">#s-langgraph-json</a> · <a href="#s-threads-runs">#s-threads-runs</a> endpoints REST · <a href="#s-sdk-python">#s-sdk-python</a> · <a href="#s-platform-stream">#s-platform-stream</a> · <a href="#s-auth">#s-auth</a> auth e pisos do servidor · <a href="#s-double-texting">#s-double-texting</a> · <a href="#s-webhooks">#s-webhooks</a> · <a href="#s-studio">#s-studio</a> · <a href="#s-deploy">#s-deploy</a> opções de deployment.</li>
         <li><a href="#part-d-divider">#part-d-divider</a> — Parte D (receitas): <a href="#r-react-structured">#r-react-structured</a> · <a href="#r-plan-execute">#r-plan-execute</a> · <a href="#r-reflection">#r-reflection</a> · <a href="#r-reflexion">#r-reflexion</a> · <a href="#r-self-discover">#r-self-discover</a> · <a href="#r-rewoo">#r-rewoo</a> · <a href="#r-supervisor">#r-supervisor</a> · <a href="#r-network">#r-network</a> · <a href="#r-hierarchical">#r-hierarchical</a> · <a href="#r-crag">#r-crag</a> · <a href="#r-self-rag">#r-self-rag</a> · <a href="#r-adaptive-rag">#r-adaptive-rag</a> · <a href="#r-lats">#r-lats</a> · <a href="#r-storm">#r-storm</a> · <a href="#r-endpoints">#r-endpoints</a> variáveis do Standalone Server.</li>
@@ -485,8 +485,8 @@
         (<code>RunControl</code>/<code>GraphDrained</code>), <code>DeltaChannel</code>,
         <code>error_handler=</code> por nó (recebe <code>NodeError</code> e retorna <code>Command</code>
         para compensação/reroteamento — padrão Saga), <code>set_node_defaults()</code>,
-        <code>trace_policy</code> em <code>add_node</code>, <code>stream_events(version="v3")</code> com
-        projeções tipadas, <code>response_schema</code> em <code>interrupt()</code> e o strict resume (1.2.20+, chave privada, <a href="#s-hitl-strict">§19</a>) exigem
+        <code>trace_policy</code> em <code>add_node</code>, o event streaming <code>stream_events(version="v3")</code> (depreciado na 1.3.3; use <code>stream()</code>),
+        <code>response_schema</code> em <code>interrupt()</code> e o strict resume (1.2.20+, chave privada, <a href="#s-hitl-strict">§19</a>) exigem
         <code>langgraph &gt;= 1.2</code> e são opt-in. A linha segue <strong>1.x</strong> (sem 1.3 nem 2.x).
         O default da <code>recursion_limit</code> é <strong>1000</strong>. Fixe uma versão testada, não apenas
         <code>&gt;=1.2</code>; versões e pisos de segurança estão no <a href="#para-agentes">resumo</a>.
@@ -521,7 +521,7 @@
       <p>
         Última verificação contra estas fontes e contra PyPI, npm e os advisories do GitHub
         (<a href="https://github.com/langchain-ai/langgraph/security/advisories" target="_blank" rel="noopener">langgraph</a> ·
-        <a href="https://github.com/langchain-ai/langchain/security/advisories" target="_blank" rel="noopener">$1<strong>2026-12-08</strong> (documentação: 2026-11-27).
+        <a href="https://github.com/langchain-ai/langchain/security/advisories" target="_blank" rel="noopener">langchain</a>): <strong>2026-12-18</strong> (pacotes e status do streaming), <strong>2026-12-08</strong> (advisories) e <strong>2026-11-27</strong> (documentação).
         Sempre que houver divergência entre este guia e a documentação oficial em
         produção, a documentação oficial é a fonte autoritativa. Esta página exemplifica
         Python; para JS/TS consulte a
@@ -589,11 +589,11 @@
 
 <section id="s-install">
   <h2>2. Instalação</h2>
-  <pre><code class="language-bash"># Pin reproduzível (o langchain 1.5.2 exige Python 3.11+)
-pip install "langgraph==1.2.25" "langchain==1.5.2" "langchain-core==1.9.2"
+  <pre><code class="language-bash"># Pin reproduzível (o langchain 1.7.0 exige Python 3.11+)
+pip install "langgraph==1.3.5" "langchain==1.7.0" "langchain-core==1.9.5"
 
 # Porta JavaScript/TypeScript equivalente
-npm install "@langchain/langgraph@1.7.7" "langchain@1.6.11" "@langchain/core@1.5.3"</code></pre>
+npm install "@langchain/langgraph@1.8.1" "langchain@1.6.13" "@langchain/core@1.5.6"</code></pre>
   <p>
     As tags prerelease do npm (<code>alpha</code>/<code>next</code>/<code>rc</code>/<code>dev</code>) ficam fora do pin de produção; os números de Python e JS não são paralelos.
   </p>
@@ -606,10 +606,10 @@ npm install "@langchain/langgraph@1.7.7" "langchain@1.6.11" "@langchain/core@1.5
       <tbody>
         <tr><td><code>langgraph</code></td><td>Núcleo (StateGraph, runtime, in-memory checkpointer).</td></tr>
         <tr><td><code>langgraph-checkpoint-sqlite</code></td><td><code>SqliteSaver</code> / <code>AsyncSqliteSaver</code>.</td></tr>
-        <tr><td><code>langgraph-checkpoint-postgres</code></td><td><code>PostgresSaver</code> / <code>AsyncPostgresSaver</code> (3.2.1).</td></tr>
+        <tr><td><code>langgraph-checkpoint-postgres</code></td><td><code>PostgresSaver</code> / <code>AsyncPostgresSaver</code> (3.3.0).</td></tr>
         <tr><td><code>langgraph-checkpoint-redis</code></td><td><code>RedisSaver</code> / <code>AsyncRedisSaver</code> (community Redis).</td></tr>
         <tr><td><code>langchain</code></td><td><code>create_agent</code>, middleware, <code>langchain.mcp</code> (1.5.0).</td></tr>
-        <tr><td><code>langchain-openai</code> (1.8.8) · <code>langchain-anthropic</code> (1.9.0) · <code>langchain-google-genai</code> (4.6.0)</td><td>Modelos e mensagens — opcionais, mas a maior parte dos exemplos depende deles.</td></tr>
+        <tr><td><code>langchain-openai</code> (1.8.11) · <code>langchain-anthropic</code> (1.9.1) · <code>langchain-google-genai</code> (4.6.0)</td><td>Modelos e mensagens — opcionais, mas a maior parte dos exemplos depende deles.</td></tr>
       </tbody>
     </table>
   </div>
@@ -673,7 +673,7 @@ async with MCPAdapter("https://example.com/mcp") as adapter:
     </ul>
     Detalhes de vetor e pré-condição em
     <a href="guia_operacao_seguranca_evals.html">guia de operação e segurança</a>.</div>
-  <p>O overview oficial não declara versão mínima de Python; <code>langgraph 1.2.25</code> exige Python 3.10+; <code>langgraph-cli</code> 0.5.0 (que abandonou o 3.10) e <code>langgraph-api</code> 0.19.3 exigem 3.11+, assim como <code>langchain 1.5.2</code>, <code>langchain-core 1.9.x</code> e <code>langchain-openai 1.8.8</code> exigem Python 3.11+ (metadado <code>requires_python</code> no PyPI, 2026-12-08).</p>
+  <p>O overview oficial não declara versão mínima de Python; <code>langgraph 1.3.5</code> (que abandonou o 3.10 na 1.3.0), <code>langgraph-cli</code> 0.5.2, <code>langgraph-api</code> 0.20.4, <code>langchain 1.7.0</code>, <code>langchain-core 1.9.x</code> e <code>langchain-openai 1.8.11</code> exigem Python 3.11+ (metadado <code>requires_python</code> no PyPI, 2026-12-18).</p>
 
   <h3>Política de integração de modelos (chat models)</h3>
   <p>
@@ -708,7 +708,7 @@ openai_llm = ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True)
 anthropic_llm = ChatAnthropic(model="claude-sonnet-5-5")
 
 # Google — langchain-google-genai (>= 4.6.0, versão atual); em strings provider:model use "google_genai:"
-google_llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")  # str: "google_genai:gemini-4-hydrogen"
+google_llm = ChatGoogleGenerativeAI(model="gemini-helium")  # str: "google_genai:gemini-helium" (uso via LangChain: UNVERIFIED)
 
 # (opcional) threading server-side por response id no OpenAI:
 openai_llm = ChatOpenAI(model="gpt-6-luna", use_previous_response_id=True)</code></pre>
@@ -725,7 +725,7 @@ openai_llm = ChatOpenAI(model="gpt-6-luna", use_previous_response_id=True)</code
 llm        = ChatOpenAI(model="gpt-6.2-sol", reasoning_effort="medium")
 llm_tools  = ChatOpenAI(model="gpt-6-luna").bind_tools([{"type": "web_search"}])</code></pre>
   <div class="callout info">
-    <strong>GPT-6.2 (<code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code>, lançados em 2026-11-17).</strong>
+    <strong>GPT-6.3 Astra (<code>gpt-6.3-astra</code>, 2026-12-11) e GPT-6.2 (<code>gpt-6.2-astra</code> e <code>gpt-6.2-sol</code>, lançados em 2026-11-17).</strong>
     O <code>ChatOpenAI</code> aceita qualquer string de modelo; <code>temperature</code> e <code>top_p</code> têm default <code>None</code> e não vão no payload, e é assim que
     devem ficar nesses modelos. A API rejeita <code>reasoning.effort="none"</code>: use <code>low</code> no lugar de <code>none</code>/<code>minimal</code> (a doc recomenda começar em <code>medium</code>).
     Tool calling exige a Responses API. Janela de 1.050.000 tokens e saída máxima de 128.000; <code>gpt-6.1-terra</code> e <code>gpt-6-luna</code> seguem vigentes.
@@ -1006,10 +1006,10 @@ class State(MessagesState):
     <code>add_messages(format="langchain-openai")</code> reformata o conteúdo em
     blocos <code>text</code>/<code>image_url</code> e converte respostas de
     ferramenta em <code>ToolMessage</code>. A linha atual de
-    <code>langchain-core</code> é a <strong>1.x</strong> (<code>1.9.2</code>,
-$1<span class="pill ok">PyPI JSON</span>); pacotes relacionados:
-    <code>langchain</code> <strong>1.5.2</strong>,
-    <code>langchain-openai</code> <strong>1.8.8</strong> (exige <code>openai&gt;=2.45.0</code> e Python 3.11+), <code>langchain-anthropic</code> <strong>1.9.0</strong> e
+    <code>langchain-core</code> é a <strong>1.x</strong> (<code>1.9.5</code>,
+  <span class="pill ok">PyPI JSON</span>); pacotes relacionados:
+    <code>langchain</code> <strong>1.7.0</strong>,
+    <code>langchain-openai</code> <strong>1.8.11</strong> (exige <code>openai&gt;=2.45.0</code> e Python 3.11+), <code>langchain-anthropic</code> <strong>1.9.1</strong> e
     <code>langchain-google-genai</code> <strong>4.6.0</strong> (exige <code>google-genai&gt;=3.7.0</code>).
     Mantenha o conjunto resolvido no lockfile: atualizar um pacote de integração pode exigir
     a linha atual de <code>langchain-core</code>. O piso de segurança do <code>langchain-core</code>
@@ -1496,30 +1496,27 @@ async def generate_joke(state: State, writer: StreamWriter):
   </div>
   <p>Sem o argumento <code>version</code>, <code>invoke()</code> retorna um <code>dict</code> e o payload de interrupt vem em <code>result["__interrupt__"]</code>; não misture as duas formas.</p>
 
-  <h3>Event streaming (<code>stream_events</code> / <code>version="v3"</code>) <span class="pill ok">recomendado</span></h3>
+  <h3>Event streaming (<code>stream_events</code>, <code>version="v3"</code>): migre para <code>stream()</code> <span class="pill beta">depreciado</span></h3>
   <div class="callout tip">
-    <strong>API recomendada na documentação do LangGraph para código novo (veja o aviso abaixo)</strong> — inclusive como
-    <strong>driver HITL</strong>.
-    <code>graph.stream_events(...)</code> / <code>graph.astream_events(..., version="v3")</code>
-    oferece <strong>projeções tipadas</strong> sobre o fluxo de eventos, em vez de um dict
-    cru por evento. Em HITL, leia <code>stream.interrupted</code> /
-    <code>stream.interrupts</code> e retome <strong>somente</strong> com
-    <code>Command(resume=...)</code> — não passe <code>Command(update=...)</code>
+    <strong>Em código novo use <code>stream()</code>/<code>astream()</code> com modos de stream e <code>version="v2"</code></strong>:
+    é o caminho que continua funcionando depois da remoção do event streaming e que recebe correções e modos novos (como <code>tools</code>).
+    Em HITL, leia <code>result.interrupts</code> de <code>invoke(..., version="v2")</code> e retome
+    <strong>somente</strong> com <code>Command(resume=...)</code> — não passe <code>Command(update=...)</code>
     como input de resume. Ver <a href="#s-hitl">§19</a>.
   </div>
   <div class="callout warn">
-    <strong>Status em divergência (relido em 2026-12-08).</strong> A página oficial
+    <strong>Status: depreciado (relido em 2026-12-18).</strong> A página oficial
     <a href="https://docs.langchain.com/oss/python/langgraph/event-streaming" target="_blank" rel="noopener">langgraph/event-streaming</a>
-    não marca o v3 como beta nem depreciado. Já as docstrings de <code>stream_events</code> do
+    avisa "Event streaming is deprecated, and a future release will remove it" e manda usar <code>stream()</code> com modos de stream (guia "Move from event streaming to stream()"); o langgraph 1.3.3 (2026-12-12) e o langchain 1.7.0 (2026-12-15) registram a depreciação. As docstrings de <code>stream_events</code> do
     <code>langchain-core</code> 1.9.2
     (<a href="https://github.com/langchain-ai/langchain/pull/42038" target="_blank" rel="noopener">PR #42038</a>,
     <a href="https://github.com/langchain-ai/langchain/pull/42040" target="_blank" rel="noopener">PR #42040</a>)
     chamam <code>version="v3"</code> de depreciado em favor de <code>stream()</code>/<code>astream()</code> ou
-    <code>astream_events(version="v2")</code>; a depreciação é só de documentação, e a chamada ainda emite
-    <code>LangChainBetaWarning</code>, sem cronograma de remoção. No <code>langgraph</code> 1.2.25
+    <code>astream_events(version="v2")</code>; a chamada ainda emite
+    <code>LangChainBetaWarning</code>; a remoção é prometida para "a future release", sem data publicada. No <code>langgraph</code> 1.2.25
     (<code>pregel/main.py</code>) a implementação continua marcada <code>@beta</code> ("experimental").
     Para código que precisa de estabilidade, prefira <code>stream</code> com <code>version="v2"</code>;
-    ao usar o v3, fixe a versão e trate o aviso como esperado.
+    ao manter código v3 existente, fixe a versão e planeje a migração para <code>stream()</code>.
   </div>
   <div class="callout warn">
     Não confunda esta <code>version="v3"</code> (específica de
@@ -1528,77 +1525,91 @@ async def generate_joke(state: State, writer: StreamWriter):
     interrupts tipados (ver §19 e §18).
   </div>
   <p>
-    O objeto retornado expõe o stream cru e várias <strong>projeções tipadas</strong>
-    que você itera conforme a necessidade:
+    A página oficial de migração ("Move from event streaming to stream()") troca cada projeção do objeto de
+    event streaming por um modo de stream. Com <code>version="v2"</code>, <code>stream()</code> devolve uma parte por
+    evento (<code>type</code>, <code>ns</code>, <code>data</code>) e um único laço ramifica em <code>part["type"]</code>.
+    Chamar <code>stream_events()</code>/<code>astream_events()</code> diretamente em um chat model <strong>não</strong> está depreciado.
   </p>
-  <pre><code class="language-python"># Streaming de mensagens (canônico)
-stream = graph.stream_events(
-    {"messages": [{"role": "user", "content": "What is 42 * 17?"}]},
-    version="v3",
-)
-for message in stream.messages:
-    for token in message.text:
-        print(token, end="", flush=True)
-
-final_state = stream.output       # saída final (awaitable no modo async)</code></pre>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Projeção</th><th>Emite</th></tr></thead>
+      <thead><tr><th>Event streaming (v3, depreciado)</th><th><code>stream()</code> / <code>astream()</code> com <code>version="v2"</code></th></tr></thead>
       <tbody>
-        <tr><td><code>stream</code></td><td>Eventos crus (iterável base).</td></tr>
-        <tr><td><code>stream.messages</code></td><td>Mensagens/tokens do LLM (com <code>.text</code>, <code>.node</code>).</td></tr>
-        <tr><td><code>stream.values</code></td><td>Snapshots completos de estado após cada step.</td></tr>
-        <tr><td><code>stream.output</code></td><td>Saída final do grafo (awaitable em async).</td></tr>
-        <tr><td><code>stream.subgraphs</code></td><td>Eventos originados de subgraphs.</td></tr>
-        <tr><td><code>stream.interrupts</code></td><td>Interrupts emitidos durante o run.</td></tr>
-        <tr><td><code>stream.interrupted</code></td><td><code>bool</code> — se o run pausou em um interrupt.</td></tr>
-        <tr><td><code>stream.extensions</code></td><td>Projeções de transformers customizados (<code>stream.extensions["&lt;name&gt;"]</code>).</td></tr>
-        <tr><td><code>stream.tool_calls</code></td><td>Tool calls (quando um <code>ToolCallTransformer</code> está registrado).</td></tr>
+        <tr><td><code>stream.values</code></td><td><code>stream_mode="values"</code>: cada parte traz o estado completo.</td></tr>
+        <tr><td><code>stream.output</code></td><td>A última parte <code>values</code>, ou <code>.value</code> de <code>invoke(..., version="v2")</code>.</td></tr>
+        <tr><td><code>stream.messages</code>, <code>message.text</code></td><td><code>stream_mode="messages"</code> e <code>token.text</code>; <code>message.reasoning</code> está em <code>token.content_blocks</code>, <code>message.tool_calls</code> em <code>token.tool_call_chunks</code>, <code>message.usage</code> em <code>token.usage_metadata</code>.</td></tr>
+        <tr><td><code>stream.interrupted</code>, <code>stream.interrupts</code></td><td><code>.interrupts</code> de <code>invoke(..., version="v2")</code>, ou <code>part["interrupts"]</code> nas partes <code>values</code>.</td></tr>
+        <tr><td><code>stream.tool_calls</code>, <code>stream.interleave(...)</code></td><td><code>stream_mode=["messages", "tools"]</code> e um laço que ramifica em <code>part["type"]</code>.</td></tr>
+        <tr><td><code>stream.subgraphs</code>, <code>stream.subagents</code></td><td><code>subgraphs=True</code> e <code>part["ns"]</code>.</td></tr>
+        <tr><td><code>transformers=</code>, <code>StreamTransformer</code>, <code>StreamChannel</code>, <code>stream.extensions</code></td><td><code>get_stream_writer()</code> onde o dado é produzido e <code>stream_mode="custom"</code>.</td></tr>
+        <tr><td>Iterar o objeto de run</td><td>Uma lista de modos de stream.</td></tr>
+        <tr><td><code>astream_events(..., version="v3")</code></td><td><code>astream(..., version="v2")</code> com <code>async for</code>.</td></tr>
       </tbody>
     </table>
   </div>
-  <h4>Consumir múltiplas projeções em ordem de chegada</h4>
-  <pre><code class="language-python">for name, item in stream.interleave("values", "messages", "subgraphs"):
-    if name == "values":
-        print(f"[state] keys={list(item)}")
-    elif name == "messages":
-        print(f"[llm] node={item.node}")</code></pre>
-  <h4>Transformers customizados (<code>StreamTransformer</code>)</h4>
+  <h4>Tokens e estado final</h4>
+  <pre><code class="language-python">from langchain.messages import AIMessageChunk
+
+for part in graph.stream(
+    {"messages": [{"role": "user", "content": "What is 42 * 17?"}]},
+    stream_mode="messages",
+    version="v2",
+):
+    token, metadata = part["data"]
+    if isinstance(token, AIMessageChunk):  # o modo também emite o ToolMessage de cada tool
+        print(token.text, end="", flush=True)
+
+# Só o estado final: graph.invoke(inputs, version="v2").value
+final_state = None
+for part in graph.stream(inputs, stream_mode="values", version="v2"):
+    final_state = part["data"]        # a última parte é o estado final</code></pre>
+  <h4>Tokens e tool calls no mesmo laço</h4>
+  <pre><code class="language-python">for part in graph.stream(inputs, stream_mode=["messages", "tools"], version="v2"):
+    if part["type"] == "messages":
+        token, metadata = part["data"]
+        if isinstance(token, AIMessageChunk):
+            print(token.text, end="", flush=True)
+    elif part["type"] == "tools":
+        event = part["data"]
+        if event["event"] == "tool-started":
+            print(f"\n{event['tool_name']}({event.get('input')})")
+        elif event["event"] == "tool-output-delta":
+            print(f"saída parcial: {event['delta']}")
+        elif event["event"] == "tool-finished":
+            print(f"saída: {event['output']}")
+        elif event["event"] == "tool-error":
+            print(f"erro: {event['message']}")</code></pre>
   <p>
-    Transformers implementam o protocolo <code>StreamTransformer</code> com
-    <code>init()</code>, <code>process(event)</code>, <code>finalize()</code> e
-    <code>fail(err)</code>, e declaram os modos Pregel de que precisam via
-    <code>required_stream_modes</code> (tupla, ex.: <code>("custom",)</code>).
-    Projeções customizadas aparecem em <code>stream.extensions["&lt;name&gt;"]</code>.
+    O modo <code>tools</code> exige <code>langgraph&gt;=1.2.25</code>. Cada evento traz <code>tool_call_id</code>;
+    <code>tool-started</code> traz <code>tool_name</code> e <code>input</code>. Tools enviam saída parcial com
+    <code>runtime.emit_output_delta(...)</code> no <code>ToolRuntime</code>.
   </p>
-  <pre><code class="language-python">from langgraph.stream import ProtocolEvent, StreamTransformer
-
-# StreamTransformer é o protocolo (init/process/finalize/fail) implementado
-# por transformers customizados; subclasse-o ou implemente a mesma interface.
-
-class MyTransformer(StreamTransformer):
-    required_stream_modes = ("custom",)
-
-    def init(self):
-        ...
-
-    def process(self, event: ProtocolEvent) -> bool:  # retorne False só p/ suprimir o evento
-        ...
-
-    def finalize(self):
-        ...
-
-    def fail(self, err):
-        ...
-
-# Registro em call-time…
-stream = graph.stream_events(inputs, version="v3", transformers=[MyTransformer()])
-
-# …ou no compile:
-graph = builder.compile(transformers=[MyTransformer()])</code></pre>
+  <h4>Subgraphs e dados customizados</h4>
+  <p>
+    Com <code>subgraphs=True</code>, as partes de um subgraph trazem o namespace em <code>part["ns"]</code>; o segmento de um
+    subgraph começa com o nome do nó que o executa. Os <code>transformers=</code>, o <code>StreamTransformer</code> e o
+    <code>StreamChannel</code> só rodam no event streaming: escreva o dado com <code>get_stream_writer()</code> no
+    nó, na tool ou no hook de middleware que o produz (veja "Emitir custom de dentro de um nó" acima) e leia-o assim:
+  </p>
+  <pre><code class="language-python">for part in graph.stream(inputs, stream_mode="custom", version="v2"):
+    print(part["data"])</code></pre>
+  <div class="callout warn">
+    <strong>PII e deployments.</strong> O transformer que o <code>PIIMiddleware</code> registra redige só a saída do event
+    streaming. Com <code>stream()</code>, ele redige respostas do modelo e resultados de tools apenas em <code>langchain&gt;=1.7.0</code>
+    e nunca os argumentos de tool calls nem o reasoning; antes disso, os modos de stream emitem a saída antes da redação, então envie ao
+    leitor as mensagens do estado final se ele não pode ver PII. No SDK, <code>client.threads.stream</code> também está depreciado:
+    use <code>client.runs.stream(thread_id, assistant_id, input=..., stream_mode=["messages-tuple", "values"])</code>
+    (interrupts chegam como a chave <code>__interrupt__</code> em eventos <code>values</code>; a retomada usa
+    <code>command={"resume": ...}</code>). Em um deployment, <code>stream_mode="tools"</code> exige
+    <code>langgraph-api&gt;=0.19.0</code> e <code>langgraph&gt;=1.2.19</code>.
+  </div>
+  <p class="small">
+    UNVERIFIED: a página oficial promete a remoção em "a future release", sem versão nem data; não verifiquei se os
+    <code>transformers=</code> de <code>compile()</code> seguem a mesma regra dos de <code>create_agent</code>.
+  </p>
   <div class="source-link">Fontes:
     <a href="https://docs.langchain.com/oss/python/langgraph/streaming" target="_blank" rel="noopener">streaming</a>,
-    <a href="https://docs.langchain.com/oss/python/langgraph/event-streaming" target="_blank" rel="noopener">event-streaming</a>.
+    <a href="https://docs.langchain.com/oss/python/migrate/event-streaming" target="_blank" rel="noopener">migrate/event-streaming</a>,
+    <a href="https://docs.langchain.com/oss/python/langgraph/event-streaming" target="_blank" rel="noopener">event-streaming</a> (depreciado).
   </div>
 </section>
 
@@ -1708,14 +1719,15 @@ print(snapshot.tasks)            # tasks pendentes do super-step
   </p>
   <div class="callout tip">
     <strong>Driver HITL recomendado.</strong>
-    O caminho atual é <code>graph.stream_events(..., version="v3")</code>
-    (projeções <code>stream.interrupted</code> + <code>stream.interrupts</code>) e
-    retomar <strong>somente</strong> com <code>Command(resume=...)</code>.
-    <code>invoke()</code> + <code>__interrupt__</code> continua funcionando.
+    O caminho atual (docs oficiais de interrupts e de migração) é <code>graph.invoke(..., version="v2")</code> /
+    <code>graph.stream(..., version="v2")</code>, lendo <code>result.interrupts</code> (ou <code>part["interrupts"]</code> nas partes
+    <code>values</code>) e retomando <strong>somente</strong> com <code>Command(resume=...)</code> no mesmo <code>thread_id</code>.
+    O <code>stream_events(..., version="v3")</code> (<code>stream.interrupted</code> + <code>stream.interrupts</code>) está depreciado.
+    <code>invoke()</code> sem <code>version</code> + <code>__interrupt__</code> continua funcionando.
     Não passe <code>Command(update=...)</code> como input de resume.
     <code>interrupt_before</code>/<code>interrupt_after</code> estáticos são
     breakpoints de debug, não HITL. Ver
-    <a href="#s-streaming">§17 event streaming v3</a>.
+    <a href="#s-streaming">§17 migração do event streaming</a>.
   </div>
   <pre><code class="language-python">from langgraph.types import Command, interrupt
 from langgraph.checkpoint.memory import InMemorySaver</code></pre>
@@ -3426,7 +3438,7 @@ async for ev in client.runs.stream(
   <p>Duas fases em cada request: 1) <strong>Autenticação</strong> (<code>@auth.authenticate</code> devolve o usuário), 2) <strong>Autorização</strong> (handler mais específico decide; retorna <code>None</code>/<code>True</code> = permite, <code>False</code> = 403, ou um <code>dict</code> filtro restringindo metadata).</p>
   <div class="callout danger">
     <strong>Pisos de segurança da autorização (GitHub Security Advisories de <code>langchain-ai/langgraph</code>).</strong>
-    <code>langgraph-sdk&gt;=0.4.6</code> e <code>langgraph&gt;=1.2.14</code> (GHSA-3fx2-cqw9-xr3c: o streaming v3 do <code>RemoteGraph</code> aceitava <code>thread_id</code>/<code>assistant_id</code> controlado por atacante; corrente do SDK 0.4.14).
+    <code>langgraph-sdk&gt;=0.4.6</code> e <code>langgraph&gt;=1.2.14</code> (GHSA-3fx2-cqw9-xr3c: o streaming v3 do <code>RemoteGraph</code> aceitava <code>thread_id</code>/<code>assistant_id</code> controlado por atacante; corrente do SDK 0.4.17).
     <code>langgraph-api&gt;=0.15.0</code> (GHSA-4hm6-w6qq-w73v: a custom authentication podia permitir acesso <em>cross-user</em> ao Store; corrente 0.17.1).
   </div>
 
@@ -4146,13 +4158,13 @@ app = g.compile()</code></pre>
     <div style="max-width:520px">
       <div class="brand" style="font-size:15px">Guia LangGraph <small>Python</small></div>
       <p style="margin:8px 0 0;color:var(--c-fg-muted);font-size:13.5px;line-height:1.55">
-        $1<strong>2026-12-08</strong> (versões, advisories e status de streaming) e <strong>2026-11-27</strong> (demais páginas da documentação). Para informações sempre atualizadas, consulte
+        Referência técnica conferida contra a documentação oficial pública e os registros de pacotes em <strong>2026-12-18</strong> (versões, modelos e status do streaming), <strong>2026-12-08</strong> (advisories) e <strong>2026-11-27</strong> (demais páginas da documentação). Para informações sempre atualizadas, consulte
         <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">docs.langchain.com/oss/python/langgraph</a>.
       </p>
     </div>
     <div style="font-size:13.5px;color:var(--c-fg-muted);line-height:1.7">
       <div><strong>Histórico editorial</strong></div>
-      <div>Última verificação · 2026-12-08 (pacotes, advisories, modelos); documentação · 2026-11-27</div>
+      <div>Última verificação · 2026-12-18 (pacotes, modelos, streaming); advisories · 2026-12-08; documentação · 2026-11-27</div>
       <div style="margin-top:6px">
         <span class="badge lc">langgraph</span>
         <span class="badge info">Python</span>

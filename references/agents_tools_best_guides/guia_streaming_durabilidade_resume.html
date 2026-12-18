@@ -365,7 +365,7 @@
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-08; status do event streaming do LangGraph e id do modelo Gemini relidos em 2026-12-18)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -857,7 +857,7 @@ async def stream(attempt_id: str, request: Request):
         <li><strong>Agents API (beta desde 2026-09-10) — não confundir com sessão/resume deste guia.</strong> Serviço gerenciado sobre o harness do Codex (<code>POST /v1/agents/sessions</code>, header <code>OpenAI-Beta: agents=v1</code>) com <code>agent</code>, <code>environment</code>, <code>session</code> e <code>events</code>; uma <em>Agents API session</em>, uma <em>Agents SDK session</em> e uma conversa da Responses com <code>previous_response_id</code> são recursos diferentes. Não suporta ZDR e retém dados só nos EUA: não substitui o event store da camada 2.</li>
       </ul>
       <pre><code class="language-python">stream = client.responses.create(
-    model="gpt-6.2-astra", input="...", background=True, stream=True,
+    model="gpt-6.3-astra", input="...", background=True, stream=True,
 )
 cursor = None
 for event in stream:
@@ -892,7 +892,7 @@ for event in stream:
         <li><strong>Gemini Live:</strong> WebSocket bidirecional (<code>v1beta</code>) para voz, vídeo e texto em tempo real; modelo <code>gemini-4-live</code> (lançado em 2026-12-02; <code>thinking_level</code> opcional; a página de deprecações o indica como substituto de <code>gemini-3.8-live</code> e <code>gemini-3.8-live-extended-thinking</code>, sem data de desativação anunciada; os modelos de texto do Gemini 4 usam Interactions, não a Live API). É orientado a realtime/native-audio e não entra na cadeia de fallback de texto (decisão de posicionamento, não incapacidade técnica). Session resumption: handle válido 2 h após a terminação; mensagem <code>GoAway</code> antes do encerramento; conexão ~10 min; áudio sem compressão ~15 min.</li>
       </ul>
       <pre><code class="language-python">stream = client.interactions.create(
-    model="gemini-4-hydrogen", input="...", stream=True, background=True,
+    model="gemini-helium", input="...", stream=True, background=True,
 )
 interaction_id, last_event_id = None, None
 for event in stream:
@@ -1032,7 +1032,7 @@ function apply(ev: NormalizedEvent) {
       </table></div>
       <div class="callout info">
         <strong>LangGraph 1.2 — durabilidade de execução (<code>langgraph</code> 1.2.25 em 2026-12-08; notas de release dos recursos lidas até a 1.2.22 em 2026-11-17, as da 1.2.23 e da 1.2.24 em 2026-11-27 e a da 1.2.25 em 2026-12-08).</strong>
-        Além do checkpointer, o runtime oferece timeout por nó (<code>TimeoutPolicy</code>), tratamento de erro com compensação estilo Saga (<code>error_handler=</code> via <code>Command</code>), graceful shutdown com <code>request_drain()</code> e <code>GraphDrained</code> (estado pausado, não falha), <code>DeltaChannel</code> (beta; snapshot a cada 100 atualizações por padrão, ajustável por <code>snapshot_frequency</code>) e <code>stream_events(version="v3")</code> com projeções tipadas por canal (o status do v3 é contraditório entre fontes em 2026-11-26: as páginas de docs não avisam, mas as docstrings do <code>langchain-core</code> 1.8.5 o chamam de depreciado; veja <a href="guia_langgraph.html#s-streaming">guia_langgraph §17</a>). Continua sendo checkpoint de ESTADO do grafo: não substitui o event log e o stream resumível da camada 2 deste guia.
+        Além do checkpointer, o runtime oferece timeout por nó (<code>TimeoutPolicy</code>), tratamento de erro com compensação estilo Saga (<code>error_handler=</code> via <code>Command</code>), graceful shutdown com <code>request_drain()</code> e <code>GraphDrained</code> (estado pausado, não falha), <code>DeltaChannel</code> (beta; snapshot a cada 100 atualizações por padrão, ajustável por <code>snapshot_frequency</code>) e o event streaming (<code>stream_events(version="v3")</code>, projeções tipadas por canal; depreciado na documentação oficial, relido em 2026-12-18: use <code>stream()</code> com modos de stream; veja <a href="guia_langgraph.html#s-streaming">guia_langgraph §17</a>). Continua sendo checkpoint de ESTADO do grafo: não substitui o event log e o stream resumível da camada 2 deste guia.
       </div>
       <div class="callout warn">
         <strong>Retomar uma pausa HITL é um <em>resume</em> idempotente?</strong> No LangGraph, não por padrão: um

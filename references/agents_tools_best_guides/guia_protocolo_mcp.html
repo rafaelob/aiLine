@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Protocolo MCP — Revisão 2026-07-28, SDKs, extensões e A2A</title>
 <meta name="description" content="Ciclo de vida do protocolo MCP: a revisão corrente 2026-07-28 (core stateless, estado por handle, server/discover, MRTR, extensões com estágio Beta ou Stable e auth), SDKs, frameworks e conectores hospedados, deprecações com prazo e A2A entre agentes." />
-<meta name="last-checked" content="2026-12-08" />
+<meta name="last-checked" content="2026-12-18" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -287,7 +287,7 @@
   <div class="header-row">
     <div class="brand">Protocolo MCP <small>Revisão 2026-07-28, SDKs e A2A</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-18</strong></span>
       <span class="badge da">Núcleo · agnóstico de provider</span>
       <span class="badge info">Referência de ciclo de vida</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -358,7 +358,7 @@
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-18 para versões de SDK e pacotes; demais fatos: 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -379,7 +379,7 @@
       <ul>
         <li>Revisão corrente: <code>2026-07-28</code> (stateless, versão por request em <code>_meta</code>, descoberta por <code>server/discover</code>, estado por handle explícito).</li>
         <li>Implementação direta: <code>pip install "mcp[cli]&gt;=2.3.0,&lt;3"</code>; servidor com a classe <code>MCPServer</code>. Limitação de framework: crewai e mcp-use ainda exigem <code>mcp&lt;2</code> e não aceitam o SDK 2.x.</li>
-        <li>Pacote <code>fastmcp</code> (Prefect): <code>&gt;=4.2.7</code>, a versão corrente (GHSA-78c8-3jhx-5mg7, OAuthProxy, publicado em 2026-11-21, corrigida na 4.2.4); é outro projeto que o npm <code>fastmcp</code>.</li>
+        <li>Pacote <code>fastmcp</code> (Prefect): <code>&gt;=4.2.7</code> (versão corrente: 4.2.10; GHSA-78c8-3jhx-5mg7, OAuthProxy, publicado em 2026-11-21, corrigida na 4.2.4); é outro projeto que o npm <code>fastmcp</code>.</li>
         <li>Em cada POST Streamable HTTP, enviar <code>MCP-Protocol-Version</code> igual a <code>_meta.io.modelcontextprotocol/protocolVersion</code>, <code>Mcp-Method</code> sempre e <code>Mcp-Name</code> em <code>tools/call</code>, <code>resources/read</code>, <code>prompts/get</code>; divergência dá 400 <code>HeaderMismatch</code>.</li>
         <li>Estado entre chamadas é handle explícito, escopado ao principal autenticado; input do usuário no meio da chamada vai por MRTR (<code>resultType: "input_required"</code>); notificações duráveis por <code>subscriptions/listen</code>.</li>
         <li>OAuth: Protected Resource Metadata (RFC 9728), validação literal de <code>iss</code>, PKCE S256, registro na ordem pré-registrado, CIMD, DCR (deprecado).</li>
@@ -390,15 +390,15 @@
 
       <h3>Versões e modelos correntes</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-12-08)</th></tr></thead>
+        <thead><tr><th>Item</th><th>Valor</th><th>Fonte (lido 2026-12-18)</th></tr></thead>
         <tbody>
           <tr><td>Revisão MCP corrente</td><td>2026-07-28</td><td><a href="https://modelcontextprotocol.io/specification/versioning" target="_blank" rel="noopener">versionamento</a></td></tr>
           <tr><td>Python <code>mcp</code></td><td>2.3.0 · piso <code>&gt;=2.3.0</code></td><td><a href="https://pypi.org/pypi/mcp/json" target="_blank" rel="noopener">PyPI</a></td></tr>
-          <tr><td>TypeScript</td><td><code>@modelcontextprotocol/server</code>, <code>client</code> 2.5.0 (piso <code>&gt;=2.3.0</code>)</td><td><a href="https://registry.npmjs.org/@modelcontextprotocol/server" target="_blank" rel="noopener">npm</a></td></tr>
-          <tr><td><code>fastmcp</code> (PyPI)</td><td>4.2.7 · piso <code>&gt;=4.2.7</code></td><td><a href="https://pypi.org/pypi/fastmcp/json" target="_blank" rel="noopener">PyPI</a></td></tr>
+          <tr><td>TypeScript</td><td><code>@modelcontextprotocol/server</code>, <code>client</code> 2.6.0 (piso <code>&gt;=2.3.0</code>)</td><td><a href="https://registry.npmjs.org/@modelcontextprotocol/server" target="_blank" rel="noopener">npm</a></td></tr>
+          <tr><td><code>fastmcp</code> (PyPI)</td><td>4.2.10 · piso <code>&gt;=4.2.7</code></td><td><a href="https://pypi.org/pypi/fastmcp/json" target="_blank" rel="noopener">PyPI</a></td></tr>
           <tr><td>Deprecados com prazo</td><td>Seis linhas no registro. Roots, Sampling, Logging, DCR: remoção elegível na primeira revisão publicada em/após 2027-07-28; <code>includeContext</code> acompanha o Sampling; transporte HTTP+SSE: três meses depois de o SEP-2596 chegar a Final. Removidos: nenhum (§9)</td><td><a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated" target="_blank" rel="noopener">registro de deprecados</a></td></tr>
-          <tr><td>Outros SDKs oficiais</td><td>C# 2.4.1 · Go 1.9.1 · Ruby 1.13.1 · rmcp 3.12.1 · PHP 0.10.0 · Java 2.2.0 · Kotlin 0.16.0 · Swift 0.12.1 (nenhuma release estável de Kotlin e Swift declara a 2026-07-28)</td><td><a href="https://github.com/modelcontextprotocol" target="_blank" rel="noopener">repositórios dos SDKs</a></td></tr>
-          <tr><td>Frameworks ainda em <code>mcp&lt;2</code></td><td>crewai 1.15.50 · mcp-use 1.7.1 (limitação desses frameworks: o SDK Python 2.x não é aceito)</td><td><a href="https://pypi.org/pypi/crewai/json" target="_blank" rel="noopener">PyPI requires_dist</a></td></tr>
+          <tr><td>Outros SDKs oficiais</td><td>C# 2.5.0 · Go 1.9.1 · Ruby 1.14.0 · rmcp 3.16.0 · PHP 0.10.0 · Java 2.2.1 · Kotlin 0.16.0 · Swift 1.0.0 (nenhuma release estável de Kotlin declara a 2026-07-28)</td><td><a href="https://github.com/modelcontextprotocol" target="_blank" rel="noopener">repositórios dos SDKs</a></td></tr>
+          <tr><td>Frameworks ainda em <code>mcp&lt;2</code></td><td>crewai 1.15.52 · mcp-use 1.7.1 (limitação desses frameworks: o SDK Python 2.x não é aceito)</td><td><a href="https://pypi.org/pypi/crewai/json" target="_blank" rel="noopener">PyPI requires_dist</a></td></tr>
           <tr><td>A2A</td><td>spec 1.0.0 · repo v1.0.1 (patch) · a2a-sdk 1.4.1</td><td><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">especificação A2A</a></td></tr>
           <tr><td>MCP Registry</td><td>preview, sem data de GA</td><td><a href="https://modelcontextprotocol.io/registry/about" target="_blank" rel="noopener">registry/about</a></td></tr>
           <tr><td>Próxima revisão</td><td>meta do roadmap: 2027-03-30 (não é compromisso; 0 SEPs alvo)</td><td><a href="https://modelcontextprotocol.io/development/roadmap" target="_blank" rel="noopener">roadmap</a></td></tr>
@@ -498,7 +498,7 @@
         <thead><tr><th>Camada</th><th>Estado em 2026-12-08</th><th>Consequência</th></tr></thead>
         <tbody>
           <tr><td><strong>Spec</strong></td><td><span class="pill ok">corrente</span> normativa, final</td><td>Projete contra ela.</td></tr>
-          <tr><td><strong>SDKs oficiais</strong></td><td><span class="pill ok">oito linguagens</span> Python, TypeScript, C#, Go, Rust, Ruby, PHP e Java (desde a 2.2.0, 16/11) citam a revisão nas release notes; nenhuma release estável de Kotlin e Swift a declara (§2.1)</td><td>Dá para implementar servidor e cliente na revisão corrente nessas oito linguagens.</td></tr>
+          <tr><td><strong>SDKs oficiais</strong></td><td><span class="pill ok">nove linguagens</span> Python, TypeScript, C#, Go, Rust, Ruby, PHP, Java (desde a 2.2.0, 16/11) e Swift (desde a 1.0.0, 16/12) citam a revisão nas release notes; nenhuma release estável de Kotlin a declara (§2.1)</td><td>Dá para implementar servidor e cliente na revisão corrente nessas nove linguagens.</td></tr>
           <tr><td><strong>Frameworks e adapters</strong></td><td><span class="pill partial">quase todos</span> aceitam <code>mcp&lt;3</code>; crewai e mcp-use (Python) ainda limitam a <code>mcp&lt;2</code> (§2.2)</td><td>Limitação desses frameworks: enquanto exigirem <code>mcp&lt;2</code>, não usam o SDK 2.x; a recomendação deste guia é <code>mcp&gt;=2.3.0</code>.</td></tr>
           <tr><td><strong>Providers hospedados</strong></td><td>Você herda a revisão do provider: OpenAI não declara revisão; remote MCP com Gemini 3 tem conflito na documentação oficial (§2.3)</td><td>O conector do provider, não o seu código, negocia o protocolo.</td></tr>
         </tbody>
@@ -531,20 +531,20 @@
         <thead><tr><th>SDK</th><th>Tier</th><th>Versão corrente</th><th>Declara <code>2026-07-28</code> (release estável)?</th></tr></thead>
         <tbody>
           <tr><td><strong>Python</strong> <code>mcp</code></td><td>1</td><td><strong>2.3.0</strong> (02/10)</td><td><span class="pill ok">sim</span></td></tr>
-          <tr><td><strong>TypeScript</strong> <code>@modelcontextprotocol/server</code>, <code>client</code>, <code>core</code></td><td>1</td><td><strong>2.5.0</strong> (08/12)</td><td><span class="pill ok">sim</span> família v2</td></tr>
-          <tr><td><strong>C#</strong> <code>ModelContextProtocol</code></td><td>1</td><td>2.4.1 (04/12)</td><td><span class="pill ok">sim</span> release notes da 2.0.0+</td></tr>
+          <tr><td><strong>TypeScript</strong> <code>@modelcontextprotocol/server</code>, <code>client</code>, <code>core</code></td><td>1</td><td><strong>2.6.0</strong> (17/12)</td><td><span class="pill ok">sim</span> família v2</td></tr>
+          <tr><td><strong>C#</strong> <code>ModelContextProtocol</code></td><td>1</td><td>2.5.0 (18/12)</td><td><span class="pill ok">sim</span> release notes da 2.0.0+</td></tr>
           <tr><td><strong>Go</strong> <code>go-sdk</code></td><td>1</td><td>v1.9.1 (07/12)</td><td><span class="pill ok">sim</span> release notes da v1.7.0+</td></tr>
-          <tr><td><strong>Rust</strong> <code>rmcp</code></td><td>1</td><td>3.12.1 (02/12)</td><td><span class="pill ok">sim</span> a 3.0.0 "adiciona suporte a MCP 2026-07-28"</td></tr>
-          <tr><td><strong>Ruby</strong> <code>mcp</code></td><td>1</td><td>1.13.1 (08/12)</td><td><span class="pill ok">sim</span> ciclo de vida stateless completo</td></tr>
+          <tr><td><strong>Rust</strong> <code>rmcp</code></td><td>1</td><td>3.16.0 (17/12)</td><td><span class="pill ok">sim</span> a 3.0.0 "adiciona suporte a MCP 2026-07-28"</td></tr>
+          <tr><td><strong>Ruby</strong> <code>mcp</code></td><td>1</td><td>1.14.0 (15/12)</td><td><span class="pill ok">sim</span> ciclo de vida stateless completo</td></tr>
           <tr><td><strong>PHP</strong></td><td>3</td><td>0.10.0 (10/11)</td><td><span class="pill ok">sim</span> release notes da 0.8.0; badges de conformidade 2026-07-28</td></tr>
-          <tr><td><strong>Java</strong></td><td>2</td><td>2.2.0 (16/11)</td><td><span class="pill ok">sim</span> a 2.2.0 adiciona servidor e cliente stateless para 2026-07-28 no pacote <code>io.modelcontextprotocol.modern</code> (a API moderna ainda pode mudar em minors até a 3.0; cliente sem sampling, roots e logging)</td></tr>
+          <tr><td><strong>Java</strong></td><td>2</td><td>2.2.1</td><td><span class="pill ok">sim</span> a 2.2.0 adiciona servidor e cliente stateless para 2026-07-28 no pacote <code>io.modelcontextprotocol.modern</code> (a API moderna ainda pode mudar em minors até a 3.0; cliente sem sampling, roots e logging)</td></tr>
           <tr><td><strong>Kotlin</strong></td><td>3</td><td>0.16.0 (27/10)</td><td><span class="pill old">não declara</span></td></tr>
-          <tr><td><strong>Swift</strong></td><td>3</td><td>0.12.1 (07/05)</td><td><span class="pill old">não declara</span></td></tr>
+          <tr><td><strong>Swift</strong></td><td>3</td><td>1.0.0 (16/12)</td><td><span class="pill ok">sim</span> release notes da 1.0.0 (suporte dual-era)</td></tr>
         </tbody>
       </table></div>
       <p class="small">
         "Declara" significa: as release notes oficiais recentes citam a revisão; nenhuma release estável de
-        Kotlin e Swift a cita (release notes; Java a cita desde a 2.2.0). Tiers: <a href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener">modelcontextprotocol.io/docs/sdk</a>.
+        Kotlin a cita (release notes; Java a cita desde a 2.2.0, Swift desde a 1.0.0). Tiers: <a href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener">modelcontextprotocol.io/docs/sdk</a>.
         Pisos de segurança dos SDKs não-Python, pelos advisories dos repositórios: C# <code>ModelContextProtocol.AspNetCore&gt;=2.3.1</code> (GHSA-x863-g495-4cjc, high: claims de user ID ausentes colapsam principais autenticados e permitem sequestro de sessão), Rust <code>rmcp&gt;=3.9.0</code> (GHSA-5p52-q7pq-9fq2, GHSA-4432-vg92-fqh6, GHSA-c9f9-cp8h-jcj5), Ruby <code>mcp&gt;=1.2.0</code> (GHSA-4m5j-jjfc-97gx), Kotlin <code>&gt;=0.14.0</code> (GHSA-f47c-p7wj-q7gx, GHSA-4x39-xh35-w96w), PHP <code>mcp/sdk&gt;=0.9.0</code> (GHSA-7m52-jw36-44r3, GHSA-f4rf-6ghj-mhr6), Java <code>&gt;=2.1.0</code> (GHSA-hp8w-r5wh-cw9q, GHSA-w83x-jw8h-w4rj, GHSA-2hm9-qff2-hrpj); Go <code>&gt;=1.4.1</code> (GHSA-89xv-2j6f-qhc8, GHSA-q382-vc8q-7jhj); Swift: nenhum advisory publicado (consulta ao repositório em 2026-11-17).
       </p>
       <div class="callout danger">
@@ -592,7 +592,7 @@ async with Client("http://localhost:8000/mcp") as client:   # URL = Streamable H
         (<a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener">docs v2</a>).
         A <code>2.4.0</code> (23/10) traz Skills (SEP-2640) e passa a rejeitar <code>x-mcp-header</code> com número
         (<a href="https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener">release v2.4.0</a>).
-        O pacote único <code>@modelcontextprotocol/sdk</code> segue na linha v1.x (geração anterior, não recomendada: use <code>server</code>/<code>client</code> 2.x): <code>1.32.2</code> (23/10,
+        O pacote único <code>@modelcontextprotocol/sdk</code> segue na linha v1.x (geração anterior, não recomendada: use <code>server</code>/<code>client</code> 2.x): <code>1.32.3</code> (17/12,
         com backports de correção da v2), sem marca <code>deprecated</code> no npm em 2026-11-12 e com <code>zod</code>
         <code>^3.25 || ^4.0</code> como peer
         (<a href="https://registry.npmjs.org/@modelcontextprotocol/sdk/latest" target="_blank" rel="noopener">npm</a>).
@@ -612,9 +612,9 @@ async with Client("http://localhost:8000/mcp") as client:   # URL = Streamable H
       </div>
       <div class="callout tip">
         <strong>Dois "FastMCP" são coisas diferentes.</strong> O pacote
-        <code>fastmcp</code> (Prefect) é projeto de terceiros: <strong>4.2.7</strong> (04/12), construído sobre
+        <code>fastmcp</code> (Prefect) é projeto de terceiros: <strong>4.2.10</strong> (15/12), construído sobre
         <code>mcp</code> 2.x (<code>fastmcp-slim</code> exige <code>mcp&gt;=2.3.0,&lt;3</code>, o que fixa o piso do SDK).
-        O npm <code>fastmcp</code> (<code>4.30.14</code>) é um terceiro projeto homônimo e independente. O que ainda morde
+        O npm <code>fastmcp</code> (<code>4.30.37</code>) é um terceiro projeto homônimo e independente. O que ainda morde
         na 4.x: <code>ctx.elicit()</code> só existe no protocolo antigo; tasks vivem no pacote <code>fastmcp-tasks</code>;
         sessões HTTP expiram após 30 min ociosas (o padrão do SDK MCP); a busca de tools por regex usa o motor do Pydantic
         (sem lookaround nem backreference; rejeita padrões acima de 1.000 caracteres); arquivos de skill precisam resolver
@@ -640,19 +640,19 @@ async with Client("http://localhost:8000/mcp") as client:   # URL = Streamable H
       <div class="table-wrap"><table>
         <thead><tr><th>Biblioteca</th><th>Versão</th><th>Requisito MCP declarado</th><th>Aceita <code>mcp</code> 2.x?</th></tr></thead>
         <tbody>
-          <tr><td><code>openai-agents</code></td><td>0.26.2</td><td><code>mcp&lt;3,&gt;=1.30.0,!=2.0.*,!=2.1.*</code></td><td><span class="pill ok">sim</span> (resolve para 2.3.0; exclui 2.0 e 2.1) Desde a 0.24.0 copia as <code>annotations</code> MCP para a <code>FunctionTool</code> como dicas de descoberta não confiáveis: não autorizam execução (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.24.0" target="_blank" rel="noopener">release v0.24.0</a>)</td></tr>
-          <tr><td><code>google-adk</code></td><td>2.16.0</td><td>extra: <code>mcp&lt;3,&gt;=1.24</code></td><td><span class="pill ok">sim</span></td></tr>
-          <tr><td><code>claude-agent-sdk</code></td><td>0.2.190</td><td><code>mcp&lt;3.0.0,&gt;=1.23.0</code></td><td><span class="pill ok">sim</span></td></tr>
-          <tr><td><code>anthropic</code></td><td>2.18.0</td><td>extra: <code>mcp&lt;3,&gt;=1.0</code></td><td><span class="pill ok">sim</span></td></tr>
-          <tr><td><code>litellm</code></td><td>1.112.3</td><td>extra: <code>mcp&lt;3,&gt;=2.3.0</code></td><td><span class="pill ok">sim</span> exige 2.x</td></tr>
-          <tr><td><code>ag2</code></td><td>1.4.1</td><td>extra: <code>mcp&lt;3,&gt;=2.3.0</code></td><td><span class="pill ok">sim</span> exige 2.x. Piso de segurança <code>ag2&gt;=1.3.4</code> (advisories de 2026-11-22, ver <a href="guia_operacao_seguranca_evals.html#advisories-supply-chain">Operação §8</a>)</td></tr>
-          <tr><td><code>agno</code></td><td>3.3.1</td><td>extra: <code>mcp&lt;3,&gt;=2.1.0</code> + <code>fastmcp&lt;5,&gt;=4.0.0</code></td><td><span class="pill ok">sim</span> exige 2.x. Desde a 3.1.0, <code>MCPConfig(tools=[...])</code> publica exatamente as tools listadas: <code>default_tools</code> e <code>lifecycle_tools</code> são opt-in (<code>False</code>) (<a href="https://github.com/agno-agi/agno/releases/tag/v3.1.0" target="_blank" rel="noopener">release v3.1.0</a>)</td></tr>
+          <tr><td><code>openai-agents</code></td><td>0.28.0</td><td><code>mcp&lt;3,&gt;=1.30.0,!=2.0.*,!=2.1.*</code></td><td><span class="pill ok">sim</span> (resolve para 2.3.0; exclui 2.0 e 2.1) Desde a 0.24.0 copia as <code>annotations</code> MCP para a <code>FunctionTool</code> como dicas de descoberta não confiáveis: não autorizam execução (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.24.0" target="_blank" rel="noopener">release v0.24.0</a>)</td></tr>
+          <tr><td><code>google-adk</code></td><td>2.17.1</td><td>extra: <code>mcp&lt;3,&gt;=1.24</code></td><td><span class="pill ok">sim</span></td></tr>
+          <tr><td><code>claude-agent-sdk</code></td><td>0.2.199</td><td><code>mcp&lt;3.0.0,&gt;=1.23.0</code></td><td><span class="pill ok">sim</span></td></tr>
+          <tr><td><code>anthropic</code></td><td>2.23.0</td><td>extra: <code>mcp&lt;3,&gt;=1.0</code></td><td><span class="pill ok">sim</span></td></tr>
+          <tr><td><code>litellm</code></td><td>1.114.1</td><td>extra: <code>mcp&lt;3,&gt;=2.3.0</code></td><td><span class="pill ok">sim</span> exige 2.x</td></tr>
+          <tr><td><code>ag2</code></td><td>1.4.3</td><td>extra: <code>mcp&lt;3,&gt;=2.3.0</code></td><td><span class="pill ok">sim</span> exige 2.x. Piso de segurança <code>ag2&gt;=1.3.4</code> (advisories de 2026-11-22, ver <a href="guia_operacao_seguranca_evals.html#advisories-supply-chain">Operação §8</a>)</td></tr>
+          <tr><td><code>agno</code></td><td>3.3.4</td><td>extra: <code>mcp&lt;3,&gt;=2.1.0</code> + <code>fastmcp&lt;5,&gt;=4.0.0</code></td><td><span class="pill ok">sim</span> exige 2.x. Desde a 3.1.0, <code>MCPConfig(tools=[...])</code> publica exatamente as tools listadas: <code>default_tools</code> e <code>lifecycle_tools</code> são opt-in (<code>False</code>) (<a href="https://github.com/agno-agi/agno/releases/tag/v3.1.0" target="_blank" rel="noopener">release v3.1.0</a>)</td></tr>
           <tr><td><code>llama-index-tools-mcp</code></td><td>0.7.0</td><td><code>mcp&lt;3,&gt;=2.0.0</code></td><td><span class="pill ok">sim</span> exige 2.x</td></tr>
-          <tr><td><code>deepagents-code</code></td><td>0.2.18</td><td><code>mcp&gt;=2.0.0</code> + <code>fastmcp&gt;=4.0.0b4</code></td><td><span class="pill ok">sim</span> exige 2.x</td></tr>
-          <tr><td><code>langchain</code></td><td>1.5.2</td><td>extra <code>mcp</code> (<code>langchain[mcp]&gt;=1.4.0</code>) → <code>fastmcp&gt;=4.0.11</code></td><td><span class="pill ok">sim</span> via FastMCP 4. <code>langchain.mcp.MCPAdapter</code> é beta e cobre só tools, não prompts nem resources</td></tr>
-          <tr><td><code>pydantic-ai-slim</code></td><td>2.79.0</td><td>extra <code>mcp</code>: <code>fastmcp-slim[client]&lt;4.2.6,&gt;=3.3.0</code></td><td><span class="pill partial">parcial</span> via FastMCP; o teto <code>&lt;4.2.6</code> exclui a versão corrente e o piso <code>fastmcp&gt;=4.2.6</code> deste guia (limitação do framework, lida do <code>requires_dist</code> em 2026-12-08)</td></tr>
-          <tr><td><code>strands-agents</code></td><td>1.69.0</td><td><code>mcp&lt;2.4,&gt;=1.23.0</code></td><td><span class="pill partial">parcial</span> o teto <code>&lt;2.4</code> aceita a 2.3.0, mas exclui a 2.4 e as seguintes (limitação do framework)</td></tr>
-          <tr><td><strong><code>crewai</code></strong></td><td>1.15.50</td><td><code>mcp&lt;2,&gt;=1.30.0</code> (<code>crewai-tools</code>: igual)</td><td><span class="pill old">não</span> teto <code>mcp&lt;2</code> (limitação do framework). O extra <code>a2a</code> fica em <code>a2a-sdk~=0.3.10</code></td></tr>
+          <tr><td><code>deepagents-code</code></td><td>0.2.27</td><td><code>mcp&gt;=2.0.0</code> + <code>fastmcp&gt;=4.0.0b4</code></td><td><span class="pill ok">sim</span> exige 2.x</td></tr>
+          <tr><td><code>langchain</code></td><td>1.7.0</td><td>extra <code>mcp</code> (<code>langchain[mcp]&gt;=1.4.0</code>) → <code>fastmcp&gt;=4.0.11</code></td><td><span class="pill ok">sim</span> via FastMCP 4. <code>langchain.mcp.MCPAdapter</code> é beta e cobre só tools, não prompts nem resources</td></tr>
+          <tr><td><code>pydantic-ai-slim</code></td><td>2.82.0</td><td>extra <code>mcp</code>: <code>fastmcp-slim[client]&lt;4.2.6,&gt;=3.3.0</code></td><td><span class="pill partial">parcial</span> via FastMCP; o teto <code>&lt;4.2.6</code> exclui a versão corrente e o piso <code>fastmcp&gt;=4.2.6</code> deste guia (limitação do framework, lida do <code>requires_dist</code> em 2026-12-08)</td></tr>
+          <tr><td><code>strands-agents</code></td><td>1.70.0</td><td><code>mcp&lt;2.4,&gt;=1.23.0</code></td><td><span class="pill partial">parcial</span> o teto <code>&lt;2.4</code> aceita a 2.3.0, mas exclui a 2.4 e as seguintes (limitação do framework)</td></tr>
+          <tr><td><strong><code>crewai</code></strong></td><td>1.15.52</td><td><code>mcp&lt;2,&gt;=1.30.0</code> (<code>crewai-tools</code>: igual)</td><td><span class="pill old">não</span> teto <code>mcp&lt;2</code> (limitação do framework). O extra <code>a2a</code> fica em <code>a2a-sdk~=0.3.10</code></td></tr>
           <tr><td><strong><code>mcp-use</code></strong> (Python)</td><td>1.7.1</td><td><code>mcp&lt;2.0.0,&gt;=1.24.0</code></td><td><span class="pill old">não</span> teto <code>mcp&lt;2</code>; última release no PyPI em 2026-09-10, classificador Alpha</td></tr>
         </tbody>
       </table></div>
@@ -670,7 +670,7 @@ async with Client("http://localhost:8000/mcp") as client:   # URL = Streamable H
       <div class="table-wrap"><table>
         <thead><tr><th>Provider</th><th>Superfície MCP</th></tr></thead>
         <tbody>
-          <tr><td><strong>Anthropic</strong></td><td>Conector MCP da Claude API (<span class="pill beta">beta</span>): header <code>mcp-client-2026-09-15</code>, que registra a lista de tools em blocos <code>mcp_tool_listing</code> e permite fixá-la num <code>MCPToolset</code>. Servidor remoto público por Streamable HTTP; sem STDIO local; sem ZDR.</td></tr>
+          <tr><td><strong>Anthropic</strong></td><td>Conector MCP da Claude API (<span class="pill beta">beta</span>): header <code>mcp-client-2026-11-21</code>, que registra a lista de tools em blocos <code>mcp_tool_listing</code> e permite fixá-la num <code>MCPToolset</code>. Servidor remoto público por Streamable HTTP; sem STDIO local; sem ZDR.</td></tr>
           <tr><td><strong>OpenAI</strong></td><td>Tool <code>mcp</code> remota na Responses API: <code>server_url</code> ou <code>tunnel_id</code> (Secure MCP Tunnel), <code>require_approval</code>, <code>allowed_tools</code>, <code>authorization</code> e <code>defer_loading</code> (tool search). Streamable HTTP ou HTTP/SSE (este deprecado no MCP). <code>connector_id</code> está deprecado para modelos lançados depois de 2026-09-01. A doc não declara revisão de spec.</td></tr>
           <tr><td><strong>Google</strong></td><td>Interactions API: tool <code>mcp_server</code> (<code>name</code>, <code>url</code>, <code>headers</code>, <code>allowed_tools</code>), só Streamable HTTP. Remote MCP com Gemini 3: a documentação oficial diverge, ver <a href="guia_gemini_interactions_api.html#s-visao-geral-limites">Gemini Interactions §1.5</a>.</td></tr>
         </tbody>
@@ -1265,9 +1265,9 @@ async with Client("http://localhost:8000/mcp") as client:   # URL = Streamable H
       </p>
       <ul>
         <li><strong>Protocolo MCP:</strong> <a href="https://modelcontextprotocol.io/specification/versioning" target="_blank" rel="noopener">versioning</a> (revisão corrente <code>2026-07-28</code>), <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">changelog</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated" target="_blank" rel="noopener">deprecated</a> (seis linhas: Roots, Sampling, Logging e DCR com remoção elegível em 2027-07-28; <code>includeContext</code> e HTTP+SSE com prazo próprio), <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">authorization</a> e <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations" target="_blank" rel="noopener">security considerations</a> (normativa).</li>
-        <li><strong>SDKs oficiais e registros:</strong> PyPI <code>mcp</code> 2.3.0 e <code>fastmcp</code> 4.2.7; npm <code>@modelcontextprotocol/server</code> e <code>client</code> 2.5.0, e npm <code>fastmcp</code> 4.30.14; releases dos SDKs em C# (2.4.1), Go (v1.9.1), Rust (rmcp 3.12.1), Ruby (1.13.1), PHP (0.10.0), Java (2.2.0, que adiciona o servidor e o cliente stateless para 2026-07-28), Kotlin (0.16.0) e Swift (0.12.1). Nenhuma release estável de Kotlin ou Swift declara a revisão 2026-07-28.</li>
+        <li><strong>SDKs oficiais e registros:</strong> PyPI <code>mcp</code> 2.3.0 e <code>fastmcp</code> 4.2.10; npm <code>@modelcontextprotocol/server</code> e <code>client</code> 2.6.0, e npm <code>fastmcp</code> 4.30.37; releases dos SDKs em C# (2.5.0), Go (v1.9.1), Rust (rmcp 3.16.0), Ruby (1.14.0), PHP (0.10.0), Java (2.2.1; a 2.2.0 adicionou o servidor e o cliente stateless para 2026-07-28), Kotlin (0.16.0) e Swift (1.0.0). Nenhuma release estável de Kotlin declara a revisão 2026-07-28.</li>
         <li><strong>Advisories e pisos de segurança:</strong> Python <code>mcp&gt;=2.3.0</code> (GHSA-qx49-fqc8-xw99, GHSA-rwrf-2pqf-9j8j, GHSA-84m7-p3x7-pcfv, corrigidas até a 2.2.0); TS <code>server</code>/<code>client&gt;=2.3.0</code>; FastMCP <code>fastmcp&gt;=4.2.6</code> (16 advisories entre 2026-10-16 e 2026-10-20, corrigidos até a 4.1.2, e GHSA-78c8-3jhx-5mg7 em 2026-11-21); C# <code>ModelContextProtocol.AspNetCore&gt;=2.3.1</code>; Rust <code>rmcp&gt;=3.9.0</code>; Ruby <code>mcp&gt;=1.2.0</code>; Kotlin <code>&gt;=0.14.0</code>; PHP <code>&gt;=0.9.0</code>; Go <code>&gt;=1.4.1</code>; Java <code>&gt;=2.1.0</code>; Swift sem advisories publicados.</li>
-        <li><strong>Providers hospedados:</strong> Anthropic Claude API (<a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">mcp-connector</a>, header <code>mcp-client-2026-09-15</code>); OpenAI Responses (<a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp" target="_blank" rel="noopener">tools-connectors-mcp</a>, <code>tunnel_id</code>, <code>connector_id</code> deprecado após 2026-09-01); Google Gemini (<a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" rel="noopener">Interactions API</a>; remote MCP com Gemini 3: <a href="guia_gemini_interactions_api.html#s-visao-geral-limites">Gemini Interactions §1.5</a>).</li>
+        <li><strong>Providers hospedados:</strong> Anthropic Claude API (<a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">mcp-connector</a>, header <code>mcp-client-2026-11-21</code>); OpenAI Responses (<a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp" target="_blank" rel="noopener">tools-connectors-mcp</a>, <code>tunnel_id</code>, <code>connector_id</code> deprecado após 2026-09-01); Google Gemini (<a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" rel="noopener">Interactions API</a>; remote MCP com Gemini 3: <a href="guia_gemini_interactions_api.html#s-visao-geral-limites">Gemini Interactions §1.5</a>).</li>
         <li><strong>A2A:</strong> <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A Specification 1.0</a>, release do repositório <a href="https://github.com/a2aproject/A2A/releases/tag/v1.0.1" target="_blank" rel="noopener">v1.0.1</a> (patch) e pacote <code>a2a-sdk 1.4.1</code> no PyPI.</li>
         <li><strong>Extensões, Registry e Roadmap:</strong> <a href="https://modelcontextprotocol.io/extensions/overview" target="_blank" rel="noopener">extensions/overview</a> (estágios: Apps, OAuth client credentials e autorização gerenciada Stable; Tasks, Skills, Server Cards e Events Beta), <a href="https://modelcontextprotocol.io/seps/3392-extension-lifecycle" target="_blank" rel="noopener">SEP-3392</a> (ciclo de vida) e <a href="https://modelcontextprotocol.io/extensions/events/overview" target="_blank" rel="noopener">extensions/events</a> (SEP-3415); <a href="https://modelcontextprotocol.io/registry/about" target="_blank" rel="noopener">registry/about</a> (preview); <a href="https://modelcontextprotocol.io/development/roadmap" target="_blank" rel="noopener">roadmap</a> (atualizado 2026-11-16; próxima revisão com meta de 2027-03-30) e <a href="https://modelcontextprotocol.io/specification/draft/changelog" target="_blank" rel="noopener">changelog do rascunho</a>.</li>
       </ul>

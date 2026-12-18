@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Operação, Segurança &amp; Evals de Agentes — Núcleo</title>
 <meta name="description" content="Operação como parte da arquitetura: privacidade/retenção/ZDR, guardrails em 3 pontos (L0/L1/L2), tracing/replay/cost ledger, evals e acceptance gates, runbooks, policy-as-code, RACI, threat model alinhado a OWASP LLM Top 10 e Agentic (ASI), SLIs/SLOs, release controlado e kit de evidência de incidente — agnóstico de provider." />
-<meta name="last-checked" content="2026-12-08" />
+<meta name="last-checked" content="2026-12-18" />
 <meta name="robots" content="index,follow" />
 <style>
   :root {
@@ -287,7 +287,7 @@
   <div class="header-row">
     <div class="brand">Operação, Segurança &amp; Evals <small>Núcleo agnóstico · super-guia de agentes</small></div>
     <div class="header-right">
-      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-08</strong></span>
+      <span class="badge">Verificado em <strong style="margin-left:4px">2026-12-18</strong></span>
       <span class="badge da">Núcleo · v1</span>
       <span class="badge info">PT-BR · agnóstico</span>
       <button class="theme-btn" type="button" id="theme-toggle" aria-label="Alternar tema claro/escuro">Tema</button>
@@ -352,12 +352,12 @@
       <div class="hero-meta">
         <span class="badge da">Núcleo · v1</span>
         <span class="badge info">PT-BR · agnóstico</span>
-        <span class="badge ok">SOTA · pisos, versões e advisories de pacotes e releases OpenTelemetry relidos 2026-12-08 · OWASP, EU AI Act e demais itens 2026-11-27 ou antes</span>
+        <span class="badge ok">SOTA · versões de pacote 2026-12-18 · pisos, advisories e releases OpenTelemetry relidos 2026-12-08 · OWASP, EU AI Act e demais itens 2026-11-27 ou antes</span>
       </div>
     </div>
 
     <section id="para-agentes">
-      <h2>Resumo para agentes (verificado 2026-12-08)</h2>
+      <h2>Resumo para agentes (verificado 2026-12-18 para versões de pacote; demais fatos: 2026-12-08)</h2>
 
       <h3>Use este guia quando</h3>
       <ul>
@@ -392,7 +392,7 @@
           <tr><td><code>@modelcontextprotocol/server</code>, <code>client</code></td><td>&gt;=2.3.0 (server-legacy &gt;=2.3.1, express &gt;=2.0.2, node &gt;=2.1.0, hono &gt;=2.0.1) · 2.5.0</td><td><a href="https://github.com/modelcontextprotocol/typescript-sdk/security/advisories">advisories typescript-sdk</a></td></tr>
           <tr><td><code>fastmcp</code> (Prefect)</td><td>&gt;=4.2.7 (GHSA-53cj-f5h2-r9x2, corrigida na 4.2.7; GHSA-78c8-3jhx-5mg7, na 4.2.4; + starlette &gt;=1.0.1) · 4.2.7</td><td><a href="https://github.com/PrefectHQ/fastmcp/security/advisories">advisories fastmcp</a></td></tr>
           <tr><td><code>pydantic-ai</code> / <code>-slim</code></td><td>&gt;=2.74.0 (slim; GHSA-gm2p-369w-rcgv, corrigida na 2.74.0) · 2.79.0</td><td><a href="https://github.com/pydantic/pydantic-ai/security/advisories">advisories pydantic-ai</a></td></tr>
-          <tr><td><code>claude-agent-sdk</code></td><td>&gt;=0.2.121 · 0.2.190</td><td><a href="https://pypi.org/pypi/claude-agent-sdk/json">PyPI</a></td></tr>
+          <tr><td><code>claude-agent-sdk</code></td><td>&gt;=0.2.121 · 0.2.199</td><td><a href="https://pypi.org/pypi/claude-agent-sdk/json">PyPI</a></td></tr>
           <tr><td><code>litellm</code></td><td>&gt;=1.112.2 no proxy (GHSA-mr5r-2ffj-28wp); piso anterior 1.111.0 (GHSA-w5h5-479w-p5hx) e 1.104.0rc2 (GHSA-7hp6-4w63-5g45) · 1.112.3</td><td><a href="https://github.com/BerriAI/litellm/security/advisories">advisories litellm</a></td></tr>
           <tr><td><code>crewai</code></td><td>&gt;=1.15.31 (GHSA-wp6h-6xxh-g8fp, GHSA-r7cq-p8qg-7h3w) · 1.15.50</td><td><a href="https://github.com/crewAIInc/crewAI/security/advisories">advisories crewai</a></td></tr>
           <tr><td><code>ag2</code></td><td>&gt;=1.4.1 (GHSA-whf5-5qcj-v9m8, GHSA-3r6w-7pcg-c4x2; GHSA-9p5p-q9fm-9652 e GHSA-4mv7-fjp5-86pq sem versão corrigida declarada: UNVERIFIED) · 1.4.1</td><td><a href="https://github.com/ag2ai/ag2/security/advisories">advisories ag2</a></td></tr>
@@ -1114,7 +1114,7 @@
           <tr><td><code>langchain-core</code><br><span class="small">PyPI</span></td><td><code>CVE-2025-68664</code> (<span class="pill bad">crítica</span> serialization injection: chave <code>lc</code> não escapada vaza segredos no <code>loads</code>) · <code>CVE-2026-44843</code> (desserialização por allowlist ampla no <code>load()</code>).</td><td><code>&gt;=1.3.3</code></td><td>1.9.2 (2026-12-07)</td></tr>
           <tr><td><code>langchain</code>, <code>langchain-anthropic</code><br><span class="small">PyPI</span></td><td><code>CVE-2026-55443</code> (medium: path traversal e sandbox escape no middleware e loaders de file-search).</td><td><code>langchain&gt;=1.3.9</code> · <code>langchain-anthropic&gt;=1.4.6</code></td><td>1.5.2 · 1.9.0 (2026-12-04)</td></tr>
           <tr><td><code>@langchain/core</code>, <code>langchain</code><br><span class="small">npm</span></td><td><code>CVE-2025-68665</code> (high: chave <code>lc</code> não escapada).</td><td><code>@langchain/core&gt;=1.1.8</code> · <code>langchain&gt;=1.2.3</code></td><td>1.5.3 · 1.6.11 (2026-12-08)</td></tr>
-          <tr><td><code>claude-agent-sdk</code><br><span class="small">PyPI</span></td><td><code>CVE-2026-96620</code> / <code>GHSA-h4mw-j7qp-8mwm</code> (<span class="pill bad">crítica</span>, CVSS v4 9.2, corrigida na 0.2.121): injeção de argumento pela opção <code>resume</code> — um valor iniciado por <code>-</code> vira flag do CLI e permite injetar um <code>--mcp-config</code> stdio.</td><td><code>&gt;=0.2.121</code>; nunca repasse session ID de origem externa sem validar</td><td>0.2.190 (2026-12-04)</td></tr>
+          <tr><td><code>claude-agent-sdk</code><br><span class="small">PyPI</span></td><td><code>CVE-2026-96620</code> / <code>GHSA-h4mw-j7qp-8mwm</code> (<span class="pill bad">crítica</span>, CVSS v4 9.2, corrigida na 0.2.121): injeção de argumento pela opção <code>resume</code> — um valor iniciado por <code>-</code> vira flag do CLI e permite injetar um <code>--mcp-config</code> stdio.</td><td><code>&gt;=0.2.121</code>; nunca repasse session ID de origem externa sem validar</td><td>0.2.199 (lido em 2026-12-18)</td></tr>
           <tr><td><code>google-adk</code><br><span class="small">PyPI</span></td><td><code>CVE-2026-18236</code> / <code>GHSA-8qg5-x5vm-75jx</code> (<span class="pill bad">crítica</span>, CVSS v4 9.3; commit c03f333 em main): falsificação de continuação na confirmação de tool.</td><td><code>&gt;=2.5.0</code></td><td>2.16.0 (2026-12-03)</td></tr>
           <tr><td><code>litellm</code><br><span class="small">PyPI</span></td><td><code>GHSA-7hp6-4w63-5g45</code> / <code>CVE-2026-114612</code> (<span class="pill bad">crítica</span>, CVSS 9.9): escalonamento a Proxy Admin por reuso do salt key entre domínios; corrigida por ramo nas 1.100.4, 1.101.3, 1.102.2, 1.103.1 e 1.104.0rc2. <a href="https://github.com/BerriAI/litellm/security/advisories/GHSA-g5ff-637f-6q2m" target="_blank" rel="noopener">GHSA-g5ff-637f-6q2m</a> (leitura de arquivo local via credentials, corrigida na 1.95.0) coberta pelo piso.<br>
             Lidos em 2026-11-27 (todos high): <a href="https://github.com/BerriAI/litellm/security/advisories/GHSA-w5h5-479w-p5hx" target="_blank" rel="noopener">GHSA-w5h5-479w-p5hx</a> (2026-11-24: fallback de e-mail em JWT/SSO entra como outro usuário quando o IdP deixa o usuário escolher o e-mail; corrigida na 1.111.0) · <a href="https://github.com/BerriAI/litellm/security/advisories/GHSA-2rwg-2wh4-7c4f" target="_blank" rel="noopener">GHSA-2rwg-2wh4-7c4f</a> (exfiltração de credenciais Azure Entra por parâmetros da requisição; corrigida na 1.106.9) · <a href="https://github.com/BerriAI/litellm/security/advisories/GHSA-m8fp-3f3g-j5p7" target="_blank" rel="noopener">GHSA-m8fp-3f3g-j5p7</a> (<code>api_base</code> do cliente envenena o deployment do proxy; corrigida na 1.103.0). São falhas de proxy e de autenticação; o efeito em uso só como SDK não foi medido: <span class="pill partial">UNVERIFIED</span>.<br>
