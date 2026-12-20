@@ -3,7 +3,7 @@ name: frontend-agent-chat-shell
 description: "Use when changing the AI chat shell (\"barra lateral\", \"retomar stream\"): sessions, search, empty state, composer, source and artifact panels, stream resume/stop. Bubbles -> frontend-ai-generative-ui."
 license: Apache-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Agent Chat Shell
@@ -139,7 +139,7 @@ land rounds as record mutations, cancel per round, and treat citation density as
 
 | Skill | Owns | Load when |
 |---|---|---|
-| `frontend-design` | Visual standard, variants, tokens, breakpoints | the shell layout or a state is designed |
+| `frontend-design` | Visual direction, tokens, compositions | the shell layout or a state is designed |
 | `accessibility` | Accessible interaction, landmarks, focus, motion | drawer, panel and composer must work with keyboard and screen reader |
 | `frontend-delivery-checklist` | The done gate | the shell is about to be called done |
 | `testing-e2e-playwright` | Browser tests | a resume or stop journey needs a test |

@@ -3,14 +3,14 @@ name: frontend-styling-architecture
 description: "Use when changing Tailwind CSS, shadcn/ui, cva, tailwind-merge or next-themes setup: token bridge, dark mode, source detection. Tokens or type -> frontend-design. Contrast -> accessibility."
 license: Apache-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Frontend styling architecture
 
 This skill wires design tokens into Tailwind CSS and shadcn/ui and keeps the setup consistent. It does not choose
-values: typeface, hue, radius and palette belong to `frontend-design` (`references/FAMILIES.md`). The three style
-variants `calm`, `cockpit` and `visual` are token files there; the cva axes below are called component variants.
+values: typeface, hue, radius and palette come from the project's direction (`frontend-design`,
+`references/craft/direction.md`). The cva axes below are called component variants.
 
 Written against `tailwindcss` 4.x with `tailwind-merge` 3.x and the shadcn/ui Tailwind 4 setup, checked 2026-11-10.
 A project still on Tailwind 3.4 follows its own section.
@@ -23,21 +23,21 @@ and network exists; check the installed major against the written-against line.
 
 ### 1. Detect the setup
 
-- Tailwind major from the lockfile; `components.json` for shadcn; an existing family file or `DESIGN.md` for tokens.
+- Tailwind major from the lockfile; `components.json` for shadcn; an existing token file or `DESIGN.md` for tokens.
   Tailwind 3.x (`tailwind.config.*`, `@tailwind` directives): keep it, see the 3.4 section. Moving to 4 is its own
   change (`npx @tailwindcss/upgrade`).
-- A new project copies one family file from `frontend-design` `assets/families/<variant>.css`; an existing one keeps
-  its tokens. Never type a hue, typeface or radius into this layer.
+- A new project writes one token file of plain `:root` roles from its direction note; an existing one keeps its
+  tokens. Never type a hue, typeface or radius into this layer.
 
-### 2. Token flow: family roles, shadcn tokens, utilities
+### 2. Token flow: token roles, shadcn tokens, utilities
 
-Three layers, each referencing the one before. The family file declares plain `:root` roles (`--color-canvas`,
+Three layers, each referencing the one before. The token file declares plain `:root` roles (`--color-canvas`,
 `--color-ink`, `--color-accent`, `--color-series-*`, `--font-*`, `--text-*`, `--radius-*`) and stays the source of
 truth. shadcn tokens point at roles under different names; `@theme inline` exposes them as utilities.
 
 ```css
 @import "tailwindcss";
-@import "./families/calm.css";   /* frontend-design family file, unlayered :root */
+@import "./tokens.css";          /* the project token file, unlayered :root */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {                           /* outside @layer base */
@@ -62,22 +62,21 @@ truth. shadcn tokens point at roles under different names; `@theme inline` expos
 }
 ```
 
-- Keep each surface tier on its own role (`--secondary` raised, `--muted` track, `--card` surface): mapping two of them to one role flattens the depth the family steps by lightness.
+- Keep each surface tier on its own role (`--secondary` raised, `--muted` track, `--card` surface): mapping two of them to one role flattens the depth the tokens step by lightness.
 - shadcn naming trap: `--primary` is the brand accent (the one primary action, focus, selection); `--accent` is only the quiet hover and selection wash, never a second brand colour.
-- Map under a different name than the family role. Never redeclare a family name (`--color-canvas`) inside
-  `@theme inline`: it is self-referential and the unlayered family `:root` wins by accident.
-- `--font-*`, `--text-*` and `--radius-*` in the unlayered family `:root` outrank Tailwind's layered theme defaults,
-  so `font-sans`, `text-sm` and `rounded-md` already follow the family (compiled with tailwindcss 4.3.5, 2026-11-10).
+- Map under a different name than the token role. Never redeclare a role name (`--color-canvas`) inside
+  `@theme inline`: it is self-referential and the unlayered token `:root` wins by accident.
+- `--font-*`, `--text-*` and `--radius-*` in the unlayered token `:root` outrank Tailwind's layered theme defaults,
+  so `font-sans`, `text-sm` and `rounded-md` already follow the tokens (compiled with tailwindcss 4.3.5, 2026-11-10).
   Do not copy them again.
-- Family roles reach utilities with the arbitrary-value shorthand: `bg-(--color-rule)`. A role used repeatedly gets a
+- Token roles reach utilities with the arbitrary-value shorthand: `bg-(--color-rule)`. A role used repeatedly gets a
   semantic token and a `@theme inline` line instead.
-- Chart colours stay the family's `--color-series-*`; chart rules are `frontend-design` `references/CHARTS.md` and
+- Chart colours stay the token file's `--color-series-*`; chart rules are `frontend-design` `references/CHARTS.md` and
   `assets/recharts/chart-tokens.ts`. `--chart-1..5` exist only because shadcn's chart component asks for them.
-- Never wrap a token in `hsl()` or `rgb()`: family and shadcn tokens are complete colours (see traps).
-- Dual theme: redeclare the family roles under `.dark`. With next-themes the class sits on `<html>`, the same element as
-  `:root`, so the bridge needs no second copy. A nested `.dark` wrapper is UNVERIFIED (not rendered). `cockpit`'s
-  `:root` is already dark; a light cockpit redeclares only the colour roles in an override block and keeps its density
-  and hairlines (`FAMILIES.md`).
+- Never wrap a token in `hsl()` or `rgb()`: project and shadcn tokens are complete colours (see traps).
+- Dual theme: redeclare the token roles under `.dark`. With next-themes the class sits on `<html>`, the same element as
+  `:root`, so the bridge needs no second copy. A nested `.dark` wrapper is UNVERIFIED (not rendered). A token file
+  whose `:root` is already dark redeclares only the colour roles for its light scheme and keeps density and hairlines.
 
 ### 3. Tailwind 4 decisions
 
@@ -97,7 +96,7 @@ truth. shadcn tokens point at roles under different names; `@theme inline` expos
   next to it, and add components through the CLI. On React 19 the components take `ref` as a prop and carry
   `data-slot`; no `forwardRef`.
 - Component variants (cva): use cva when a component has three or more visual variants. Say "component variants (cva)"
-  in code, PRs and docs so it never reads as the style variants `calm`, `cockpit` and `visual`.
+  in code, PRs and docs so it never reads as a visual style.
 - CSS Modules only for scoped keyframes, third-party overrides or a gradual migration. Do not mix runtime CSS-in-JS
   and Tailwind in one component; a project already on runtime CSS-in-JS keeps it.
 - Anti-patterns: 15+ utilities on one element (extract a component), hardcoded hex or rgb outside the token layer,
@@ -116,7 +115,7 @@ truth. shadcn tokens point at roles under different names; `@theme inline` expos
 Detect `tailwindcss` 3.x, a `tailwind.config.*`, and `@tailwind base/components/utilities`. Keep the JS theme, the
 `content` array, the plugins array, keyframes in config and the project's existing `darkMode` setting (`'selector'`
 replaced `'class'` in 3.4.1). Use `tailwind-merge` 2.6.0 and shadcn components for the Tailwind line the project is on.
-Map family roles through the existing config's colour entries. Never add `@theme`, `@custom-variant` or
+Map token roles through the existing config's colour entries. Never add `@theme`, `@custom-variant` or
 `@import "tailwindcss"` to a 3.x build; migration to 4 is a separate change.
 
 ## Dated traps
@@ -134,7 +133,7 @@ Map family roles through the existing config's colour entries. Never add `@theme
 
 ## Validation: Done check
 
-- No hue, typeface or radius was introduced here; values trace to a family file or the project's tokens.
+- No hue, typeface or radius was introduced here; values trace to the project's tokens or its direction note.
 - Light and dark were rendered at 1440, 390 and 320 wide; browser-painted controls follow the theme.
 - A utility from every new semantic token compiles (build output contains the class), and `dark:` follows the toggle.
 - No `hsl()` around a token, no palette class for a semantic role, no second `cn()`.
@@ -163,7 +162,7 @@ Map family roles through the existing config's colour entries. Never add `@theme
 
 | Skill | Owns | Load when |
 |---|---|---|
-| `frontend-design` | the visual standard: families, tokens, chart rules, compositions | choosing or changing a value, a variant or a chart |
+| `frontend-design` | the direction, chart rules, compositions | choosing or changing a value or a chart |
 | `accessibility` | accessible interaction: semantics, keyboard, focus, contrast, forced colors | a UI has a semantic, keyboard, focus or contrast barrier |
 | `frontend-delivery-checklist` | the done gate: real browser, states, real backend | a UI change is about to be called done |
 | `testing-e2e-playwright` | browser tests: fixtures, locators, waits | writing or fixing a Playwright test |
