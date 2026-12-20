@@ -12,19 +12,22 @@ The failure this prevents is not "we used the wrong model". It is "nobody can sa
 column", which is unrecoverable without re-embedding a sample to find out.
 
 ```python
+import math
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class EmbeddingSpec:
-    """The three facts that make two vectors comparable, plus how they are stored.
+    """The registered space contract that makes two vectors comparable, plus how they are stored.
 
     Frozen on purpose: a spec that can be mutated at runtime is a spec that will be,
     and the mutation will not be in the diff."""
-    key: str              # stable name, e.g. "docs.v2"
+    key: str              # stable space id, e.g. "docs.v2"
     model_id: str         # exact provider identifier, never a friendly alias
+    revision: str         # pinned model revision
+    query_role: str       # the EXACT query prompt/template; may differ from the document role
+    preprocessing: str    # the EXACT document transform and prompt, precise enough to reproduce
     dimensions: int
-    preprocessing: str    # the EXACT transform, precise enough to reproduce
     normalized: bool      # unit-normalized at write time?
     distance: str         # cosine | l2 | inner_product
     column: str           # which column holds vectors of this spec
@@ -34,6 +37,8 @@ SPECS = {
     "docs.v1": EmbeddingSpec(
         key="docs.v1",
         model_id="<provider model id as documented>",
+        revision="<pinned revision>",
+        query_role="<query text, verbatim; no prefix>",
         dimensions=1536,
         preprocessing="title + '\\n\\n' + body; collapse whitespace; no prefix",
         normalized=True,
@@ -43,6 +48,8 @@ SPECS = {
     "docs.v2": EmbeddingSpec(
         key="docs.v2",
         model_id="<new provider model id>",
+        revision="<pinned revision>",
+        query_role="<query text, verbatim; no prefix>",
         dimensions=3072,
         preprocessing="title + '\\n\\n' + body; collapse whitespace; no prefix",
         normalized=True,
@@ -61,24 +68,30 @@ pin its module — the string is documentation, the function is the truth, and t
 The only mechanical defence against a mixed-space column. It costs microseconds.
 
 ```python
-def store(row_id: str, vector: list[float], spec: EmbeddingSpec, produced_by: str) -> None:
-    if produced_by != spec.model_id:
+def store(row_id: str, vector: list[float], spec: EmbeddingSpec, produced_by: tuple[str, str]) -> None:
+    if produced_by != (spec.model_id, spec.revision):
         raise ValueError(
-            f"spec {spec.key} expects {spec.model_id}, got {produced_by} -- "
+            f"spec {spec.key} expects {spec.model_id}@{spec.revision}, got {produced_by} -- "
             "storing this would silently corrupt the column"
         )
     if len(vector) != spec.dimensions:
         raise ValueError(f"spec {spec.key} expects {spec.dimensions} dims, got {len(vector)}")
-    if spec.normalized and abs(_l2(vector) - 1.0) > 1e-3:
+    if not all(math.isfinite(x) for x in vector):
+        raise ValueError("vector has a NaN or infinite component")
+    norm = _l2(vector)
+    if norm == 0.0:
+        raise ValueError("zero vector -- an empty or failed input was embedded")
+    if spec.normalized and abs(norm - 1.0) > 1e-3:
         raise ValueError(
             "vector is not unit length -- was it truncated without re-normalizing?"
         )
     _write(spec.column, row_id, vector)
 ```
 
-The third check is the one that catches manual truncation. Slicing an L2-normalized vector produces
-a shorter vector that is no longer unit length, and every cosine/inner-product distance computed
-against it is quietly wrong while still looking like a distance.
+The unit-length check is the one that catches manual truncation under a normalized contract. Slicing
+an L2-normalized vector produces a shorter vector that is no longer unit length, so every
+inner-product score computed against it is quietly wrong while still looking like a distance (a true
+cosine is invariant to rescaling, but the column contract says which one the index uses).
 
 ### Schema-side pin
 
@@ -101,6 +114,9 @@ ALTER TABLE docs ADD COLUMN emb_v2_state text
   NOT NULL DEFAULT 'pending'
   CHECK (emb_v2_state IN ('pending', 'in_flight', 'done', 'failed', 'skipped'));
 ALTER TABLE docs ADD COLUMN emb_v2_attempts int NOT NULL DEFAULT 0;
+ALTER TABLE docs ADD COLUMN emb_v2_claimed_at timestamptz;
+ALTER TABLE docs ADD COLUMN emb_v2_lease uuid;          -- ownership token of the current claim
+ALTER TABLE docs ADD COLUMN emb_v2_source_sha256 text;  -- source text the claim embeds
 ALTER TABLE docs ADD COLUMN emb_v2_error text;
 
 CREATE INDEX ON docs (emb_v2_state) WHERE emb_v2_state <> 'done';
@@ -109,29 +125,47 @@ CREATE INDEX ON docs (emb_v2_state) WHERE emb_v2_state <> 'done';
 | State | Meaning | Retry? |
 |---|---|---|
 | `pending` | never attempted | n/a — this is the queue |
-| `in_flight` | claimed by a worker | only after a lease timeout |
+| `in_flight` | claimed by a worker | only after a lease timeout, within the attempt bound |
 | `done` | vector written and asserted | no |
 | `failed` | attempted, error recorded | yes, bounded by `attempts` |
 | `skipped` | deliberately excluded, reason recorded | no |
 
 `skipped` is not decoration. Without it, deliberately-excluded rows sit in `pending` forever and the
 backlog never reaches zero — so the swap gate can never pass honestly, and somebody eventually
-passes it dishonestly.
+passes it dishonestly. A row that exhausts its attempts stays `failed` with its error, and it blocks
+the gate until someone resolves it or records a `skipped` reason.
 
-Claim work with a lease so a crashed worker does not strand rows:
+Claim work with a lease so a crashed worker does not strand rows. Every claim counts as an attempt and
+gets a fresh ownership token:
 
 ```sql
-UPDATE docs SET emb_v2_state = 'in_flight', emb_v2_claimed_at = now()
+-- $1 = this claim's fresh uuid.
+UPDATE docs SET emb_v2_state = 'in_flight',
+                emb_v2_claimed_at = now(),
+                emb_v2_lease = $1,
+                emb_v2_attempts = emb_v2_attempts + 1,
+                emb_v2_source_sha256 = text_sha256
 WHERE id IN (
   SELECT id FROM docs
-  WHERE emb_v2_state = 'pending'
-     OR (emb_v2_state = 'in_flight' AND emb_v2_claimed_at < now() - interval '15 minutes')
-     OR (emb_v2_state = 'failed'    AND emb_v2_attempts < 5)
+  WHERE emb_v2_attempts < 5
+    AND (emb_v2_state = 'pending'
+         OR emb_v2_state = 'failed'
+         OR (emb_v2_state = 'in_flight' AND emb_v2_claimed_at < now() - interval '15 minutes'))
   ORDER BY id
   LIMIT 500
   FOR UPDATE SKIP LOCKED
 )
-RETURNING id, title, body;
+RETURNING id, title, body, text_sha256;   -- text_sha256: hash of the row's current source text
+```
+
+A worker whose lease expired can still finish later. Publish only under the lease you hold and only if
+the source did not change, so a stale worker's write affects zero rows (count them, and treat zero as
+"lost the lease", never as success):
+
+```sql
+UPDATE docs SET emb_v2_state = 'done', emb_3072 = $3, emb_v2_lease = NULL
+WHERE id = $1 AND emb_v2_state = 'in_flight' AND emb_v2_lease = $2
+  AND text_sha256 = emb_v2_source_sha256;
 ```
 
 `FOR UPDATE SKIP LOCKED` is what lets several workers drain the same queue without coordinating.
@@ -215,29 +249,56 @@ Rules that make the measurement mean something:
   the degradation that matters, because tail queries are where a weaker space shows first.
 - Draw from real traffic where possible. Hand-written probes encode what you expected users to ask.
 
-### Ground truth is exact search, not the old index
+### Two measurements: ANN fidelity and judged relevance
 
 ```python
-def recall_at_k(spec: EmbeddingSpec, probes: list[Probe], k: int) -> dict:
-    """recall@k of the ANN index against a brute-force scan in the SAME space.
+def _require_probes(probes: list[Probe], k: int, expected_classes: frozenset[str]) -> None:
+    if k <= 0:
+        raise ValueError(f"k must be positive, got {k}")
+    missing = expected_classes - {p.doc_class for p in probes}
+    if missing:
+        raise ValueError(f"no probes for classes {sorted(missing)} -- coverage is incomplete")
+    if any(not p.relevant_ids for p in probes):
+        raise ValueError("a probe has no known-relevant document")
 
-    Comparing the new index against the OLD index conflates two changes -- the
-    embedding space and the index -- and cannot attribute the difference to either."""
+
+def _summary(per_class: dict[str, list[float]]) -> dict:
+    values = [v for vs in per_class.values() for v in vs]
+    if not values or not all(math.isfinite(v) for v in values):
+        raise ValueError("empty or nonfinite measurement")
+    means = {c: sum(vs) / len(vs) for c, vs in per_class.items()}
+    return {"overall": sum(values) / len(values), "per_class": means,
+            "worst_class": min(means, key=means.get)}
+
+
+def ann_fidelity_at_k(spec, probes, k, expected_classes) -> dict:
+    """ANN recall@k against a brute-force scan in the SAME space. Comparing the new index against
+    the OLD index conflates the space change with the index change. This proves the index, never
+    the representation: an exact index over a bad encoder scores 1.0 here."""
+    _require_probes(probes, k, expected_classes)
     per_class: dict[str, list[float]] = {}
     for p in probes:
         truth = exact_top_k(spec, p.query, k)     # brute force, no index
         got = ann_top_k(spec, p.query, k)         # what production would return
-        hit = len(set(truth) & set(got)) / k
-        per_class.setdefault(p.doc_class, []).append(hit)
-    return {
-        "overall": _mean([v for vs in per_class.values() for v in vs]),
-        "per_class": {c: _mean(vs) for c, vs in per_class.items()},
-        "worst_class": min(per_class, key=lambda c: _mean(per_class[c])),
-    }
+        if not truth:
+            raise ValueError("exact search returned nothing -- empty space?")
+        per_class.setdefault(p.doc_class, []).append(len(set(truth) & set(got)) / len(truth))
+    return _summary(per_class)
+
+
+def judged_recall_at_k(spec, probes, k, expected_classes) -> dict:
+    """recall@k against the probe's known-relevant documents: the quality question."""
+    _require_probes(probes, k, expected_classes)
+    per_class: dict[str, list[float]] = {}
+    for p in probes:
+        got = set(ann_top_k(spec, p.query, k))
+        per_class.setdefault(p.doc_class, []).append(len(got & p.relevant_ids) / len(p.relevant_ids))
+    return _summary(per_class)
 ```
 
-Report `per_class` and `worst_class` alongside `overall`, always. A global recall of 0.94 that hides
-one class at 0.31 is a passing number in front of a broken migration.
+Report `per_class` and `worst_class` alongside `overall`, always, for both measurements. A global
+recall of 0.94 that hides one class at 0.31 is a passing number in front of a broken migration. Use
+the ranking metric the task registers (nDCG@k, MRR) the same way; recall is the minimal example.
 
 ### Record the full comparison
 
@@ -245,8 +306,9 @@ Run on the same frozen probe set, before and after:
 
 | Metric | Old | New | Gate |
 |---|---|---|---|
-| recall@k overall | | | >= agreed bar |
-| recall@k worst class | | | >= agreed bar |
+| judged relevance@k overall | | | >= agreed bar |
+| judged relevance@k worst class | | | >= agreed bar |
+| ANN fidelity@k overall and worst class | | | >= agreed bar |
 | p50 latency | | | <= ceiling |
 | p95 latency | | | <= ceiling |
 | index build time | | | operational note |
@@ -291,21 +353,35 @@ def may_swap(report) -> tuple[bool, list[str]]:
         blockers.append(f"backlog is {report.backlog}, must be 0")
     if not report.drain_exited_cleanly:
         blockers.append("drain worker did not exit successfully -- unknown tail")
+    for cls in report.expected_classes - set(report.relevance_per_class):
+        blockers.append(f"class {cls} has no measurement -- absence is not a pass")
     for cls, n in report.missing_classes.items():
         blockers.append(f"class {cls} missing {n} rows in the new column")
     if not report.plan_names_index:
         blockers.append("query plan does not name the new index -- read the plan, do not assume")
-    if report.recall_overall < report.bar_overall:
-        blockers.append(f"recall@k {report.recall_overall} < bar {report.bar_overall}")
-    if report.recall_worst_class < report.bar_per_class:
+    numbers = [report.relevance_overall, report.relevance_worst_class, report.fidelity_overall,
+               report.fidelity_worst_class, report.p95_latency, report.bar_relevance,
+               report.bar_per_class, report.bar_fidelity, report.latency_ceiling]
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in numbers):
+        blockers.append("a metric or threshold is missing or nonfinite")
+        return False, blockers
+    if report.relevance_overall < report.bar_relevance:
+        blockers.append(f"judged relevance {report.relevance_overall} < bar {report.bar_relevance}")
+    if report.relevance_worst_class < report.bar_per_class:
         blockers.append(
-            f"worst class {report.worst_class} at {report.recall_worst_class} "
+            f"worst class {report.worst_class} at {report.relevance_worst_class} "
             f"< bar {report.bar_per_class}"
         )
+    if min(report.fidelity_overall, report.fidelity_worst_class) < report.bar_fidelity:
+        blockers.append("ANN fidelity below its bar")
     if report.p95_latency > report.latency_ceiling:
         blockers.append(f"p95 {report.p95_latency} > ceiling {report.latency_ceiling}")
-    if not report.old_column_retained:
-        blockers.append("old column dropped -- rollback would require a full re-embed")
+    if report.reembed_spend is None or report.ongoing_rate is None:
+        blockers.append("cost evidence is incomplete")
+    elif report.reembed_spend > report.budget:
+        blockers.append(f"re-embed spend {report.reembed_spend} > budget {report.budget}")
+    if not report.old_column_retained or not report.rollback_verified:
+        blockers.append("rollback not verified -- old column dropped or switch-back never exercised")
     return (not blockers), blockers
 ```
 
@@ -376,6 +452,28 @@ FROM latest l CROSS JOIN baseline b;
 
 A median over a window, not the single previous run: one noisy run should not page anybody, and a
 slow slide is exactly the shape this is meant to catch.
+
+The overall median can hold while one class collapses. Run the same comparison per class from
+`recall_by_class` (and per jurisdiction or court when the corpus has them), and alert when a class
+present in the baseline is missing from the latest run:
+
+```sql
+WITH latest AS (
+  SELECT recall_by_class FROM retrieval_quality_runs
+  WHERE spec_key = $1 AND probe_set_ver = $2 AND k = $3
+  ORDER BY measured_at DESC LIMIT 1
+),
+prior AS (
+  SELECT c.key AS doc_class, percentile_cont(0.5) WITHIN GROUP (ORDER BY c.value::numeric) AS med
+  FROM retrieval_quality_runs r, jsonb_each_text(r.recall_by_class) c
+  WHERE r.spec_key = $1 AND r.probe_set_ver = $2 AND r.k = $3
+    AND r.measured_at >= now() - interval '60 days'
+  GROUP BY c.key
+)
+SELECT p.doc_class, p.med, (l.recall_by_class ->> p.doc_class)::numeric AS latest,
+       (l.recall_by_class ->> p.doc_class) IS NULL AS class_missing
+FROM prior p CROSS JOIN latest l;
+```
 
 ### Probe-set coverage, which is what goes stale
 
