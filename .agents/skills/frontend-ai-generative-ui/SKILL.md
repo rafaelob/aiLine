@@ -3,7 +3,7 @@ name: frontend-ai-generative-ui
 description: "Use when changing Vercel AI SDK chat UIs (ai, @ai-sdk/react): useChat, SSE streaming, tool and data parts, citations, generative UI where the LLM picks components. Shell -> frontend-agent-chat-shell."
 license: Apache-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # AI and Generative UI
@@ -30,7 +30,7 @@ AI SDK docs read on that date. The v5, v6 and v7 breaking changes that still app
 
 **Server proxy.** Every model call goes through your server; a provider key never reaches a client bundle.
 Uploads (images, PDFs, audio) are proxied through your server too; size and type limits are provider
-facts that change, so take them from `openai-docs`, `gemini-api-dev` or `claude-api`, not from this skill.
+facts that change, so take them from `openai-api-dev`, `gemini-api-dev` or `claude-api`, not from this skill.
 OpenAI is called through the Responses API, never Chat Completions; Gemini through the `google-genai` SDK.
 Never hardcode a model id in UI code or in a rule here.
 

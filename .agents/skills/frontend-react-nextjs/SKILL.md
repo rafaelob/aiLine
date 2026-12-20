@@ -1,9 +1,9 @@
 ---
 name: frontend-react-nextjs
-description: "Use when changing Next.js App Router code: Server/Client boundary, rendering, caching, auth, next.config. Vite SPA -> frontend-react-vite-spa. Server state -> frontend-data-fetching-caching"
+description: "Use when changing Next.js App Router code: Server/Client boundary, rendering, caching, auth, next.config. Server state -> frontend-data-fetching-caching"
 license: Apache-2.0
 metadata:
-  version: "2.0.2"
+  version: "2.0.4"
 ---
 
 # Next.js App Router engineering
@@ -120,7 +120,7 @@ applies only where the installed version exports it; the dated traps say which r
 
 | Skill | Owns | Load when |
 |---|---|---|
-| `frontend-design` | the visual standard: variant, composition, text budgets | defining or changing how a screen looks |
+| `frontend-design` | the visual direction, composition, slop tells | defining or changing how a screen looks |
 | `accessibility` | accessible interaction: semantics, keyboard, focus, contrast | a UI has a semantic, keyboard or focus barrier |
 | `frontend-delivery-checklist` | the done gate: real browser, states, real backend | a UI change is about to be called done |
 | `testing-e2e-playwright` | browser tests: fixtures, locators, waits | writing or fixing a Playwright test |
