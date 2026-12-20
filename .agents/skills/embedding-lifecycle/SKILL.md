@@ -1,9 +1,9 @@
 ---
 name: embedding-lifecycle
-description: "Use when re-embedding a live corpus after a model, dimension, preprocessing or prefix change: shadow columns, blue-green backfill, cutover. Not ANN indexes or chunking."
+description: "Use for embedding-space migration, resumable backfill, ANN fidelity, relevance qualification and rollback. Encoder training belongs to embeddinggemma-fine-tuning."
 license: Apache-2.0
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
 ---
 
 # Embedding Lifecycle
@@ -31,38 +31,46 @@ metadata:
 - Retrieval pipeline architecture, rerankers, query routing -> `rag-systems`.
 - General schema migration risk and DDL locking -> `postgres-schema-migrations`.
 - Deciding whether identity or biometric embeddings may be *persisted at all* — retention, consent,
-  erasure obligations, and the cost-versus-privacy trade of recomputing a vector per request instead
-  This skill governs a vector column that exists; that
-  one governs whether it is allowed to exist.
+  erasure obligations, and the cost-versus-privacy trade of recomputing a vector per request. This
+  skill governs a vector column that exists, not whether it may exist.
 
-## First principle: the three facts that make a vector meaningful
+## First principle: a vector is meaningful only inside its registered space contract
 
-An embedding is only comparable to another embedding produced by **the same model, at the same
-dimension, from the same preprocessing**. Those three facts are properties of the *column*, not of
-the pipeline that happened to run last.
+Two embeddings are comparable only when they were produced under **the same registered space
+contract**: model and revision, compatible query/document roles (prompt or template per role),
+projection, pooling, dimension, normalization and metric. "Same preprocessing" is not the rule:
+asymmetric encoders deliberately encode queries and documents with different prompts, and that
+pairing is part of the contract. The contract is a property of the *column*, not of the pipeline
+that happened to run last.
 
 Nothing enforces this. A `vector(1536)` column accepts vectors from any model that outputs 1536
 dimensions, and the distance operator will happily compute a number for two vectors from different
 spaces. The number is meaningless, but it is a *plausible* number — it sorts, it ranks, it fills a
-results page. **A mixed-model column is corrupted data with no error message and no exception in
-any log.**
+results page. **A mixed-space column is corrupted data with no error message and no exception in
+any log.** A dimensional match alone never authorizes an insertion.
 
-So pin all three where they cannot drift:
+So pin the contract where it cannot drift:
 
 ```yaml
 # One authoritative declaration. Config, schema comment, or migration -- pick one and
 # make everything else read from it.
 embedding:
+  space_id: "docs.v2"
   model_id: "<exact provider model identifier>"
+  revision: "<pinned revision>"
+  query_role: "<query prompt/template, verbatim>"
+  document_role: "title + '\n\n' + body, normalized whitespace, <document prompt or none>"
+  projection_pooling: "<pooling and any projection, as the model card declares>"
   dimensions: 1536
-  preprocessing: "title + '\n\n' + body, normalized whitespace, no prefix"
   normalized: true         # unit-normalized at write time?
   distance: cosine
 ```
 
 And enforce it at the boundary: the writer asserts that the vector it is about to store came from
-the declared model/dimension/preprocessing, and refuses otherwise. An assertion here costs
-microseconds and is the only thing standing between you and a silent corpus-wide corruption.
+the declared contract, is finite and nonzero, and refuses otherwise. Key every stored vector by its
+identity, not by its row alone; IAJUS uses `(unit_id, text_sha256, chunk_recipe_sha256, space_id)`
+and admits a part of vectors only after the space gate (`goals/ORQUESTRACAO.md`). An assertion here
+costs microseconds and is the only thing standing between you and a silent corpus-wide corruption.
 
 ## Pillar 1 — dimension transitions and shadow columns
 
@@ -102,9 +110,11 @@ Two rules follow:
 
 1. **Ask the API for the dimension you want** rather than slicing the returned array. The
    parameter is the supported path and it handles normalization where the model requires it.
-2. **If you must slice manually, re-normalize.** Truncating an L2-normalized vector produces a
-   vector that is no longer unit length, and cosine/inner-product distances computed against it are
-   quietly wrong. This is the single most common truncation bug.
+2. **If you must slice manually, renormalize for unit-vector and inner-product contracts.** A
+   truncated L2-normalized vector is no longer unit length, so an inner-product score or an index
+   that assumes unit vectors becomes quietly wrong. A true cosine is invariant to positive rescaling
+   of a nonzero vector, so it is unaffected; record which contract the column uses. Reject a zero or
+   nonfinite vector either way.
 
 For a model **not** trained with prefix-usable representations, truncation is not a dimension
 choice — it is discarding information from an arbitrary basis, and it must be validated by measured
@@ -185,9 +195,8 @@ backfill writes its first row, at which point the column is used and nearly the 
 silently excluded from every filtered query.
 
 How `partial` resolves depends on query shape: degrade to a post-filter when a later stage
-re-applies the predicate, and refuse when nothing downstream can catch the omission. That
-distinction, the status channel that carries it to callers, and the fail-closed consumer rules are
-apply it here rather than re-inventing a local variant.
+re-applies the predicate, and refuse when nothing downstream can catch the omission. Report that
+state to callers and keep consumers fail-closed.
 
 **Every class must be present before any consumer treats the column as complete.** Absence of a
 class is not zero documents of that class; it is an unfinished migration wearing an answer's
@@ -203,16 +212,19 @@ traffic where possible, covering every document class and both head and tail que
 version it, and do not touch it during the migration — a probe set edited mid-flight measures the
 edit, not the model.
 
-**Measure recall@k against exact search, not against the old index.** Run the same probe queries
-with an exact (brute-force) scan in the new space to get ground truth, then measure what the ANN
-index returns against it. Comparing new-index results to old-index results conflates two changes —
-the embedding space and the index — and cannot tell you which one moved the number.
+**Measure two different things.** *ANN fidelity:* recall@k of the ANN index against an exact
+(brute-force) scan in the same space; comparing new-index results to old-index results conflates the
+space change with the index change. *Judged relevance:* nDCG/recall@k of the space against the
+probe set's known-relevant documents. An exact index over a bad representation scores perfect ANN
+fidelity, so fidelity never stands in for relevance, and relevance is where an encoder change is
+judged.
 
 **Record before and after, on the same probe set:**
 
 | Dimension | Why it gates the swap |
 |---|---|
-| recall@k vs exact | the retrieval quality question itself |
+| judged relevance@k vs known-relevant | the retrieval quality question itself |
+| ANN recall@k vs exact | index fidelity; never a quality proof |
 | per-class recall | a global average hides a class that collapsed |
 | p50 / p95 query latency | a quality gain paid for entirely in latency may not be a gain |
 | index build time and size | operational cost of the new steady state |
@@ -225,7 +237,9 @@ the embedding space and the index — and cannot tell you which one moved the nu
 - [ ] Every document class is present in the new column at the expected count.
 - [ ] The index exists and the query plan **names it** — read the plan; do not assume the planner
       chose what you built.
-- [ ] recall@k on the frozen probe set meets the pre-agreed bar, per class as well as overall.
+- [ ] Judged relevance and ANN fidelity on the frozen probe set each meet their pre-agreed bar,
+      per class as well as overall; every expected class has probes, every denominator is positive
+      and every metric is finite.
 - [ ] Latency and cost are within the pre-agreed ceiling.
 - [ ] Rollback is one config change away, and the old column still exists.
 
@@ -276,37 +290,24 @@ class is the drift you will not otherwise see.
 
 - **Changing the model without changing the column.** No error, no exception, plausible results,
   corrupted corpus. The most expensive failure in this skill and the least visible.
-- **Slicing an embedding without re-normalizing.** Distances silently wrong for every truncated
-  vector; results still look ranked.
+- **Slicing an embedding without re-normalizing under an inner-product or unit-vector contract.**
+  Scores silently wrong for every truncated vector; results still look ranked.
 - **Truncating a model not trained for it**, on the assumption that "leading dimensions matter
   most". Validate on recall or do not do it.
-- **Maintaining the ANN index during a bulk backfill.** Far slower than a single build at the end,
-  and the partial index is not usable meanwhile.
-- **A global backfill cursor.** Cannot express a failed row, so failures become permanent holes
-  that no re-run repairs.
 - **Global population gates.** 90% overall can be 0% for one class.
 - **Inheriting a preprocessing prefix because it helped elsewhere.** Measured here: same model,
   same prefix, three corpora, three different verdicts including one rejection.
-- **Assembling the probe set after the migration.** It will pass. That is why it was assembled then.
-- **Benchmarking the new index against the old index.** Conflates the space change with the index
-  change; use exact search as ground truth.
 - **Dropping the old column at swap time.** Rollback then costs a full re-embed. Keep it for a
   retention window.
 - **Leaving the model id undocumented in the schema.** Six months later nobody can say what is in
   the column, and the only way to find out is to re-embed a sample and compare.
-- **Calling a norm-outlier check "drift detection".** On a unit-normalized column the healthy value is
-  a constant; the check finds malformed vectors, not worse ones.
-- **Never extending the probe set after cutover.** It goes on reporting stability about a corpus that
-  no longer exists, which is indistinguishable from health.
-- **Extending the probe set without versioning the measurement.** The recall series changes its
-  denominator mid-flight and the step looks like a regression, or hides one.
 - **Charting `recall@5` and `recall@10` as one series.** Recall only rises with `k`, so the step is
   the reporting choice, not the corpus. Filter the baseline query by `k` too, not only by version.
 
 ## Validation checklist
 
-- [ ] Model id, dimension, preprocessing, normalization, and distance metric are declared in one
-      authoritative place, and writers assert against it.
+- [ ] The space contract (model and revision, query/document roles, projection/pooling, dimension,
+      normalization, metric) is declared in one authoritative place, and writers assert against it.
 - [ ] Dimension transitions use shadow columns; no column ever holds two spaces.
 - [ ] Any truncation uses the provider's dimension parameter, or re-normalizes explicitly.
 - [ ] The backfill worker is idempotent, resumable, rate-limited, and tracks per-row state.
@@ -315,7 +316,8 @@ class is the drift you will not otherwise see.
 - [ ] Preprocessing variants were measured on this corpus, and the measured delta is recorded next
       to the config value.
 - [ ] The probe set was frozen before the migration began.
-- [ ] recall@k was measured against exact search, per class, before and after.
+- [ ] Judged relevance and ANN fidelity (against exact search) were measured separately, per
+      class, before and after.
 - [ ] The swap gate passed every box, including "the drain exited successfully" and "the plan names
       the index".
 - [ ] Rollback is a config change, and the old column survives a retention window.
