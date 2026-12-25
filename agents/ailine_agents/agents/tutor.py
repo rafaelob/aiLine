@@ -32,7 +32,7 @@ def _cached_tutor_skill_fragment() -> str:
     return registry.get_prompt_fragment(_TUTOR_SKILLS)
 
 
-_DEFAULT_TUTOR_MODEL = "anthropic:claude-sonnet-4-6"
+_DEFAULT_TUTOR_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def build_tutor_agent(

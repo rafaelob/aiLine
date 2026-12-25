@@ -39,7 +39,7 @@ class TestAnthropicChatLLM:
             from ailine_runtime.adapters.llm.anthropic_llm import AnthropicChatLLM
 
             llm = AnthropicChatLLM()
-            assert llm.model_name == "claude-opus-4-6"
+            assert llm.model_name == "claude-opus-5-6"
 
     @pytest.mark.asyncio
     async def test_generate(self, mock_client):

@@ -31,7 +31,7 @@ def _cached_skill_fragment() -> str:
     return registry.get_prompt_fragment(_PLANNER_SKILLS)
 
 
-_DEFAULT_PLANNER_MODEL = "anthropic:claude-opus-4-6"
+_DEFAULT_PLANNER_MODEL = "anthropic:claude-opus-5-6"
 
 
 def build_planner_agent(

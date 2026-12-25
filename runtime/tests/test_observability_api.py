@@ -293,12 +293,20 @@ class TestObservabilityStore:
         assert ev["bloom_level"] is None
 
 
-def test_opus_4_6_cost_uses_current_price() -> None:
-    """USD 5 input and 25 output per million tokens."""
+@pytest.mark.parametrize(
+    ("model", "input_usd", "output_usd"),
+    [
+        ("claude-opus-5-6", 4.0, 20.0),
+        ("claude-sonnet-5-6", 2.0, 10.0),
+        ("claude-opus-4-6", 5.0, 25.0),
+    ],
+)
+def test_claude_cost_uses_current_price(
+    model: str, input_usd: float, output_usd: float
+) -> None:
+    """Prices are USD per million tokens."""
     store = ObservabilityStore()
-    store.record_tokens(
-        input_tokens=1_000_000, output_tokens=1_000_000, model="claude-opus-4-6"
-    )
+    store.record_tokens(input_tokens=1_000_000, output_tokens=1_000_000, model=model)
     breakdown = store.get_token_stats()["cost_breakdown"]
-    assert breakdown["input_cost_usd"] == 5.0
-    assert breakdown["output_cost_usd"] == 25.0
+    assert breakdown["input_cost_usd"] == input_usd
+    assert breakdown["output_cost_usd"] == output_usd
