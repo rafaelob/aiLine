@@ -215,7 +215,7 @@ result = agent.invoke({"messages": [{"role": "user", "content": "Research and su
 # On 0.7.0, pass TodoListMiddleware explicitly if you want write_todos planning
 # (and repeat it in each SubAgent's middleware to restore it there too).
 agent = create_deep_agent(
-    model=init_chat_model("anthropic:claude-sonnet-5-5"),
+    model=init_chat_model("anthropic:claude-sonnet-5-6"),
     tools=[my_custom_tool],
     system_prompt="You are a research assistant.",
     middleware=[TodoListMiddleware()],
