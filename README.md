@@ -47,7 +47,7 @@ Built in one week. 190+ features. 3,300+ tests. Zero shortcuts.
 | **Curriculum standards** | 4 (BNCC, CCSS Math, CCSS ELA, NGSS) |
 | **Languages** | 3 (English, Portuguese, Spanish) |
 | **Docker services** | 4 (API + Frontend + PostgreSQL 16 + Redis) |
-| **Image generation** | Gemini Imagen 4 for educational illustrations |
+| **Image generation** | Gemini Nano Banana 3 for educational illustrations |
 
 ---
 

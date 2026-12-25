@@ -13,7 +13,7 @@ from ailine_agents.model_selection.providers import _build_model
         ("anthropic", "claude-sonnet-5-6", "anthropic", "api.anthropic.com"),
         ("openai", "gpt-5.2", "openai", "api.openai.com"),
         ("openrouter", "openai/gpt-5.2", "openrouter", "openrouter.ai"),
-        ("gemini", "gemini-3-flash-preview", "google", "googleapis.com"),
+        ("gemini", "gemini-helium", "google", "googleapis.com"),
     ],
 )
 def test_build_model_for_each_provider(provider: str, model: str, system: str, host: str) -> None:

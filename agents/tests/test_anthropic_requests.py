@@ -110,6 +110,8 @@ async def test_agents_send_nothing_claude_5_6_refuses(
         assert body.get("tool_choice", {"type": "auto"})["type"] == "auto"
         assert not {"temperature", "top_p", "top_k"} & body.keys()
         assert body.get("thinking", {"type": "adaptive"})["type"] == "adaptive"
+        # Claude generations differ in their default effort, so it is always sent.
+        assert body["output_config"]["effort"] == ("high" if build is build_planner_agent else "medium")
         roles = [message["role"] for message in body["messages"]]
         assert roles[0] == "user"
         assert roles[-1] != "assistant"

@@ -13,6 +13,7 @@ from pydantic_ai import Agent, RunContext, ToolOutput
 from ..deps import AgentDeps
 from ..models import ExecutorResult
 from ._prompts import EXECUTOR_SYSTEM_PROMPT
+from ._reasoning import reasoning_settings
 from ._tool_bridge import register_tools
 
 _DEFAULT_EXECUTOR_MODEL = "anthropic:claude-sonnet-5-6"
@@ -31,6 +32,7 @@ def build_executor_agent(
         # A tool, not a strict JSON schema: strict mode empties ExecutorResult's dict fields.
         output_type=ToolOutput(ExecutorResult),
         deps_type=AgentDeps,
+        model_settings=reasoning_settings(),
         system_prompt=EXECUTOR_SYSTEM_PROMPT,
         retries=2,
     )

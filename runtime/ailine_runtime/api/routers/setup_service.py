@@ -15,6 +15,7 @@ from typing import Any
 import structlog
 from fastapi import HTTPException
 
+from ...shared.config import GEMINI_MODEL
 from .setup_schemas import SetupConfig
 
 _log = structlog.get_logger("ailine.api.setup")
@@ -78,7 +79,7 @@ LLM_PROVIDERS: list[dict[str, Any]] = [
     {
         "id": "anthropic",
         "name": "Anthropic (Claude)",
-        "models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-4-5"],
+        "models": ["claude-opus-5-6", "claude-sonnet-5-6"],
         "default_model": "claude-sonnet-5-6",
     },
     {
@@ -90,8 +91,8 @@ LLM_PROVIDERS: list[dict[str, Any]] = [
     {
         "id": "gemini",
         "name": "Google (Gemini)",
-        "models": ["gemini-3-pro-preview", "gemini-3-flash-preview"],
-        "default_model": "gemini-3-flash-preview",
+        "models": [GEMINI_MODEL],
+        "default_model": GEMINI_MODEL,
     },
     {
         "id": "openrouter",
@@ -127,7 +128,7 @@ AGENT_MODELS: dict[str, dict[str, str]] = {
     },
     "executor": {
         "label": "Executor Agent",
-        "default": "google:gemini-3-flash-preview",
+        "default": f"google:{GEMINI_MODEL}",
         "description": "Generates materials and activities",
     },
     "qg": {

@@ -5,6 +5,9 @@ from typing import Literal
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The Gemini chat model behind every default. It changes here only.
+GEMINI_MODEL = "gemini-helium"
+
 
 class LLMConfig(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AILINE_LLM_")
@@ -87,10 +90,10 @@ class Settings(BaseSettings):
 
     # Pipeline — all model IDs use Pydantic AI format: "provider:model-name"
     planner_model: str = "anthropic:claude-opus-5-6"
-    executor_model: str = "google:gemini-3-flash-preview"
+    executor_model: str = f"google:{GEMINI_MODEL}"
     qg_model: str = "anthropic:claude-sonnet-5-6"
     tutor_model: str = "anthropic:claude-sonnet-5-6"
-    planner_effort: str = "high"
+    planner_effort: Literal["minimal", "low", "medium", "high", "xhigh", "max"] = "high"
     max_refinement_iters: int = 2
 
     # Local store (MVP fallback)

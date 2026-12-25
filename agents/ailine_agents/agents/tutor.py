@@ -15,6 +15,7 @@ from pydantic_ai import Agent, RunContext
 
 from ..deps import AgentDeps
 from ._prompts import TUTOR_BASE_SYSTEM_PROMPT
+from ._reasoning import reasoning_settings
 from ._tool_bridge import register_tools
 
 log = structlog.get_logger(__name__)
@@ -50,6 +51,7 @@ def build_tutor_agent(
         model=model or _DEFAULT_TUTOR_MODEL,
         output_type=TutorTurnOutput,
         deps_type=AgentDeps,
+        model_settings=reasoning_settings(),
         system_prompt=TUTOR_BASE_SYSTEM_PROMPT,
         retries=2,
     )

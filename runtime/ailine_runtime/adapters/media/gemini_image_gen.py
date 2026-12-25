@@ -1,15 +1,14 @@
-"""Gemini/Imagen 4 image generation adapter.
+"""Gemini image generation adapter.
 
-Provides AI-generated educational illustrations using Google's Imagen 4
-model via the google-genai SDK.  The synchronous ``generate_images`` call
+Provides AI-generated educational illustrations using Google's Nano Banana
+model via the google-genai SDK.  The synchronous ``interactions.create`` call
 is offloaded to a thread so the event loop is never blocked.
-
-Requires: ``google-genai>=1.0`` (already a project dependency).
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
 from typing import TYPE_CHECKING
 
 from ...shared.observability import get_logger
@@ -44,12 +43,13 @@ STYLE_TEMPLATES: dict[str, str] = {
     ),
 }
 
+_IMAGE_MODEL = "gemini-nano-banana-3"
 _VALID_ASPECT_RATIOS = {"1:1", "3:4", "4:3", "9:16", "16:9"}
 _VALID_SIZES = {"1K", "2K"}
 
 
 class GeminiImageGenerator:
-    """Generate educational images using Google Imagen 4.
+    """Generate educational images using Google's Gemini image model.
 
     Satisfies the ``ImageGenerator`` protocol from ``domain.ports.media``.
 
@@ -78,7 +78,7 @@ class GeminiImageGenerator:
     ) -> bytes:
         """Generate an image from *prompt* and return raw PNG bytes.
 
-        The synchronous ``generate_images`` SDK method is executed in a
+        The synchronous ``interactions.create`` SDK method is executed in a
         separate thread via ``asyncio.to_thread`` to avoid blocking.
 
         Raises
@@ -86,7 +86,7 @@ class GeminiImageGenerator:
         ValueError
             If *aspect_ratio* or *size* are not supported values.
         RuntimeError
-            If the API returns no images.
+            If the API returns no image.
         """
         if aspect_ratio not in _VALID_ASPECT_RATIOS:
             raise ValueError(
@@ -121,21 +121,19 @@ class GeminiImageGenerator:
     # -- private sync helper (runs in thread) ---------------------------------
 
     def _sync_generate(self, full_prompt: str, aspect_ratio: str, size: str) -> bytes:
-        from google.genai import types
-
-        response = self._client.models.generate_images(
-            model="imagen-4.0-generate-001",
-            prompt=full_prompt,
-            config=types.GenerateImagesConfig(
-                number_of_images=1,
-                aspect_ratio=aspect_ratio,
-                image_size=size,
-            ),
+        interaction = self._client.interactions.create(
+            model=_IMAGE_MODEL,
+            input=full_prompt,
+            store=False,
+            response_format={
+                "type": "image",
+                "mime_type": "image/png",
+                "aspect_ratio": aspect_ratio,
+                "image_size": size,
+            },
         )
-        if not response.generated_images:
-            raise RuntimeError("Imagen 4 returned no images")
-        image = response.generated_images[0].image
-        if image is None or image.image_bytes is None:
-            raise RuntimeError("Imagen 4 returned an empty image")
-        result: bytes = image.image_bytes
-        return result
+        # The SDK types this as "interaction or stream"; only the first has an image.
+        image = getattr(interaction, "output_image", None)
+        if image is None or not image.data:
+            raise RuntimeError("Gemini returned no image")
+        return base64.b64decode(image.data)

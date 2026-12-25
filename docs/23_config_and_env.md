@@ -10,7 +10,7 @@
 
 ### Models
 - `AILINE_PLANNER_MODEL` = `anthropic:claude-opus-5-6` (padrão)
-- `AILINE_EXECUTOR_MODEL` = `google:gemini-3-flash-preview` (padrão)
+- `AILINE_EXECUTOR_MODEL` = `google:gemini-helium` (padrão)
 
 ### Refinement loop
 - `AILINE_MAX_REFINEMENT_ITERS` = `2` (padrão)

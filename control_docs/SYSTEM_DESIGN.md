@@ -60,7 +60,7 @@ Upload -> parse (PDF/DOCX/TXT) -> chunk (512 tokens, 64 overlap) -> embed (gemin
 
 ### Image Generation
 
-POST /media/generate-image -> ImageGenerator port -> GeminiImageGenerator adapter (Gemini Imagen 4). Returns generated educational images for lesson materials.
+POST /media/generate-image -> ImageGenerator port -> GeminiImageGenerator adapter (Gemini Nano Banana 3). Returns generated educational images for lesson materials.
 
 ### SmartRouterAdapter (Multi-LLM)
 
@@ -72,7 +72,7 @@ Escalation triggers: JSON parse fail, schema validation fail, low validator scor
 | Agent | Env Var | Default | Rationale |
 |-------|---------|---------|-----------|
 | Planner | `AILINE_PLANNER_MODEL` | `anthropic:claude-opus-5-6` | Best reasoning for plan generation |
-| Executor | `AILINE_EXECUTOR_MODEL` | `google:gemini-3-flash-preview` | Cost-efficient for tool execution |
+| Executor | `AILINE_EXECUTOR_MODEL` | `google:gemini-helium` | Cost-efficient for tool execution |
 | QualityGate | `AILINE_QG_MODEL` | `anthropic:claude-sonnet-5-6` | Balanced for assessment |
 | Tutor | `AILINE_TUTOR_MODEL` | `anthropic:claude-sonnet-5-6` | Conversational quality |
 
@@ -110,7 +110,7 @@ Frontend components that expose the AI pipeline to users:
 
 Public endpoint returning platform feature availability based on wired adapters and configuration:
 - `version`, `personas` (9), `sign_languages` (8)
-- `llm` (available + provider), `tts` (ElevenLabs), `image_generation` (Gemini Imagen)
+- `llm` (available + provider), `tts` (ElevenLabs), `image_generation` (Gemini)
 - `vector_search` (pgvector), `braille` (grades + languages), `skills` (count + categories)
 - `demo_mode` (boolean)
 Excluded from auth middleware, rate limiting, and tenant context. Enables progressive enhancement on frontend.

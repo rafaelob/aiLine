@@ -7,23 +7,43 @@ Supports native web search via Google Search grounding tool.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ...domain.ports.llm import WebSearchResult, WebSearchSource
+from ...shared.config import GEMINI_MODEL
 from ...shared.observability import get_logger
+
+if TYPE_CHECKING:
+    from google.genai.types import GenerateContentConfig
 
 _log = get_logger("ailine.adapters.llm.gemini")
 
+# Thinking counts toward max_output_tokens. Callers size max_tokens for the
+# visible reply, so this room is added on top.
+_THINKING_ROOM = 8192
+
+
+def _config(**settings: Any) -> GenerateContentConfig:
+    """Request config with the thinking level set, never left to the default."""
+    from google.genai import types
+
+    return types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.HIGH),
+        **settings,
+    )
+
 
 class GeminiChatLLM:
-    """ChatLLM implementation backed by Gemini via google-genai."""
+    """ChatLLM implementation backed by Gemini via google-genai.
 
-    def __init__(
-        self, *, model: str = "gemini-3-flash-preview", api_key: str = ""
-    ) -> None:
+    The port's ``temperature`` is accepted but not sent: Google is removing the
+    sampling settings from its current models.
+    """
+
+    def __init__(self, *, model: str = GEMINI_MODEL, api_key: str = "") -> None:
         from google import genai
 
-        # Strip provider prefix if present (e.g. "google:gemini-3-flash-preview" → "gemini-3-flash-preview")
+        # Strip provider prefix if present (e.g. "google:gemini-helium" → "gemini-helium")
         self._model = (
             model.removeprefix("google:")
             .removeprefix("google-gla:")
@@ -57,16 +77,11 @@ class GeminiChatLLM:
         max_tokens: int = 4096,
         **kwargs: Any,
     ) -> str:
-        from google import genai
-
         contents = _convert_messages(messages)
         response = await self._client.aio.models.generate_content(
             model=self._model,
             contents=contents,  # type: ignore[arg-type]  # google-genai accepts dict format
-            config=genai.types.GenerateContentConfig(
-                temperature=temperature,
-                max_output_tokens=max_tokens,
-            ),
+            config=_config(max_output_tokens=max_tokens + _THINKING_ROOM),
         )
         return response.text or ""
 
@@ -78,16 +93,11 @@ class GeminiChatLLM:
         max_tokens: int = 4096,
         **kwargs: Any,
     ) -> AsyncIterator[str]:
-        from google import genai
-
         contents = _convert_messages(messages)
         response_stream = await self._client.aio.models.generate_content_stream(
             model=self._model,
             contents=contents,  # type: ignore[arg-type]  # google-genai accepts dict format
-            config=genai.types.GenerateContentConfig(
-                temperature=temperature,
-                max_output_tokens=max_tokens,
-            ),
+            config=_config(max_output_tokens=max_tokens + _THINKING_ROOM),
         )
         async for chunk in response_stream:
             if chunk.text:
@@ -101,15 +111,13 @@ class GeminiChatLLM:
         **kwargs: Any,
     ) -> WebSearchResult:
         """Search the web using Gemini's Google Search grounding tool."""
-        from google import genai
+        from google.genai import types
 
-        grounding_tool = genai.types.Tool(google_search=genai.types.GoogleSearch())
+        grounding_tool = types.Tool(google_search=types.GoogleSearch())
         response = await self._client.aio.models.generate_content(
             model=self._model,
             contents=query,
-            config=genai.types.GenerateContentConfig(
-                tools=[grounding_tool],
-            ),
+            config=_config(tools=[grounding_tool]),
         )
 
         text = response.text or ""

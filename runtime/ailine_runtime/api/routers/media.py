@@ -266,7 +266,7 @@ async def generate_image(
     body: ImageGenRequest,
     _teacher_id: str = Depends(require_authenticated),
 ) -> Response:
-    """Generate an educational image from a text prompt (Imagen 4).
+    """Generate an educational image from a text prompt.
 
     Returns raw PNG bytes. Requires image_generator adapter to be configured.
     """
