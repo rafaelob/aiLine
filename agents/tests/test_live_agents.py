@@ -42,7 +42,7 @@ skip_no_gemini = pytest.mark.skipif(not _HAS_GEMINI, reason="GEMINI_API_KEY not 
 
 # Cheap models for testing
 _ANTHROPIC_CHEAP = "anthropic:claude-haiku-4-5-20251001"
-_OPENAI_CHEAP = "openai:gpt-4o-mini"
+_OPENAI_CHEAP = "openai:gpt-6-luna"
 _GEMINI_CHEAP = "google:gemini-2.0-flash"
 
 
@@ -101,7 +101,7 @@ class TestQualityGateAnthropicLive:
 @pytest.mark.live_llm
 @skip_no_openai
 class TestQualityGateOpenAILive:
-    """QualityGateAgent with real OpenAI API (gpt-4o-mini)."""
+    """QualityGateAgent with real OpenAI API (gpt-6-luna)."""
 
     def test_produces_quality_assessment(self, allow_model_requests, live_deps):
         agent = build_quality_gate_agent()

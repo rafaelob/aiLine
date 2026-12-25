@@ -1,10 +1,9 @@
-"""OpenAI cloud STT adapter using gpt-4o-transcribe.
+"""OpenAI cloud STT adapter using gpt-transcribe.
 
 Provides high-quality cloud-based speech-to-text via the OpenAI
 Transcriptions API.  Preferred when local GPU is unavailable and
 latency budget allows a network round-trip (ADR-011).
 
-Pricing: gpt-4o-transcribe $0.006/min, gpt-4o-mini-transcribe $0.003/min.
 Requires: ``openai>=2.11`` (pinned in pyproject.toml[media]).
 """
 
@@ -15,7 +14,7 @@ from typing import Any
 
 
 class OpenAISTT:
-    """STT using OpenAI's gpt-4o-transcribe API.
+    """STT using OpenAI's gpt-transcribe API.
 
     Satisfies the ``STT`` protocol from ``domain.ports.media``.
 
@@ -32,7 +31,7 @@ class OpenAISTT:
         self,
         *,
         api_key: str = "",
-        model: str = "gpt-4o-transcribe",
+        model: str = "gpt-transcribe",
     ) -> None:
         self._model = model
         self._client: Any = None
@@ -61,6 +60,6 @@ class OpenAISTT:
         response = await self._client.audio.transcriptions.create(
             model=self._model,
             file=audio_file,
-            language=language,
+            languages=[language],
         )
         return str(response.text)

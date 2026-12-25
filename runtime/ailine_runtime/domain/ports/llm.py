@@ -81,7 +81,7 @@ class ChatLLM(Protocol):
 
         Each provider implements this using its native web search tool:
         - Anthropic: web_search_20250305 server tool
-        - OpenAI: web_search_preview via Responses API
+        - OpenAI: web_search via Responses API
         - Gemini: Google Search grounding tool
         """
         ...

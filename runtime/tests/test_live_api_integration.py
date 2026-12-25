@@ -93,7 +93,7 @@ class TestOpenAIChatLLMLive:
         from ailine_runtime.adapters.llm.openai_llm import OpenAIChatLLM
 
         return OpenAIChatLLM(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
             api_key=os.environ["OPENAI_API_KEY"],
         )
 
@@ -123,7 +123,7 @@ class TestOpenAIChatLLMLive:
         _assert_brazilian_answer(full)
 
     def test_model_name(self, llm):
-        assert llm.model_name == "gpt-4o-mini"
+        assert llm.model_name == "gpt-6-luna"
 
     def test_capabilities_provider(self, llm):
         assert llm.capabilities["provider"] == "openai"
@@ -333,7 +333,7 @@ class TestSmartRouterLive:
             from ailine_runtime.adapters.llm.openai_llm import OpenAIChatLLM
 
             middle = OpenAIChatLLM(
-                model="gpt-4o-mini",
+                model="gpt-6-luna",
                 api_key=os.environ["OPENAI_API_KEY"],
             )
 
@@ -632,7 +632,7 @@ class TestCrossProviderConsistency:
                 (
                     "openai",
                     OpenAIChatLLM(
-                        model="gpt-4o-mini", api_key=os.environ["OPENAI_API_KEY"]
+                        model="gpt-6-luna", api_key=os.environ["OPENAI_API_KEY"]
                     ),
                 )
             )

@@ -26,7 +26,7 @@ class TestOpenAISTTInit:
             from ailine_runtime.adapters.media.openai_stt import OpenAISTT
 
             stt = OpenAISTT()
-            assert stt._model == "gpt-4o-transcribe"
+            assert stt._model == "gpt-transcribe"
             assert stt._client is None
 
     def test_custom_params(self, mock_openai):
@@ -34,8 +34,8 @@ class TestOpenAISTTInit:
         with patch.dict("sys.modules", {"openai": mock_module}):
             from ailine_runtime.adapters.media.openai_stt import OpenAISTT
 
-            stt = OpenAISTT(api_key="sk-test", model="gpt-4o-mini-transcribe")
-            assert stt._model == "gpt-4o-mini-transcribe"
+            stt = OpenAISTT(api_key="sk-test", model="gpt-live-transcribe")
+            assert stt._model == "gpt-live-transcribe"
             assert stt._api_key == "sk-test"
 
 
@@ -91,8 +91,9 @@ class TestOpenAISTTTranscribe:
             assert result == "Transcribed text"
             mock_client.audio.transcriptions.create.assert_called_once()
             call_kwargs = mock_client.audio.transcriptions.create.call_args
-            assert call_kwargs.kwargs["model"] == "gpt-4o-transcribe"
-            assert call_kwargs.kwargs["language"] == "pt"
+            assert call_kwargs.kwargs["model"] == "gpt-transcribe"
+            assert call_kwargs.kwargs["languages"] == ["pt"]
+            assert "language" not in call_kwargs.kwargs
 
     @pytest.mark.asyncio
     async def test_transcribe_english(self, mock_openai):
@@ -103,4 +104,4 @@ class TestOpenAISTTTranscribe:
             stt = OpenAISTT(api_key="sk-test")
             await stt.transcribe(b"audio", language="en")
             call_kwargs = mock_client.audio.transcriptions.create.call_args
-            assert call_kwargs.kwargs["language"] == "en"
+            assert call_kwargs.kwargs["languages"] == ["en"]
