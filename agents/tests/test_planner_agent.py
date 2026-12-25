@@ -37,7 +37,7 @@ class TestBuildPlannerAgent:
     def test_model_name(self) -> None:
         agent = build_planner_agent()
         assert isinstance(agent.model, Model)
-        assert agent.model.model_name == "claude-opus-4-6"
+        assert agent.model.model_name == "claude-opus-5-6"
 
     def test_has_system_prompt(self) -> None:
         agent = build_planner_agent()
@@ -46,7 +46,7 @@ class TestBuildPlannerAgent:
 
     def test_retries_configured(self) -> None:
         agent = build_planner_agent()
-        assert agent._max_result_retries == 2
+        assert agent._max_output_retries == 2
 
 
 class TestResetPlannerAgent:

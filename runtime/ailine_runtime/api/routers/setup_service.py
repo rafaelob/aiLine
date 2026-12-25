@@ -78,8 +78,8 @@ LLM_PROVIDERS: list[dict[str, Any]] = [
     {
         "id": "anthropic",
         "name": "Anthropic (Claude)",
-        "models": ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"],
-        "default_model": "claude-sonnet-4-6",
+        "models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-4-5"],
+        "default_model": "claude-sonnet-5-6",
     },
     {
         "id": "openai",
@@ -122,22 +122,22 @@ EMBEDDING_PROVIDERS: list[dict[str, Any]] = [
 AGENT_MODELS: dict[str, dict[str, str]] = {
     "planner": {
         "label": "Planner Agent",
-        "default": "anthropic:claude-opus-4-6",
+        "default": "anthropic:claude-opus-5-6",
         "description": "Plans inclusive lesson content",
     },
     "executor": {
         "label": "Executor Agent",
-        "default": "google-gla:gemini-3-flash-preview",
+        "default": "google:gemini-3-flash-preview",
         "description": "Generates materials and activities",
     },
     "qg": {
         "label": "Quality Gate Agent",
-        "default": "anthropic:claude-sonnet-4-6",
+        "default": "anthropic:claude-sonnet-5-6",
         "description": "Reviews quality and accessibility",
     },
     "tutor": {
         "label": "Tutor Agent",
-        "default": "anthropic:claude-sonnet-4-6",
+        "default": "anthropic:claude-sonnet-5-6",
         "description": "Interactive student tutoring",
     },
 }

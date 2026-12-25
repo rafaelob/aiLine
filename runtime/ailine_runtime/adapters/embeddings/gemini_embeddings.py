@@ -43,8 +43,9 @@ class GeminiEmbeddings:
 
         self._model = model
         self._dimensions = dimensions
-        self._client: Client = (
-            genai.Client(api_key=api_key) if api_key else genai.Client()
+        # The SDK defaults to v1; keep the API version these models are used on.
+        self._client: Client = genai.Client(
+            api_key=api_key or None, http_options={"api_version": "v1beta"}
         )
 
     # -- Protocol properties --------------------------------------------------

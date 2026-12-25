@@ -16,12 +16,20 @@ from ...shared.observability import get_logger
 
 _log = get_logger("ailine.adapters.llm.anthropic")
 
+# Claude 5.6 always thinks, and thinking counts toward max_tokens. Callers size
+# max_tokens for the visible reply, so this room is added on top.
+_THINKING_ROOM = 8192
+
 
 class AnthropicChatLLM:
-    """ChatLLM implementation backed by Anthropic's Messages API."""
+    """ChatLLM implementation backed by Anthropic's Messages API.
 
-    def __init__(self, *, model: str = "claude-opus-4-6", api_key: str = "") -> None:
-        # Strip provider prefix if present (e.g. "anthropic:claude-opus-4-6" → "claude-opus-4-6")
+    The port's ``temperature`` is accepted but not sent: Claude 5.6 refuses
+    sampling settings and the SDK no longer has the argument.
+    """
+
+    def __init__(self, *, model: str = "claude-opus-5-6", api_key: str = "") -> None:
+        # Strip provider prefix if present (e.g. "anthropic:claude-opus-5-6" → "claude-opus-5-6")
         self._model = model.removeprefix("anthropic:")
         self._client = AsyncAnthropic(api_key=api_key) if api_key else AsyncAnthropic()
 
@@ -51,8 +59,7 @@ class AnthropicChatLLM:
         response = await self._client.messages.create(
             model=self._model,
             messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
-            temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=max_tokens + _THINKING_ROOM,
             **kwargs,
         )
         for block in response.content:
@@ -71,8 +78,7 @@ class AnthropicChatLLM:
         async with self._client.messages.stream(
             model=self._model,
             messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
-            temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=max_tokens + _THINKING_ROOM,
             **kwargs,
         ) as stream:
             async for text in stream.text_stream:
@@ -88,7 +94,7 @@ class AnthropicChatLLM:
         """Search the web using Anthropic's native web_search_20250305 tool."""
         response = await self._client.messages.create(
             model=self._model,
-            max_tokens=4096,
+            max_tokens=4096 + _THINKING_ROOM,
             messages=[{"role": "user", "content": query}],
             tools=[
                 {

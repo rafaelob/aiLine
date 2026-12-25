@@ -23,9 +23,16 @@ class GeminiChatLLM:
     ) -> None:
         from google import genai
 
-        # Strip provider prefix if present (e.g. "google-gla:gemini-3-flash-preview" → "gemini-3-flash-preview")
-        self._model = model.removeprefix("google-gla:").removeprefix("google-vertex:")
-        self._client = genai.Client(api_key=api_key) if api_key else genai.Client()
+        # Strip provider prefix if present (e.g. "google:gemini-3-flash-preview" → "gemini-3-flash-preview")
+        self._model = (
+            model.removeprefix("google:")
+            .removeprefix("google-gla:")
+            .removeprefix("google-vertex:")
+        )
+        # Preview models are served on v1beta only; the SDK defaults to v1.
+        self._client = genai.Client(
+            api_key=api_key or None, http_options={"api_version": "v1beta"}
+        )
 
     @property
     def model_name(self) -> str:

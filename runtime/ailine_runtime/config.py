@@ -24,22 +24,22 @@ class AiLineConfig:
     # Runtime models
     planner_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_PLANNER_MODEL", "anthropic:claude-opus-4-6"
+            "AILINE_PLANNER_MODEL", "anthropic:claude-opus-5-6"
         )
     )
     executor_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_EXECUTOR_MODEL", "google-gla:gemini-3-flash-preview"
+            "AILINE_EXECUTOR_MODEL", "google:gemini-3-flash-preview"
         ),
     )
     qg_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_QG_MODEL", "anthropic:claude-sonnet-4-6"
+            "AILINE_QG_MODEL", "anthropic:claude-sonnet-5-6"
         )
     )
     tutor_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_TUTOR_MODEL", "anthropic:claude-sonnet-4-6"
+            "AILINE_TUTOR_MODEL", "anthropic:claude-sonnet-5-6"
         )
     )
 

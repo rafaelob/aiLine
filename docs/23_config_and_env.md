@@ -9,8 +9,8 @@
 - `ANTHROPIC_API_KEY` = sua chave
 
 ### Models
-- `AILINE_PLANNER_MODEL` = `claude-opus-4-6` (padrão)
-- `AILINE_EXECUTOR_MODEL` = `claude-opus-4-6` (padrão)
+- `AILINE_PLANNER_MODEL` = `anthropic:claude-opus-5-6` (padrão)
+- `AILINE_EXECUTOR_MODEL` = `google:gemini-3-flash-preview` (padrão)
 
 ### Refinement loop
 - `AILINE_MAX_REFINEMENT_ITERS` = `2` (padrão)

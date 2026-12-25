@@ -28,7 +28,7 @@ class TestBuildQualityGateAgent:
 
     def test_output_type(self) -> None:
         agent = build_quality_gate_agent()
-        assert agent._output_type == QualityAssessment
+        assert agent._output_type.output == QualityAssessment
 
     def test_deps_type(self) -> None:
         agent = build_quality_gate_agent()
@@ -37,7 +37,7 @@ class TestBuildQualityGateAgent:
     def test_model_name(self) -> None:
         agent = build_quality_gate_agent()
         assert isinstance(agent.model, Model)
-        assert agent.model.model_name == "claude-sonnet-4-6"
+        assert agent.model.model_name == "claude-sonnet-5-6"
 
     def test_no_tools(self) -> None:
         """QualityGateAgent has no tools -- pure LLM assessment."""
@@ -46,7 +46,7 @@ class TestBuildQualityGateAgent:
 
     def test_retries_configured(self) -> None:
         agent = build_quality_gate_agent()
-        assert agent._max_result_retries == 1
+        assert agent._max_output_retries == 1
 
     def test_has_system_prompt(self) -> None:
         agent = build_quality_gate_agent()

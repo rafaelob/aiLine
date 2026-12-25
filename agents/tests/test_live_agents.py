@@ -43,7 +43,7 @@ skip_no_gemini = pytest.mark.skipif(not _HAS_GEMINI, reason="GEMINI_API_KEY not 
 # Cheap models for testing
 _ANTHROPIC_CHEAP = "anthropic:claude-haiku-4-5-20251001"
 _OPENAI_CHEAP = "openai:gpt-4o-mini"
-_GEMINI_CHEAP = "google-gla:gemini-2.0-flash"
+_GEMINI_CHEAP = "google:gemini-2.0-flash"
 
 
 # ---------------------------------------------------------------------------

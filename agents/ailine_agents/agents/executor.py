@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import functools
 
-from pydantic_ai import Agent, RunContext
+from pydantic_ai import Agent, RunContext, ToolOutput
 
 from ..deps import AgentDeps
 from ..models import ExecutorResult
 from ._prompts import EXECUTOR_SYSTEM_PROMPT
 from ._tool_bridge import register_tools
 
-_DEFAULT_EXECUTOR_MODEL = "anthropic:claude-sonnet-4-6"
+_DEFAULT_EXECUTOR_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def build_executor_agent(
@@ -28,7 +28,8 @@ def build_executor_agent(
     """
     agent: Agent[AgentDeps, ExecutorResult] = Agent(
         model=model or _DEFAULT_EXECUTOR_MODEL,
-        output_type=ExecutorResult,
+        # A tool, not a strict JSON schema: strict mode empties ExecutorResult's dict fields.
+        output_type=ToolOutput(ExecutorResult),
         deps_type=AgentDeps,
         system_prompt=EXECUTOR_SYSTEM_PROMPT,
         retries=2,

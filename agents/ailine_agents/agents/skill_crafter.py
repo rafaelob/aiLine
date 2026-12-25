@@ -9,7 +9,7 @@ from __future__ import annotations
 import functools
 
 import structlog
-from pydantic_ai import Agent, RunContext
+from pydantic_ai import Agent, RunContext, ToolOutput
 
 from ..deps import AgentDeps
 from ..models import CraftedSkillOutput
@@ -17,7 +17,7 @@ from ._prompts import SKILLCRAFTER_SYSTEM_PROMPT
 
 log = structlog.get_logger(__name__)
 
-_DEFAULT_CRAFTER_MODEL = "anthropic:claude-sonnet-4-6"
+_DEFAULT_CRAFTER_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def build_skill_crafter_agent(
@@ -31,7 +31,8 @@ def build_skill_crafter_agent(
     """
     agent: Agent[AgentDeps, CraftedSkillOutput] = Agent(
         model=model or _DEFAULT_CRAFTER_MODEL,
-        output_type=CraftedSkillOutput,
+        # A tool, not a strict JSON schema: strict mode empties CraftedSkillOutput's dict fields.
+        output_type=ToolOutput(CraftedSkillOutput),
         deps_type=AgentDeps,
         system_prompt=SKILLCRAFTER_SYSTEM_PROMPT,
         retries=2,

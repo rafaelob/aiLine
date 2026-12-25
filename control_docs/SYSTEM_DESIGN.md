@@ -71,12 +71,12 @@ Escalation triggers: JSON parse fail, schema validation fail, low validator scor
 
 | Agent | Env Var | Default | Rationale |
 |-------|---------|---------|-----------|
-| Planner | `AILINE_PLANNER_MODEL` | `anthropic:claude-opus-4-6` | Best reasoning for plan generation |
-| Executor | `AILINE_EXECUTOR_MODEL` | `google-gla:gemini-3-flash-preview` | Cost-efficient for tool execution |
-| QualityGate | `AILINE_QG_MODEL` | `anthropic:claude-sonnet-4-6` | Balanced for assessment |
-| Tutor | `AILINE_TUTOR_MODEL` | `anthropic:claude-sonnet-4-6` | Conversational quality |
+| Planner | `AILINE_PLANNER_MODEL` | `anthropic:claude-opus-5-6` | Best reasoning for plan generation |
+| Executor | `AILINE_EXECUTOR_MODEL` | `google:gemini-3-flash-preview` | Cost-efficient for tool execution |
+| QualityGate | `AILINE_QG_MODEL` | `anthropic:claude-sonnet-5-6` | Balanced for assessment |
+| Tutor | `AILINE_TUTOR_MODEL` | `anthropic:claude-sonnet-5-6` | Conversational quality |
 
-Format: `provider:model-name` (anthropic, google-gla, openai, openrouter).
+Format: `provider:model-name` (anthropic, google, openai, openrouter).
 
 ## Key Implementation Patterns
 

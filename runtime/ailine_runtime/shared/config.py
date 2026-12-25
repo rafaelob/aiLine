@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +11,7 @@ class LLMConfig(BaseSettings):
     provider: Literal["anthropic", "openai", "gemini", "openrouter", "fake"] = (
         "anthropic"
     )
-    model: str = "claude-opus-4-6"
+    model: str = "claude-opus-5-6"
     api_key: str = ""
 
 
@@ -86,10 +86,10 @@ class Settings(BaseSettings):
     redis: RedisConfig = Field(default_factory=RedisConfig)
 
     # Pipeline — all model IDs use Pydantic AI format: "provider:model-name"
-    planner_model: str = "anthropic:claude-opus-4-6"
-    executor_model: str = "google-gla:gemini-3-flash-preview"
-    qg_model: str = "anthropic:claude-sonnet-4-6"
-    tutor_model: str = "anthropic:claude-sonnet-4-6"
+    planner_model: str = "anthropic:claude-opus-5-6"
+    executor_model: str = "google:gemini-3-flash-preview"
+    qg_model: str = "anthropic:claude-sonnet-5-6"
+    tutor_model: str = "anthropic:claude-sonnet-5-6"
     planner_effort: str = "high"
     max_refinement_iters: int = 2
 
@@ -125,6 +125,14 @@ class Settings(BaseSettings):
 
     # i18n
     default_locale: str = "en"
+
+    @field_validator("planner_model", "executor_model", "qg_model", "tutor_model")
+    @classmethod
+    def _rename_gemini_prefix(cls, value: str) -> str:
+        """Accept .env files saved while Pydantic AI called the provider google-gla."""
+        if value.startswith("google-gla:"):
+            return "google:" + value.removeprefix("google-gla:")
+        return value
 
     def skill_source_paths(self) -> list[str]:
         from ..skills.paths import parse_skill_source_paths

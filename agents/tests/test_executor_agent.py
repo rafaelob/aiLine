@@ -28,7 +28,7 @@ class TestBuildExecutorAgent:
 
     def test_output_type(self) -> None:
         agent = build_executor_agent()
-        assert agent._output_type == ExecutorResult
+        assert agent._output_type.output == ExecutorResult
 
     def test_deps_type(self) -> None:
         agent = build_executor_agent()
@@ -37,7 +37,7 @@ class TestBuildExecutorAgent:
     def test_model_name(self) -> None:
         agent = build_executor_agent()
         assert isinstance(agent.model, Model)
-        assert agent.model.model_name == "claude-sonnet-4-6"
+        assert agent.model.model_name == "claude-sonnet-5-6"
 
     def test_has_system_prompt(self) -> None:
         agent = build_executor_agent()
@@ -45,7 +45,7 @@ class TestBuildExecutorAgent:
 
     def test_retries_configured(self) -> None:
         agent = build_executor_agent()
-        assert agent._max_result_retries == 2
+        assert agent._max_output_retries == 2
 
 
 class TestResetExecutorAgent:

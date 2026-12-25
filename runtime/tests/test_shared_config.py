@@ -17,7 +17,7 @@ class TestLLMConfig:
         with patch.dict(os.environ, clean_env, clear=True):
             cfg = LLMConfig()
             assert cfg.provider == "anthropic"
-            assert cfg.model == "claude-opus-4-6"
+            assert cfg.model == "claude-opus-5-6"
             assert cfg.api_key == ""
 
     def test_env_override(self):
@@ -86,9 +86,9 @@ class TestSettings:
         }
         with patch.dict(os.environ, clean_env, clear=True):
             settings = Settings()
-            assert settings.planner_model == "anthropic:claude-opus-4-6"
-            assert settings.qg_model == "anthropic:claude-sonnet-4-6"
-            assert settings.tutor_model == "anthropic:claude-sonnet-4-6"
+            assert settings.planner_model == "anthropic:claude-opus-5-6"
+            assert settings.qg_model == "anthropic:claude-sonnet-5-6"
+            assert settings.tutor_model == "anthropic:claude-sonnet-5-6"
             assert settings.max_refinement_iters == 2
             assert settings.demo_mode is False
             assert settings.default_locale == "en"

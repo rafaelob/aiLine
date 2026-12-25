@@ -80,10 +80,10 @@ export const DEFAULT_CONFIG: SetupConfig = {
   embeddingProvider: 'gemini',
   embeddingModel: 'gemini-embedding-001',
   embeddingDimensions: 3072,
-  plannerModel: 'anthropic:claude-sonnet-4-6',
-  executorModel: 'anthropic:claude-sonnet-4-6',
+  plannerModel: 'anthropic:claude-sonnet-5-6',
+  executorModel: 'anthropic:claude-sonnet-5-6',
   qualityModel: 'anthropic:claude-haiku-4-5-20251001',
-  tutorModel: 'anthropic:claude-sonnet-4-6',
+  tutorModel: 'anthropic:claude-sonnet-5-6',
   databaseUrl: 'postgresql://ailine:ailine@db:5432/ailine',
   redisUrl: 'redis://redis:6379/0',
   apiPort: '8011',
@@ -131,17 +131,17 @@ export const AGENT_MODELS: AgentModelOption[] = [
 /** Model options per provider for agent dropdowns */
 export const MODEL_OPTIONS: Record<string, { value: string; label: string }[]> = {
   anthropic: [
-    { value: 'anthropic:claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+    { value: 'anthropic:claude-sonnet-5-6', label: 'Claude Sonnet 5.6' },
     { value: 'anthropic:claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' },
-    { value: 'anthropic:claude-opus-4-6', label: 'Claude Opus 4.6' },
+    { value: 'anthropic:claude-opus-5-6', label: 'Claude Opus 5.6' },
   ],
   openai: [
     { value: 'openai:gpt-5.2', label: 'GPT-5.2' },
     { value: 'openai:gpt-5-mini', label: 'GPT-5 Mini' },
   ],
   gemini: [
-    { value: 'google-gla:gemini-3-pro-preview', label: 'Gemini 3 Pro' },
-    { value: 'google-gla:gemini-3-flash-preview', label: 'Gemini 3 Flash' },
+    { value: 'google:gemini-3-pro-preview', label: 'Gemini 3 Pro' },
+    { value: 'google:gemini-3-flash-preview', label: 'Gemini 3 Flash' },
   ],
   openrouter: [
     { value: 'openrouter:anthropic/claude-sonnet-4.5', label: 'Claude Sonnet 4.5 (via OR)' },

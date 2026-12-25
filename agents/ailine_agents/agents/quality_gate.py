@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import functools
 
-from pydantic_ai import Agent
+from pydantic_ai import Agent, ToolOutput
 
 from ..deps import AgentDeps
 from ..models import QualityAssessment
 from ._prompts import QUALITY_GATE_SYSTEM_PROMPT
 
-_DEFAULT_QG_MODEL = "anthropic:claude-sonnet-4-6"
+_DEFAULT_QG_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def build_quality_gate_agent(
@@ -27,7 +27,8 @@ def build_quality_gate_agent(
     """
     agent: Agent[AgentDeps, QualityAssessment] = Agent(
         model=model or _DEFAULT_QG_MODEL,
-        output_type=QualityAssessment,
+        # A tool, not a strict JSON schema: strict mode empties QualityAssessment's dict fields.
+        output_type=ToolOutput(QualityAssessment),
         deps_type=AgentDeps,
         system_prompt=QUALITY_GATE_SYSTEM_PROMPT,
         retries=1,

@@ -33,21 +33,27 @@ def _build_model(provider: str, model: str, api_key: str) -> Model | None:
 
     if provider == "anthropic":
         from pydantic_ai.models.anthropic import AnthropicModel
+        from pydantic_ai.providers.anthropic import AnthropicProvider
 
-        return AnthropicModel(model, api_key=api_key)  # type: ignore[call-arg]  # pydantic-ai accepts api_key at runtime
+        return AnthropicModel(model, provider=AnthropicProvider(api_key=api_key))
 
-    if provider in ("openai", "openrouter"):
-        from pydantic_ai.models.openai import OpenAIModel
+    if provider == "openai":
+        from pydantic_ai.models.openai import OpenAIResponsesModel
+        from pydantic_ai.providers.openai import OpenAIProvider
 
-        kwargs: dict[str, Any] = {"api_key": api_key}
-        if provider == "openrouter":
-            kwargs["base_url"] = "https://openrouter.ai/api/v1"
-        return OpenAIModel(model, **kwargs)
+        return OpenAIResponsesModel(model, provider=OpenAIProvider(api_key=api_key))
+
+    if provider == "openrouter":
+        from pydantic_ai.models.openrouter import OpenRouterModel
+        from pydantic_ai.providers.openrouter import OpenRouterProvider
+
+        return OpenRouterModel(model, provider=OpenRouterProvider(api_key=api_key))
 
     if provider == "gemini":
         from pydantic_ai.models.google import GoogleModel
+        from pydantic_ai.providers.google import GoogleProvider
 
-        return GoogleModel(model, api_key=api_key)  # type: ignore[call-arg]  # pydantic-ai accepts api_key at runtime
+        return GoogleModel(model, provider=GoogleProvider(api_key=api_key))
 
     return None
 
