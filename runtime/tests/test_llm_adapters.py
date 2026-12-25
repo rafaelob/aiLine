@@ -92,6 +92,9 @@ class TestAnthropicChatLLM:
 
                 return gen()
 
+            async def get_final_message(self):
+                return MagicMock(stop_reason="end_turn")
+
         mock_client.messages.stream = MagicMock(return_value=MockStream())
 
         with patch(
@@ -143,8 +146,8 @@ class TestGeminiChatLLM:
         ):
             from ailine_runtime.adapters.llm.gemini_llm import GeminiChatLLM
 
-            llm = GeminiChatLLM(model="gemini-2.5-flash", api_key="gk-test")
-            assert llm.model_name == "gemini-2.5-flash"
+            llm = GeminiChatLLM(model="gemini-helium", api_key="gk-test")
+            assert llm.model_name == "gemini-helium"
             assert llm.capabilities["provider"] == "gemini"
 
     @pytest.mark.asyncio

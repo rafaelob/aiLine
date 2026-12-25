@@ -10,6 +10,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from ...shared.config import GEMINI_MODEL
+
 # ---------------------------------------------------------------------------
 # Request / Response models
 # ---------------------------------------------------------------------------
@@ -66,7 +68,7 @@ class SetupConfig(BaseModel):
 
     # Agent models (pydantic-ai format: "provider:model")
     planner_model: str = "anthropic:claude-opus-5-6"
-    executor_model: str = "google:gemini-3-flash-preview"
+    executor_model: str = f"google:{GEMINI_MODEL}"
     qg_model: str = "anthropic:claude-sonnet-5-6"
     tutor_model: str = "anthropic:claude-sonnet-5-6"
 

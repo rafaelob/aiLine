@@ -25,6 +25,7 @@ from ..agents.tutor import get_tutor_agent
 from ..deps import AgentDeps
 from ..model_selection.bridge import PydanticAIModelSelector
 from ..resilience import CircuitOpenError
+from ._node_shared import _serving_model
 from ._retry import with_retry
 from ._skills_node import make_tutor_skills_node
 from ._state import TutorGraphState
@@ -300,6 +301,7 @@ def build_tutor_workflow(
             )
 
             deps.circuit_breaker.record_success()
+            model_name = _serving_model(result, model_name)
 
             duration_ms = (time.monotonic() - stage_start) * 1000
             log_event(

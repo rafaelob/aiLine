@@ -13,6 +13,7 @@ from pydantic_ai import Agent, ToolOutput
 from ..deps import AgentDeps
 from ..models import QualityAssessment
 from ._prompts import QUALITY_GATE_SYSTEM_PROMPT
+from ._reasoning import reasoning_settings
 
 _DEFAULT_QG_MODEL = "anthropic:claude-sonnet-5-6"
 
@@ -30,6 +31,7 @@ def build_quality_gate_agent(
         # A tool, not a strict JSON schema: strict mode empties QualityAssessment's dict fields.
         output_type=ToolOutput(QualityAssessment),
         deps_type=AgentDeps,
+        model_settings=reasoning_settings(),
         system_prompt=QUALITY_GATE_SYSTEM_PROMPT,
         retries=1,
     )

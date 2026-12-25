@@ -11,9 +11,11 @@ import functools
 import structlog
 from ailine_runtime.domain.entities.plan import StudyPlanDraft
 from pydantic_ai import Agent, RunContext
+from pydantic_ai.settings import ThinkingEffort
 
 from ..deps import AgentDeps
 from ._prompts import PLANNER_SYSTEM_PROMPT
+from ._reasoning import reasoning_settings
 from ._tool_bridge import register_tools
 
 log = structlog.get_logger(__name__)
@@ -38,17 +40,20 @@ def build_planner_agent(
     *,
     use_skills: bool = True,
     model: str | None = None,
+    effort: ThinkingEffort = "high",
 ) -> Agent[AgentDeps, StudyPlanDraft]:
     """Create the PlannerAgent with typed output and tools.
 
     Args:
         use_skills: Whether to load skill prompt fragments.
         model: Override the default model ID (e.g. for testing or SmartRouter).
+        effort: How much the model reasons before it answers.
     """
     agent: Agent[AgentDeps, StudyPlanDraft] = Agent(
         model=model or _DEFAULT_PLANNER_MODEL,
         output_type=StudyPlanDraft,
         deps_type=AgentDeps,
+        model_settings=reasoning_settings(effort),
         system_prompt=PLANNER_SYSTEM_PROMPT,
         retries=2,
     )
@@ -80,10 +85,10 @@ def build_planner_agent(
 
 @functools.lru_cache(maxsize=4)
 def _build_and_register_planner(
-    use_skills: bool, model: str | None = None
+    use_skills: bool, model: str | None = None, effort: ThinkingEffort = "high"
 ) -> Agent[AgentDeps, StudyPlanDraft]:
     """Build planner agent with tools (cached, thread-safe via lru_cache)."""
-    agent = build_planner_agent(use_skills=use_skills, model=model)
+    agent = build_planner_agent(use_skills=use_skills, model=model, effort=effort)
     from ailine_runtime.tools.registry import build_tool_registry
 
     register_tools(
@@ -116,7 +121,11 @@ def get_planner_agent(
         except (ImportError, AttributeError):
             pass
 
-    return _build_and_register_planner(use_skills, model)
+    from ailine_runtime.shared.config import get_settings
+
+    return _build_and_register_planner(
+        use_skills, model, get_settings().planner_effort
+    )
 
 
 def reset_planner_agent() -> None:

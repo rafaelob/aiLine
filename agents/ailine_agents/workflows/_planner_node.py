@@ -21,6 +21,7 @@ from ._node_shared import (
     _log_node_success,
     _run_agent_with_resilience,
     _select_model,
+    _serving_model,
 )
 from ._sse_helpers import get_emitter_and_writer, try_emit
 from ._state import RunState
@@ -163,7 +164,7 @@ def make_planner_node(
         _log_node_success(
             stage="planner",
             run_id=run_id,
-            model_name=model_name,
+            model_name=_serving_model(result, model_name),
             duration_ms=duration_ms,
             metadata={"refine_iter": refine_iter},
         )

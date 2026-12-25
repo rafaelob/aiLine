@@ -163,6 +163,11 @@ async def _run_agent_with_resilience(
         raise
 
 
+def _serving_model(result: Any, requested: str) -> str:
+    """The model that answered, as the provider names it, for the logs."""
+    return getattr(getattr(result, "response", None), "model_name", None) or requested
+
+
 def _log_node_success(
     *,
     stage: str,

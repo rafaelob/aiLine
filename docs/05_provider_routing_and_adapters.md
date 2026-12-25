@@ -2,7 +2,7 @@
 
 Este documento responde diretamente:
 - **“tem API do Claude Code?”** → não como “web API”; Claude Code é um tool/runner.
-- **como usar Opus 4.6 no runtime** (Claude API vs Agent SDK).
+- **como usar Opus 5.6 no runtime** (Claude API vs Agent SDK).
 - **como combinar DeepAgents + Claude Agent SDK** com um adapter limpo.
 
 ---
@@ -13,7 +13,7 @@ Este documento responde diretamente:
 Para uso em um projeto (runtime), você tem 2 opções boas:
 
 1) **Claude API** (Messages API)  
-   - você chama `claude-opus-4-6` diretamente.
+   - você chama `claude-opus-5-6` diretamente.
    - é o caminho “API-first” para backend.
 
 2) **Claude Agent SDK** (Python/TS)  
@@ -27,10 +27,10 @@ Para uso em um projeto (runtime), você tem 2 opções boas:
 
 ---
 
-## 2) Como setar Opus 4.6 (incluindo modo 1M e effort)
+## 2) Como setar Opus 5.6 (incluindo modo 1M e effort)
 
 ### 2.1) Identificadores úteis
-- Modelo base na API: `claude-opus-4-6`
+- Modelo base na API: `claude-opus-5-6`
 - Em Claude Code, existe suporte a:
   - **effort levels** (low/medium/high/max)
   - “1M context” via nome/alias com sufixo `[1m]` (beta)
@@ -39,18 +39,18 @@ Para uso em um projeto (runtime), você tem 2 opções boas:
 - `.claude/settings.json` (fonte de verdade versionada)
 - Variáveis de ambiente para trocar rapidamente em demo:
   - `CLAUDE_CODE_EFFORT_LEVEL=high` (ou `max` quando quiser “wow”)
-  - `AILINE_MODEL=claude-opus-4-6`
+  - `AILINE_MODEL=claude-opus-5-6`
 
 ---
 
 ## 3) Routing (simples, alinhado ao hackathon)
 
 ### 3.1) Regra do hackathon
-**Opus 4.6 tem que parecer o cérebro principal.**
+**Opus 5.6 tem que parecer o cérebro principal.**
 
 Então, para o MVP:
-- Planner: **Opus 4.6**
-- Executor: **Opus 4.6** (ou, se precisar de custo, Sonnet em etapas não-críticas — mas no hackathon eu manteria Opus para evitar discussão)
+- Planner: **Opus 5.6**
+- Executor: **Opus 5.6** (ou, se precisar de custo, Sonnet em etapas não-críticas — mas no hackathon eu manteria Opus para evitar discussão)
 
 ### 3.2) “OpusPlan” (opcional)
 Se você quiser um argumento de “otimização”:
@@ -106,5 +106,5 @@ Veja o diretório `runtime/` para um stub pronto:
 ### Não recomendo (no hackathon)
 - Transformar Claude Code em “servidor permanente” exposto publicamente (risco operacional).
 - Liberar ferramentas perigosas no runtime (Bash/FS real) sem sandbox.
-- Misturar 3 provedores diferentes sem necessidade (dilui narrativa do Opus 4.6).
+- Misturar 3 provedores diferentes sem necessidade (dilui narrativa do Opus 5.6).
 

@@ -15,7 +15,7 @@ class TestAiLineConfig:
             "AILINE_PLANNER_MODEL", "anthropic:claude-opus-5-6"
         )
         expected_executor = os.getenv(
-            "AILINE_EXECUTOR_MODEL", "google:gemini-3-flash-preview"
+            "AILINE_EXECUTOR_MODEL", "google:gemini-helium"
         )
         assert cfg.planner_model == expected_planner
         assert cfg.executor_model == expected_executor

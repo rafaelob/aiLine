@@ -150,7 +150,7 @@ class TestAnthropicChatLLMLive:
         from ailine_runtime.adapters.llm.anthropic_llm import AnthropicChatLLM
 
         return AnthropicChatLLM(
-            model="claude-haiku-4-5-20251001",
+            model="claude-sonnet-5-6",
             api_key=os.environ["ANTHROPIC_API_KEY"],
         )
 
@@ -180,7 +180,7 @@ class TestAnthropicChatLLMLive:
         _assert_brazilian_answer(full)
 
     def test_model_name(self, llm):
-        assert llm.model_name == "claude-haiku-4-5-20251001"
+        assert llm.model_name == "claude-sonnet-5-6"
 
     def test_capabilities_provider(self, llm):
         assert llm.capabilities["provider"] == "anthropic"
@@ -207,7 +207,7 @@ class TestGeminiChatLLMLive:
         from ailine_runtime.adapters.llm.gemini_llm import GeminiChatLLM
 
         return GeminiChatLLM(
-            model="gemini-2.0-flash",
+            model="gemini-helium",
             api_key=os.environ["GEMINI_API_KEY"],
         )
 
@@ -237,7 +237,7 @@ class TestGeminiChatLLMLive:
         _assert_brazilian_answer(full)
 
     def test_model_name(self, llm):
-        assert llm.model_name == "gemini-2.0-flash"
+        assert llm.model_name == "gemini-helium"
 
     def test_capabilities_provider(self, llm):
         assert llm.capabilities["provider"] == "gemini"
@@ -264,7 +264,7 @@ class TestOpenRouterChatLLMLive:
         from ailine_runtime.adapters.llm.openai_llm import OpenAIChatLLM
 
         return OpenAIChatLLM(
-            model="google/gemini-2.0-flash-001",
+            model="google/gemini-helium",
             api_key=os.environ["OPENROUTER_API_KEY"],
             provider="openrouter",
         )
@@ -286,7 +286,7 @@ class TestOpenRouterChatLLMLive:
         assert len(chunks) >= 1
 
     def test_model_name(self, llm):
-        assert llm.model_name == "google/gemini-2.0-flash-001"
+        assert llm.model_name == "google/gemini-helium"
 
     def test_capabilities_provider_is_openrouter(self, llm):
         assert llm.capabilities["provider"] == "openrouter"
@@ -325,7 +325,7 @@ class TestSmartRouterLive:
             from ailine_runtime.adapters.llm.gemini_llm import GeminiChatLLM
 
             cheap = GeminiChatLLM(
-                model="gemini-2.0-flash",
+                model="gemini-helium",
                 api_key=os.environ["GEMINI_API_KEY"],
             )
 
@@ -341,7 +341,7 @@ class TestSmartRouterLive:
             from ailine_runtime.adapters.llm.anthropic_llm import AnthropicChatLLM
 
             primary = AnthropicChatLLM(
-                model="claude-haiku-4-5-20251001",
+                model="claude-sonnet-5-6",
                 api_key=os.environ["ANTHROPIC_API_KEY"],
             )
 
@@ -644,7 +644,7 @@ class TestCrossProviderConsistency:
                 (
                     "anthropic",
                     AnthropicChatLLM(
-                        model="claude-haiku-4-5-20251001",
+                        model="claude-sonnet-5-6",
                         api_key=os.environ["ANTHROPIC_API_KEY"],
                     ),
                 )
@@ -657,7 +657,7 @@ class TestCrossProviderConsistency:
                 (
                     "gemini",
                     GeminiChatLLM(
-                        model="gemini-2.0-flash", api_key=os.environ["GEMINI_API_KEY"]
+                        model="gemini-helium", api_key=os.environ["GEMINI_API_KEY"]
                     ),
                 )
             )

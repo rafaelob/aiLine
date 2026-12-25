@@ -469,7 +469,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # TTS (ElevenLabs)
         caps["tts"] = {"available": bool(settings.elevenlabs_api_key)}
 
-        # Image generation (Gemini Imagen)
+        # Image generation (Gemini)
         caps["image_generation"] = {"available": bool(settings.google_api_key)}
 
         # Vector search (pgvector)

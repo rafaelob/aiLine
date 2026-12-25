@@ -24,7 +24,7 @@ from langgraph.types import RunnableConfig
 
 from ..deps import AgentDeps
 from ..model_selection.bridge import PydanticAIModelSelector
-from ._node_shared import _check_timeout, _handle_node_failure
+from ._node_shared import _check_timeout, _handle_node_failure, _serving_model
 from ._retry import with_retry
 from ._sse_helpers import get_emitter_and_writer, try_emit
 from ._state import RunState
@@ -263,6 +263,7 @@ async def _run_quality_gate_llm(
             det=det_score,
             llm=llm_score,
             final=final_score,
+            model=_serving_model(qg_result, "default"),
         )
         return final_score
     except Exception as llm_exc:

@@ -14,6 +14,7 @@ from pydantic_ai import Agent, RunContext, ToolOutput
 from ..deps import AgentDeps
 from ..models import CraftedSkillOutput
 from ._prompts import SKILLCRAFTER_SYSTEM_PROMPT
+from ._reasoning import reasoning_settings
 
 log = structlog.get_logger(__name__)
 
@@ -34,6 +35,7 @@ def build_skill_crafter_agent(
         # A tool, not a strict JSON schema: strict mode empties CraftedSkillOutput's dict fields.
         output_type=ToolOutput(CraftedSkillOutput),
         deps_type=AgentDeps,
+        model_settings=reasoning_settings(),
         system_prompt=SKILLCRAFTER_SYSTEM_PROMPT,
         retries=2,
     )

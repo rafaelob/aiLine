@@ -13,6 +13,8 @@ import os
 import warnings
 from dataclasses import dataclass, field
 
+from .shared.config import GEMINI_MODEL
+
 
 @dataclass(frozen=True)
 class AiLineConfig:
@@ -29,7 +31,7 @@ class AiLineConfig:
     )
     executor_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_EXECUTOR_MODEL", "google:gemini-3-flash-preview"
+            "AILINE_EXECUTOR_MODEL", f"google:{GEMINI_MODEL}"
         ),
     )
     qg_model: str = field(
