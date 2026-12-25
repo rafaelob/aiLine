@@ -9,6 +9,7 @@ import httpx2
 import pytest
 from anthropic import AsyncAnthropic
 
+from ailine_runtime.accessibility.gloss_translator import GlossToTextTranslator
 from ailine_runtime.adapters.embeddings.gemini_embeddings import GeminiEmbeddings
 from ailine_runtime.adapters.llm.anthropic_llm import AnthropicChatLLM
 from ailine_runtime.adapters.llm.gemini_llm import GeminiChatLLM
@@ -34,10 +35,8 @@ def _sse(*events: dict[str, Any]) -> str:
     return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
 
 
-@pytest.mark.parametrize("streaming", [False, True])
-async def test_anthropic_chat_sends_no_sampling_and_leaves_room_to_think(
-    streaming: bool,
-) -> None:
+def _offline_llm(streaming: bool) -> tuple[AnthropicChatLLM, list[dict[str, Any]]]:
+    """An adapter that answers "ok" and the request bodies it sent."""
     bodies: list[dict[str, Any]] = []
 
     def reply(request: httpx2.Request) -> httpx2.Response:
@@ -70,6 +69,32 @@ async def test_anthropic_chat_sends_no_sampling_and_leaves_room_to_think(
         max_retries=0,
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(reply)),
     )
+    return llm, bodies
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_gloss_translator_sends_its_prompt_as_the_system_parameter(
+    streaming: bool,
+) -> None:
+    """The Messages API refuses a conversation that starts with a system entry."""
+    llm, bodies = _offline_llm(streaming)
+    translator = GlossToTextTranslator(llm)
+    if streaming:
+        text = "".join([c async for c in translator.translate_streaming(["EU", "IR"])])
+    else:
+        text = await translator.translate(["EU", "IR"])
+
+    assert text == "ok"
+    (body,) = bodies
+    assert body["messages"] == [{"role": "user", "content": "EU IR"}]
+    assert body["system"]
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_anthropic_chat_sends_no_sampling_and_leaves_room_to_think(
+    streaming: bool,
+) -> None:
+    llm, bodies = _offline_llm(streaming)
     messages = [{"role": "user", "content": "oi"}]
     if streaming:
         chunks = [c async for c in llm.stream(messages, temperature=0.3, max_tokens=256)]
@@ -80,7 +105,7 @@ async def test_anthropic_chat_sends_no_sampling_and_leaves_room_to_think(
     assert text == "ok"
     (body,) = bodies
     assert body["model"] == "claude-opus-5-6"
-    assert not {"temperature", "top_p", "top_k", "tool_choice"} & body.keys()
+    assert not {"temperature", "top_p", "top_k", "tool_choice", "system"} & body.keys()
     assert body["messages"][-1]["role"] == "user"
     # Thinking is always on in Claude 5.6 and counts toward max_tokens.
     assert body["max_tokens"] >= 256 + 4096

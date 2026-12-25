@@ -21,6 +21,18 @@ _log = get_logger("ailine.adapters.llm.anthropic")
 _THINKING_ROOM = 8192
 
 
+def _split_system(messages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Move system entries, which the port allows, to the ``system`` parameter.
+
+    The Messages API refuses a conversation that starts with a system entry.
+    """
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    request: dict[str, Any] = {"messages": [m for m in messages if m["role"] != "system"]}
+    if system:
+        request["system"] = system
+    return request
+
+
 class AnthropicChatLLM:
     """ChatLLM implementation backed by Anthropic's Messages API.
 
@@ -58,8 +70,8 @@ class AnthropicChatLLM:
     ) -> str:
         response = await self._client.messages.create(
             model=self._model,
-            messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
             max_tokens=max_tokens + _THINKING_ROOM,
+            **_split_system(messages),
             **kwargs,
         )
         for block in response.content:
@@ -77,8 +89,8 @@ class AnthropicChatLLM:
     ) -> AsyncIterator[str]:
         async with self._client.messages.stream(
             model=self._model,
-            messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
             max_tokens=max_tokens + _THINKING_ROOM,
+            **_split_system(messages),
             **kwargs,
         ) as stream:
             async for text in stream.text_stream:
