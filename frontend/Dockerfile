@@ -7,7 +7,7 @@
 # ---------------------------------------------------------------------------
 # Deps (shared layer: all dependencies installed)
 # ---------------------------------------------------------------------------
-FROM node:24-alpine AS deps
+FROM node:24.24.0-alpine AS deps
 
 RUN corepack enable
 
@@ -40,7 +40,7 @@ CMD ["pnpm", "test"]
 # ---------------------------------------------------------------------------
 # Runtime
 # ---------------------------------------------------------------------------
-FROM node:24-alpine AS runtime
+FROM node:24.24.0-alpine AS runtime
 
 RUN addgroup --system appgroup \
     && adduser --system --ingroup appgroup appuser
