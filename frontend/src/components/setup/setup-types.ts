@@ -137,7 +137,8 @@ export const MODEL_OPTIONS: Record<string, { value: string; label: string }[]> =
   ],
   openai: [
     { value: 'openai:gpt-5.2', label: 'GPT-5.2' },
-    { value: 'openai:gpt-5-mini', label: 'GPT-5 Mini' },
+    { value: 'openai:gpt-6.1-terra', label: 'GPT-6.1 Terra' },
+    { value: 'openai:gpt-6-luna', label: 'GPT-6 Luna' },
   ],
   gemini: [
     { value: 'google:gemini-3-pro-preview', label: 'Gemini 3 Pro' },

@@ -1,8 +1,6 @@
 """OpenAI ChatLLM adapter.
 
-Implements the ChatLLM port using the OpenAI Python SDK.
-- Regular generate/stream: Chat Completions API
-- Web search: Responses API (web_search_preview tool)
+Implements the ChatLLM port with the Responses API of the OpenAI Python SDK.
 """
 
 from __future__ import annotations
@@ -15,11 +13,22 @@ from ...shared.observability import get_logger
 
 _log = get_logger("ailine.adapters.llm.openai")
 
+# Reasoning counts toward max_output_tokens. Callers size max_tokens for the
+# visible reply, so this room is added on top.
+_REASONING_ROOM = 8192
+
+
+def _raise_failure(error: Any) -> None:
+    """Raise a model failure, which the SDK returns as an ordinary result."""
+    message = getattr(error, "message", None) or "no reason given"
+    raise RuntimeError(f"OpenAI response failed: {message}")
+
 
 class OpenAIChatLLM:
-    """ChatLLM implementation backed by OpenAI's APIs.
+    """ChatLLM implementation backed by OpenAI's Responses API.
 
-    Regular calls use Chat Completions API. Web search uses Responses API.
+    The port's ``temperature`` is accepted but not sent: the current reasoning
+    models refuse sampling settings. Responses are never stored at the provider.
     When provider is "openrouter", the client is configured with the
     OpenRouter base URL and required HTTP-Referer header.
     """
@@ -27,13 +36,13 @@ class OpenAIChatLLM:
     def __init__(
         self,
         *,
-        model: str = "gpt-4o",
+        model: str = "gpt-6-luna",
         api_key: str = "",
         provider: str = "openai",
     ) -> None:
         from openai import AsyncOpenAI
 
-        # Strip provider prefix if present (e.g. "openai:gpt-4o" → "gpt-4o")
+        # Strip provider prefix if present (e.g. "openai:gpt-6-luna" → "gpt-6-luna")
         self._model = model.removeprefix("openai:").removeprefix("openrouter:")
         self._provider = provider
         self._api_key = api_key
@@ -72,14 +81,16 @@ class OpenAIChatLLM:
         max_tokens: int = 4096,
         **kwargs: Any,
     ) -> str:
-        response = await self._client.chat.completions.create(
+        response = await self._client.responses.create(
             model=self._model,
-            messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
-            temperature=temperature,
-            max_tokens=max_tokens,
+            input=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
+            max_output_tokens=max_tokens + _REASONING_ROOM,
+            store=False,
             **kwargs,
         )
-        return response.choices[0].message.content or ""
+        if response.status == "failed":
+            _raise_failure(response.error)
+        return str(response.output_text)
 
     async def stream(
         self,
@@ -89,18 +100,25 @@ class OpenAIChatLLM:
         max_tokens: int = 4096,
         **kwargs: Any,
     ) -> AsyncIterator[str]:
-        response_stream = await self._client.chat.completions.create(
+        events: Any = await self._client.responses.create(
             model=self._model,
-            messages=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
-            temperature=temperature,
-            max_tokens=max_tokens,
+            input=messages,  # type: ignore[arg-type]  # SDK accepts dict messages
+            max_output_tokens=max_tokens + _REASONING_ROOM,
+            store=False,
             stream=True,
             **kwargs,
         )
-        async for chunk in response_stream:  # type: ignore[union-attr]
-            delta = chunk.choices[0].delta
-            if delta.content:
-                yield delta.content
+        async for event in events:
+            # OpenRouter documents its text event as response.content_part.delta.
+            if event.type in (
+                "response.output_text.delta",
+                "response.content_part.delta",
+            ):
+                yield event.delta
+            elif event.type == "response.failed":
+                _raise_failure(event.response.error)
+            elif event.type == "error":
+                _raise_failure(event)
 
     async def generate_with_search(
         self,
@@ -109,7 +127,7 @@ class OpenAIChatLLM:
         max_results: int = 5,
         **kwargs: Any,
     ) -> WebSearchResult:
-        """Search the web using OpenAI's Responses API web_search_preview tool."""
+        """Search the web using the Responses API web_search tool."""
         if self._provider != "openai":
             return WebSearchResult(
                 text="Web search not available via OpenRouter.",
@@ -118,8 +136,9 @@ class OpenAIChatLLM:
 
         response = await self._client.responses.create(
             model=self._model,
-            tools=[{"type": "web_search_preview"}],
+            tools=[{"type": "web_search"}],
             input=query,
+            store=False,
         )
 
         text_parts: list[str] = []

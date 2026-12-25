@@ -84,7 +84,7 @@ LLM_PROVIDERS: list[dict[str, Any]] = [
     {
         "id": "openai",
         "name": "OpenAI (GPT)",
-        "models": ["gpt-5.2", "gpt-5-mini", "gpt-4.1"],
+        "models": ["gpt-5.2", "gpt-6.1-terra", "gpt-6-luna"],
         "default_model": "gpt-5.2",
     },
     {
