@@ -34,12 +34,12 @@ class AiLineConfig:
     )
     qg_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_QG_MODEL", "anthropic:claude-sonnet-4-5"
+            "AILINE_QG_MODEL", "anthropic:claude-sonnet-4-6"
         )
     )
     tutor_model: str = field(
         default_factory=lambda: os.getenv(
-            "AILINE_TUTOR_MODEL", "anthropic:claude-sonnet-4-5"
+            "AILINE_TUTOR_MODEL", "anthropic:claude-sonnet-4-6"
         )
     )
 

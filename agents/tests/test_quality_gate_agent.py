@@ -37,7 +37,7 @@ class TestBuildQualityGateAgent:
     def test_model_name(self) -> None:
         agent = build_quality_gate_agent()
         assert isinstance(agent.model, Model)
-        assert agent.model.model_name == "claude-sonnet-4-5"
+        assert agent.model.model_name == "claude-sonnet-4-6"
 
     def test_no_tools(self) -> None:
         """QualityGateAgent has no tools -- pure LLM assessment."""

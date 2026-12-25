@@ -31,7 +31,7 @@
 3. Click "Generate" -- the **Glass Box Pipeline Viewer** opens
 4. **Highlight SSE streaming:** events appear in real-time
    - `stage.started: "rag_search"` and `stage.started: "profile_analysis"` appear simultaneously (parallel fan-out)
-   - `stage.started: "planner"` -- show the SmartRouter badge (e.g., "Sonnet 4.5" chosen)
+   - `stage.started: "planner"` -- show the SmartRouter badge (e.g., "Sonnet 4.6" chosen)
    - `quality.scored: 87` -- the Score Gauge animates to 87/100 (green)
    - `quality.decision: "accept"` -- pipeline continues
    - `stage.started: "executor"` -- tools fire (curriculum alignment)
