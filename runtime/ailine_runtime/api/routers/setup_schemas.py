@@ -67,8 +67,8 @@ class SetupConfig(BaseModel):
     # Agent models (pydantic-ai format: "provider:model")
     planner_model: str = "anthropic:claude-opus-4-6"
     executor_model: str = "google-gla:gemini-3-flash-preview"
-    qg_model: str = "anthropic:claude-sonnet-4-5"
-    tutor_model: str = "anthropic:claude-sonnet-4-5"
+    qg_model: str = "anthropic:claude-sonnet-4-6"
+    tutor_model: str = "anthropic:claude-sonnet-4-6"
 
     # Database
     db_url: str = "postgresql+asyncpg://ailine:ailine_dev@localhost:5411/ailine"

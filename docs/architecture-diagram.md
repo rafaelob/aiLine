@@ -204,7 +204,7 @@ graph TB
     Score --> Route{{"Route Decision"}}
 
     Route -- "<= 0.40" --> Cheap["Cheap Tier<br/>Haiku 4.5 / GPT-5 mini<br/>Gemini 3 Flash"]
-    Route -- "0.41 - 0.70" --> Middle["Middle Tier<br/>Sonnet 4.5 / GPT-5.2<br/>Gemini 3 Flash"]
+    Route -- "0.41 - 0.70" --> Middle["Middle Tier<br/>Sonnet 4.6 / GPT-5.2<br/>Gemini 3 Flash"]
     Route -- ">= 0.71" --> Primary["Primary Tier<br/>Opus 4.6 / GPT-5.2<br/>Gemini 3 Pro"]
 
     subgraph Overrides["Hard Overrides"]

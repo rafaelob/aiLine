@@ -17,7 +17,7 @@ from ._prompts import SKILLCRAFTER_SYSTEM_PROMPT
 
 log = structlog.get_logger(__name__)
 
-_DEFAULT_CRAFTER_MODEL = "anthropic:claude-sonnet-4-5"
+_DEFAULT_CRAFTER_MODEL = "anthropic:claude-sonnet-4-6"
 
 
 def build_skill_crafter_agent(

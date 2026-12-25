@@ -9,6 +9,7 @@ from ailine_runtime.api.app import create_app
 from ailine_runtime.domain.entities.trace import NodeTrace, RouteRationale
 from ailine_runtime.shared.config import Settings
 from ailine_runtime.shared.observability_store import (
+    ObservabilityStore,
     get_observability_store,
     reset_observability_store,
 )
@@ -290,3 +291,14 @@ class TestObservabilityStore:
         ev = obs.get_standards_evidence("nonexistent")
         assert ev["standards"] == []
         assert ev["bloom_level"] is None
+
+
+def test_opus_4_6_cost_uses_current_price() -> None:
+    """USD 5 input and 25 output per million tokens."""
+    store = ObservabilityStore()
+    store.record_tokens(
+        input_tokens=1_000_000, output_tokens=1_000_000, model="claude-opus-4-6"
+    )
+    breakdown = store.get_token_stats()["cost_breakdown"]
+    assert breakdown["input_cost_usd"] == 5.0
+    assert breakdown["output_cost_usd"] == 25.0

@@ -14,7 +14,7 @@ from ..deps import AgentDeps
 from ..models import QualityAssessment
 from ._prompts import QUALITY_GATE_SYSTEM_PROMPT
 
-_DEFAULT_QG_MODEL = "anthropic:claude-sonnet-4-5"
+_DEFAULT_QG_MODEL = "anthropic:claude-sonnet-4-6"
 
 
 def build_quality_gate_agent(

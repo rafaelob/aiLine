@@ -15,7 +15,7 @@ from ..models import ExecutorResult
 from ._prompts import EXECUTOR_SYSTEM_PROMPT
 from ._tool_bridge import register_tools
 
-_DEFAULT_EXECUTOR_MODEL = "anthropic:claude-sonnet-4-5"
+_DEFAULT_EXECUTOR_MODEL = "anthropic:claude-sonnet-4-6"
 
 
 def build_executor_agent(

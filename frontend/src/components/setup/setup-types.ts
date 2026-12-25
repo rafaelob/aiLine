@@ -80,10 +80,10 @@ export const DEFAULT_CONFIG: SetupConfig = {
   embeddingProvider: 'gemini',
   embeddingModel: 'gemini-embedding-001',
   embeddingDimensions: 3072,
-  plannerModel: 'anthropic:claude-sonnet-4-5-20250514',
-  executorModel: 'anthropic:claude-sonnet-4-5-20250514',
+  plannerModel: 'anthropic:claude-sonnet-4-6',
+  executorModel: 'anthropic:claude-sonnet-4-6',
   qualityModel: 'anthropic:claude-haiku-4-5-20251001',
-  tutorModel: 'anthropic:claude-sonnet-4-5-20250514',
+  tutorModel: 'anthropic:claude-sonnet-4-6',
   databaseUrl: 'postgresql://ailine:ailine@db:5432/ailine',
   redisUrl: 'redis://redis:6379/0',
   apiPort: '8011',
@@ -131,7 +131,7 @@ export const AGENT_MODELS: AgentModelOption[] = [
 /** Model options per provider for agent dropdowns */
 export const MODEL_OPTIONS: Record<string, { value: string; label: string }[]> = {
   anthropic: [
-    { value: 'anthropic:claude-sonnet-4-5-20250514', label: 'Claude Sonnet 4.5' },
+    { value: 'anthropic:claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
     { value: 'anthropic:claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' },
     { value: 'anthropic:claude-opus-4-6', label: 'Claude Opus 4.6' },
   ],
