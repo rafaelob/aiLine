@@ -12,7 +12,7 @@ from typing import Any
 
 # Cost estimates per 1K tokens (USD) -- rough approximations for demo
 _COST_PER_1K_INPUT: dict[str, float] = {
-    "claude-opus-4-6": 0.015,
+    "claude-opus-4-6": 0.005,
     "claude-sonnet-4-6": 0.003,
     "claude-haiku-4-5": 0.0008,
     "gpt-5.2": 0.015,
@@ -26,7 +26,7 @@ _COST_PER_1K_INPUT: dict[str, float] = {
 }
 
 _COST_PER_1K_OUTPUT: dict[str, float] = {
-    "claude-opus-4-6": 0.075,
+    "claude-opus-4-6": 0.025,
     "claude-sonnet-4-6": 0.015,
     "claude-haiku-4-5": 0.004,
     "gpt-5.2": 0.060,
