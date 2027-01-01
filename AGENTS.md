@@ -13,10 +13,13 @@ Plataforma educacional inclusiva com API FastAPI/SSE, agentes e frontend Next.js
 
 ```powershell
 docker compose up -d --build
+docker compose exec -T frontend pnpm test
+# E2E requires Playwright Chromium in the frontend container.
+docker compose exec -T frontend pnpm e2e
+
+# Start each local command from the repository root.
 cd runtime; uv run pytest -v --cov
 cd agents; uv run pytest -v
-cd frontend; pnpm test
-cd frontend; pnpm exec playwright test
 ```
 
 Execute a verificação determinística mais próxima antes de ampliar. Testes `live_llm` requerem chaves reais e só entram quando a integração de provedor fizer parte do escopo.
