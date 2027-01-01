@@ -236,20 +236,19 @@ See [Architecture Diagrams](docs/architecture-diagram.md) (8 Mermaid diagrams) a
 # Run everything inside Docker (source of truth)
 docker compose up -d --build
 docker compose exec api bash -c "cd /app && uv run pytest -v --cov"
+docker compose exec -T frontend pnpm test
 
-# Or run locally:
+# E2E requires Playwright Chromium and its dependencies in the frontend
+# container. The default test image does not include the browser.
+docker compose exec -T frontend pnpm e2e
+
+# Local backend and agent commands each start at the repository root.
 
 # Backend — 1,940+ tests
 cd runtime && uv run pytest -v --cov
 
 # Agents — 277 tests
 cd agents && uv run pytest -v
-
-# Frontend — 1,096+ tests
-cd frontend && pnpm test
-
-# E2E — 35+ Playwright specs
-cd frontend && pnpm exec playwright test
 
 # Live API — 65 tests (API keys required)
 cd runtime && uv run pytest -m live_llm -v --timeout=120
